@@ -40,5 +40,4 @@ During a Walter reboot or hang, the display may freeze and LEDs may retain their
 | First carrier | Recessed service button, independent watchdog and accessible USB/UPDI test points | Recover locally without dismantling the rack. Verify [automatic power restoration](watchdog.md) with the ESP32 completely unpowered. |
 | Reserve pads | External temperature probe or dry-contact input | Monitor rack exhaust, door opening or a UPS alarm without installing another network device. Protect wiring leaving the enclosure. |
 | Later | Dual protected DC inputs with source indication | Keep management alive through loss of one UPS feed. Test reverse-current blocking. |
-| Later | Wired Ethernet and local management | Add a fallback path with explicit network isolation. Keep LTE independent of site DNS and routing. |
 | Later | Isolated dry-contact outputs for approved low-voltage controls | Require separate authorization, bounded pulses and safe defaults on reset. Keep mains switching outside the enclosure. |

@@ -16,6 +16,7 @@ Prefer readily available, hand-solderable devices and avoid MAX-family dependenc
 
 ## Interfaces
 
+- Omit Ethernet hardware, magnetics and PoE. Walter’s integrated Wi-Fi stays disabled, including during provisioning and recovery. USB exposes no network interface. See the [network boundary](recovery.md#network-boundary).
 - Walter owns all LEDs, display rendering, temperature sampling, buttons, network sessions, extended history and updates. Reserve ESP32 GPIO for I²C, display reset and LED outputs. Consider a GPIO expander if pins run short. Keep the LTE UART dedicated. Reserve a separate ESP32 UART routed to UPDI and preserve USB service access. Avoid sharing boot messages with customer ports.
 - AVR firmware is limited to UART configuration, RX/TX, buffering and the host interface for these functions. Return per-port byte, overrun and drop counters to Walter. Use SPI with Walter as controller, AVR as client and a data-ready line. Define port, length, sequence, error flags and integrity check per frame. Limit burst sizes so one busy port cannot starve another.
 - Reserve USART0–3 for consoles and USART4 as a spare. A 1 Mbaud interprocessor link is an alternative to SPI if pin routing or AVR SPI service latency proves difficult. These are allocation targets, not verified pin assignments.
@@ -47,4 +48,4 @@ A [MAX14830](https://www.analog.com/en/products/max14830.html) has four UARTs bu
 
 Start around 105 × 100 × 42 mm, then check actual jacks, plugs, cable bend radius, antenna, SIM removal and 1U clearance in CAD. Use printed PETG for fit checks, M3 inserts, replaceable panels and rubber feet. Prototype on a commodity rack shelf. Select a real metal ear or shelf hole pattern before fixing side bosses. Test cable strain, heat creep, ventilation and material suitability before shipping.
 
-Keep the LTE antenna accessible outside a metal rack. Validate any bulkhead, cable and antenna combination against Walter’s integration instructions. For the PCB Wi-Fi antenna, prefer board-edge overhang, preserve the full 24.8 × 6 mm keepout and leave 15 mm clear of metal in all directions, including screws, screen and rack ears. See the [Walter mechanical guidance](https://quickspot.io/datasheet/walter_datasheet.pdf#page=12).
+Keep the LTE antenna accessible outside a metal rack. Validate any bulkhead, cable and antenna combination against Walter’s integration instructions. Even with Wi-Fi disabled, follow the module’s mechanical guidance for its built-in antenna. Prefer board-edge overhang, preserve the full 24.8 × 6 mm keepout and leave 15 mm clear of metal in all directions, including screws, screen and rack ears. See the [Walter mechanical guidance](https://quickspot.io/datasheet/walter_datasheet.pdf#page=12).

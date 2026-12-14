@@ -1,5 +1,11 @@
 # Remote access and recovery
 
+## Network boundary
+
+Walter uses LTE for every network operation, including enrollment, time sync, DNS, relay sessions, telemetry and updates. Provision credentials over a physical service connection. No Ethernet, Wi-Fi association, setup access point, USB networking, packet forwarding or LAN fallback. The operator’s browser connects to the relay. BaudGuard exchanges serial bytes with the rack equipment and never routes IP traffic between the cellular connection and customer devices.
+
+When LTE is down, indicate loss of connectivity, keep recording locally within the buffer budget and retry LTE with backoff. Resume remote access only after reauthentication. An interrupted console session must not replay input.
+
 ## Console sessions
 
 1. Walter initiates an outbound connection over LTE using a unique device identity. No public listener or routable cellular address is required.

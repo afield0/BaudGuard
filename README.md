@@ -21,9 +21,11 @@ flowchart LR
   temp[Temperature sensor] --> radio
 ```
 
-The AVR handles the four serial ports and their buffers only. Walter drives the LEDs and display, reads temperature and manages the network. During a Walter reboot the panel stops updating, but an AVR that stays powered can continue collecting bytes until its buffers fill.
+The AVR handles the four serial ports and their buffers only. Walter drives the LEDs and display, reads temperature and manages the LTE connection. During a Walter reboot the panel stops updating, but an AVR that stays powered can continue collecting bytes until its buffers fill.
 
-The site LAN is optional. Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
+**LTE is the only network path.** BaudGuard has no site LAN interface. The four RJ45 jacks carry RS-232 only. USB is for local serial service and programming. If LTE drops, console capture continues within buffer capacity and remote access waits for LTE to return.
+
+Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
 
 ## Design notebook
 

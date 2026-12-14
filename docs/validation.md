@@ -7,6 +7,7 @@ Start with a standard Walter, LTE antenna, SIM, one 3.3 V logic RS-232 breakout 
 | Gate | Evidence to collect before moving on |
 | --- | --- |
 | One port | With the site WAN disconnected, use a browser over LTE to read a complete boot log and interact with a lab console. Measure session latency, idle bytes per day, reconnect time and peak input current. |
+| LTE-only boundary | Verify provisioning, boot, operation, recovery and update paths with no site network. Inspect interfaces and routes for LTE-only uplink, confirm Wi-Fi remains off and USB never enumerates as a NIC. Drop LTE during a session. Verify local capture continues, no fallback or watchdog loop occurs and reconnect requires authentication. |
 | Live session | At 9600 and 115200 8N1, measure keystroke-to-echo latency during background output on other ports, display refresh and history replay. Check for duplicated input, unexpected breaks and cross-port leakage. |
 | Reboot capture | Record representative switch and firewall boot transcripts locally from first byte through login prompt. Replay sanitized captures at original timing with Walter running and the browser disconnected. Reconnect and compare bytes, ordering and first and last lines. Require complete playback for supported traces. Record total bytes, peak queue use and longest drain gap. |
 | Overload only | Saturate four ports at 115200 with numbered streams. Verify fair service, accurate gap indicators and recovery when traffic subsides. Lossless continuous capture at this rate is outside scope. |

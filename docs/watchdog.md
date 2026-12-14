@@ -6,23 +6,23 @@
 
 | Ref | Prototype part | Purpose |
 | --- | --- | --- |
-| U1 | Analog Devices [MAX6746KA29+T](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX6746-MAX6753.pdf), SOT-23-8 | Always-on supervisor, nominal 2.925 V threshold on 3.3 V, falling-edge watchdog input, push-pull active-low reset and independently adjustable timers. |
+| U1 | TI [TPS3435AFACADDFRQ1](https://www.ti.com/lit/ds/symlink/tps3435-q1.pdf), thin SOT-23-8 (DDF) | Always-on watchdog, pinout A, falling-edge input and timed active-low open-drain output. |
 | U2 | TI [TPS22918DBVT](https://www.ti.com/lit/ds/symlink/tps22918.pdf), SOT-23-6 | Active-high 2 A load switch for the 5 V branch. Accepts 3.3 V logic. Adjustable rise time and quick output discharge. |
 
 ### Sourcing decision
 
-Keep U1 as a provisional exception for the prototype. ADI’s [reliability report](https://www.analog.com/media/en/technical-documentation/reliability-data/max6746.pdf) dates the MAX6746 family to July 2002. Its [product page](https://www.analog.com/en/products/max6746.html) listed MAX6746KA29+T in production at the December 2026 design review. This history does not guarantee future supply. Before layout, check the exact suffix at two authorized distributors, including price breaks and replenishment lead times.
+Use the exact TI ordering code above. A latched output could leave Walter without power indefinitely. This design replaces the MAX6746 circuit and changes the pinout, strapping, timing capacitors and output bias. U1 does not monitor the rail for brownouts. Validate brownout behavior separately.
 
-If supply becomes a problem, evaluate a [TI TPS3435](https://www.ti.com/lit/ds/symlink/tps3435.pdf) in the leaded DDF package. This requires a circuit revision. Select the ordering code and validate timeout, output polarity, pulse duration, startup behavior and automatic recovery before substitution. The wiring and timing below apply only to U1 as listed.
+The December 2026 [DigiKey listing](https://www.digikey.com/en/products/detail/texas-instruments/TPS3435AFACADDFRQ1/21298453) showed $2.82 for one and about $1.73 each at 100. Recheck price and availability before ordering. The two-chip solution keeps recovery independent of the AVR without a third firmware image.
 
-U1 and U2 have visible leads and no underside pad to solder. U1 is the finer pitch part. Use the manufacturers’ land patterns with accessible toe pads and room for a probe. Keep the timing nodes short and clean. Add test pads on WDI, RESET_N, switched 5 V, Walter VIN and always-on 3.3 V.
+U1 and U2 have visible leads and no underside pad to solder. U1 is the finer pitch part. Use the manufacturers’ land patterns with accessible toe pads and room for a probe. Keep the timing nodes short and clean. Add test pads on WDI, WDO, switched 5 V, Walter VIN and always-on 3.3 V.
 
 ```text
 Protected 5 V input
   +-- always-on 3.3 V regulator ----+-- AVR, SRAM and RS-232 drivers
-  |                                +-- U1 MAX6746
+  |                                +-- U1 TPS3435-Q1
   |                                    WDI <----- Walter health GPIO
-  |                                    RESET_N
+  |                                    WDO ---- 10 kΩ to always-on 3.3 V
   |                                       |
   |                                       v ON
   +---------------------------------- U2 TPS22918
@@ -37,12 +37,23 @@ Use a common ground. The front panel and sensors belong to Walter’s switched d
 
 ### Prototype wiring and nominal timing
 
-- U1 VCC to always-on 3.3 V, bypass locally with 100 nF. Check the input ramp against the MAX6746 datasheet’s fast-transient filtering guidance. Hold MR high with a pull-up to that rail. An optional normally open button pulls MR low for a physical cycle. Holding it down keeps Walter off.
-- Drive WDI from a dedicated non-strapping ESP32 GPIO. Add a 100 kΩ pull-down so WDI stays defined while Walter is off. Give a falling edge every two seconds when healthy. Avoid autonomous PWM, timer ISR feeding and boot-log pins. Stuck high and stuck low must both time out.
-- Tie WDS high for ×128. Fit 47 nF from SWT to ground. The nominal timeout is 4.94 × 10⁶ × 47 nF × 128 = **29.72 s**. A normally open bench jumper from SWT to ground disables watchdog timing during debugging. Ship it open. Brownout and manual reset remain active.
-- Fit 1 µF from SRT to ground. The nominal reset pulse is 4.94 × 10⁶ × 1 µF = **4.94 s**. This delay also applies at initial power-up and after the monitored supply recovers. The watchdog starts counting again when reset releases. No GPIO pulse is required to reapply power.
-- Use low-leakage ceramics per U1’s datasheet (under 10 nA). Check effective capacitance, bias, temperature, leakage, timing spread and repeatability at these values before freezing the BOM. Do not assume the example times are guaranteed minimums.
-- Connect U1 RESET_N directly to U2 ON with a weak pull-down to hold ON low during rail startup. No inverter or pull-up to 5 V. A high output runs Walter and a low output disconnects it. Leave Walter’s own EN independent.
+Use the [TI automotive datasheet](https://www.ti.com/lit/ds/symlink/tps3435-q1.pdf), device comparison table, pinout A and sections 7.3 and 8.1. Values below are bench targets.
+
+| U1 pin | Connection and purpose |
+| --- | --- |
+| 1 MR | Pull high to always-on 3.3 V. A normally open service button to ground asserts WDO for a manual cycle. |
+| 2 CWD | Fit 680 nF and 68 nF in parallel to ground for 748 nF nominal. |
+| 3 CRST | 1 µF to ground sets the duration of the output pulse. |
+| 4 GND | Common ground. |
+| 5 SET0 | Strap high to always-on 3.3 V for the ×8 timeout multiplier. |
+| 6 WDI | Dedicated non-strapping Walter GPIO with a 100 kΩ pull-down. Pulse high then low every two seconds while healthy. Avoid autonomous PWM, timer ISR feeding and boot-log pins. |
+| 7 WDO | Pull up with 10 kΩ to always-on 3.3 V and connect to U2 ON. Low cuts power. Release restores power without firmware. Keep Walter’s own EN independent. |
+| 8 VDD | Always-on 3.3 V with local 100 nF bypass. |
+
+- **Boot** — After power-up and after a watchdog cycle, provide the first valid falling edge within the nominal 10 s startup window. An early edge starts normal monitoring. Missing that deadline triggers another off pulse. Do not add the normal timeout to the startup window. Test bootloader and rollback paths against the shortest actual window.
+- **Running** — With 748 nF on CWD, the nominal timeout is 4.95 × 10⁶ × 748 nF × 8 = **29.62 s**. A static high or low fails the heartbeat test.
+- **Off** — The nominal WDO assertion is 4.95 × 10⁶ × 1 µF = **4.95 s**. The switch restores power when WDO releases. Check capacitor tolerance and bias against TI’s recommended ranges and measure timer spread. Keep effective CWD within 1.5–1000 nF. Excessive capacitance can disable monitoring.
+- **Debug** — Pinout A has no WD-EN pin. Provide a normally open service jumper from CWD to ground. Change it only with the entire carrier unpowered. U1 samples the capacitor on its own power-up, so cycling Walter alone cannot re-enable supervision. Remove the jumper and power-cycle the carrier before deployment.
 - Start U2 CT at 1 nF to ground and tune for the actual capacitance and supply. Provide local bypassing and follow both vendors’ input capacitor guidance. Verify turn-on current, droop and LTE peaks against the switch, regulator and adapter ratings. Provide upstream fault protection.
 
 ### Make sure power actually disappears
@@ -66,7 +77,7 @@ During updates, continue heartbeat checks against bounded progress milestones. V
 
 ## Bring-up gates
 
-- First use a dummy load. Measure initial delay, timeout and off-time with WDI pulsing, disconnected, stuck high and stuck low. Verify autonomous restart, debug jumper, manual reset and repeated cycles. Test regulator dips and slow ramps separately.
+- First use a dummy load. Measure startup with and without the first heartbeat, running timeout and off-time with WDI pulsing, disconnected, stuck high and stuck low. Verify autonomous restart, debug jumper, manual reset and repeated cycles. Test regulator dips and slow ramps separately.
 - With Walter installed, capture input current, ON, VIN and module rail decay and rise. Test with and without USB and with all AVR signals connected. Verify a real modem cold boot, no AVR brownout and no console break or spurious TX.
 - Replay representative boot output across a Walter restart with background traffic on the other ports. Count actual bytes arriving between the last SPI drain and the first successful drain, including the watchdog wait during a freeze. Drain until cutoff on planned restarts. Use the [capture tests](validation.md) to evaluate the buffer.
 - Exercise loss of cellular coverage, cloud outage, hung modem, dead health task, repeated boot failure, remote request replay and interrupted OTA. Verify the different recovery paths and document actual timing before field use.
