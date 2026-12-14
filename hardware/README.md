@@ -2,7 +2,7 @@
 
 [Open the schematic PDF](BaudGuard.pdf) · [KiCad project](BaudGuard.kicad_pro) · [Priced parts list](BOM.csv)
 
-This is the first electrical design for review. No PCB layout, mechanical fit test, firmware or bench results exist yet. All seven sheets are editable. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
+This is the first electrical design for review. No PCB layout, mechanical fit test, firmware or bench results exist yet. All seven sheets are editable and use ANSI B paper (17 × 11 inches, landscape). Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
 
 ## One-unit cost model
 

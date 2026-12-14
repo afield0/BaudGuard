@@ -44,7 +44,7 @@ Power must survive the failure being diagnosed. Use a UPS-backed supply independ
 
 ## A0 schematic
 
-Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. The previews below come from KiCad. Use the [vector PDF](hardware/BaudGuard.pdf) to zoom in on pin numbers.
+Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. The [seven-sheet PDF](hardware/BaudGuard.pdf) is laid out for **11 × 17 inch paper in landscape orientation** (ANSI B). Print at actual size. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
 
 ![01 — BaudGuard sheet hierarchy and signal paths](docs/images/sheet-1.png)
 
