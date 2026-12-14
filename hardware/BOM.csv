@@ -20,12 +20,12 @@ Carrier,J5 J6 J7 J8,RJHSE5380,4,RJHSE5380,Connector_RJ:RJ45_Amphenol_RJHSE5380,1
 Carrier,D4 D5 D6 D7 D8 D9 D10 D11,ESD3B15WS-A,8,ESD3B15WS-A,Diode_SMD:D_SOD-323,0.19,1.52,DigiKey,https://www.digikey.com/en/products/detail/viitor-semiconductor-co-ltd/ESD3B15WS-A/26656328,15 V bidirectional. Marketplace pricing. Check clamping with line drivers.
 Carrier,U11,TMP75BIDR,1,TMP75BIDR,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,1.24,1.24,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TMP75BIDR/4842203,SOIC-8 sensor at 0x48.
 Carrier,J9,OLED / 3V3,1,SSW-104-01-G-S,Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical,1.11,1.11,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/SSW-104-01-G-S/1112103,4-way socket. Check module orientation and harness length.
-Carrier,D12 D13 D14 D15 D16,Green,5,Green LED 0805,LED_SMD:LED_0805_2012Metric,0.12,0.60,Estimate,,High efficiency low Vf at 1 mA.
-Carrier,D17,Amber,1,Amber LED 0805,LED_SMD:LED_0805_2012Metric,0.15,0.15,Estimate,,Locator. Check brightness through panel.
+Carrier,D12 D13 D14 D15 D16 D18 D19 D20,Green,8,Green LED 0805,LED_SMD:LED_0805_2012Metric,0.12,0.96,Estimate,,Panel and always-on rail indicators. Verify visibility at 0.6 mA.
+Carrier,D17 D21 D22 D23,Amber,4,Amber LED 0805,LED_SMD:LED_0805_2012Metric,0.15,0.60,Estimate,,D17 locator and switched rail indicators D21-D23. Check visibility at 0.5 mA.
 Carrier,R37,680R,1,680R 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.03,Estimate,,Thick film 0.125 W or better.
-Carrier,R4 R32 R33 R34 R35 R36,1k,6,1k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.18,Estimate,,Thick film 0.125 W or better.
-Carrier,R19 R30 R31,4k7,3,4k7 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.09,Estimate,,Thick film 0.125 W or better.
-Carrier,R1 R2 R7 R8 R9 R13 R14 R20 R22 R23 R24 R25 R26 R27 R28 R29 R38,10k,17,10k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.51,Estimate,,Thick film 0.125 W or better.
+Carrier,R4 R32 R33 R34 R35 R36 R41 R44,1k,8,1k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.24,Estimate,,Thick film 0.125 W or better.
+Carrier,R19 R30 R31 R40 R42 R43,4k7,6,4k7 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.18,Estimate,,Thick film 0.125 W or better.
+Carrier,R1 R2 R7 R8 R9 R13 R14 R20 R22 R23 R24 R25 R26 R27 R28 R29 R38 R39,10k,18,10k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.54,Estimate,,Thick film 0.125 W or better.
 Carrier,R10 R11 R12 R15 R16 R17 R18,47k,7,47k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.21,Estimate,,Thick film 0.125 W or better.
 Carrier,R6,82k,1,82k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.03,Estimate,,Thick film 0.125 W or better.
 Carrier,R3 R5 R21,100k,3,100k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.09,Estimate,,Thick film 0.125 W or better.

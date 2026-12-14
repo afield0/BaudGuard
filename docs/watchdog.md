@@ -1,6 +1,6 @@
 # Walter cold restart
 
-**[A0 power sheet](images/sheet-2.png) · awaiting bench validation.** A missed heartbeat removes power from Walter’s ESP32-S3 and GM02SP LTE modem together. Hardware restores power without firmware assistance. The AVR continues serving the serial ports and buffering data. It has no management or watchdog duties beyond its own internal watchdog.
+**[A1 power sheet](images/sheet-2.png) · awaiting bench validation.** A missed heartbeat removes power from Walter’s ESP32-S3 and GM02SP LTE modem together. Hardware restores power without firmware assistance. The AVR continues serving the serial ports and buffering data. It has no management or watchdog duties beyond its own internal watchdog.
 
 ## Two exposed-lead parts
 
@@ -15,7 +15,7 @@ Use the exact TI ordering code above. A latched output could leave Walter withou
 
 The December 2026 [DigiKey listing](https://www.digikey.com/en/products/detail/texas-instruments/TPS3435AFACADDFRQ1/21298453) showed $2.82 for one and about $1.73 each at 100. Recheck price and availability before ordering. The two-chip solution keeps recovery independent of the AVR without a third firmware image.
 
-U1 and U2 have visible leads and no underside pad to solder. U1 is the finer pitch part. Use the manufacturers’ land patterns with accessible toe pads and room for a probe. Keep the timing nodes short and clean. Use the [A0 test pad map](../hardware/README.md#power-and-restart) to probe both sides of D3 and the two regulator outputs.
+U1 and U2 have visible leads and no underside pad to solder. U1 is the finer pitch part. Use the manufacturers’ land patterns with accessible toe pads and room for a probe. Keep the timing nodes short and clean. Use the [A1 test pad map](../hardware/README.md#power-and-restart) to probe both sides of D3 and the two regulator outputs.
 
 ```text
 12 V jack through F1 and D1 to U3
@@ -78,6 +78,8 @@ Isolate signals crossing power domains. Review SPI, chip select, IRQ, UPDI, rese
 During updates, continue heartbeat checks against bounded progress milestones. Validate erase, reboot and rollback times against the shortest measured timeout. Do not disable the watchdog indefinitely. A hardware timeout can interrupt an update, so retain the [recovery journal and fallback images](recovery.md#update-sequence).
 
 ## Bring-up gates
+
+Use the [A1 power indicators](../hardware/README.md#power-indicators) for a quick visual check and measure the actual timing on the test pads. D21 samples the switch side of D3. D22 and D23 follow the downstream rails.
 
 - First use a dummy load. Measure startup with and without the first heartbeat, running timeout and off-time with WDI pulsing, disconnected, stuck high and stuck low. Verify autonomous restart, debug jumper, manual reset and repeated cycles. Test regulator dips and slow ramps separately.
 - With Walter installed, capture input current, ON, VIN and module rail decay and rise. Test with and without USB and with all AVR signals connected. Verify a real modem cold boot, no AVR brownout and no console break or spurious TX.

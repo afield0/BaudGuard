@@ -27,7 +27,9 @@ Illustrative values for a 128 × 64 screen with a 6 × 8 font. Use a page button
 
 Place the TMP75B beside an intake vent away from the modem, power regulator and OLED. Compare it with a reference probe under LTE load. Label it enclosure temperature until inlet accuracy is demonstrated. Use configurable warning thresholds with hysteresis and a dwell time. Avoid automatic power cycling on a temperature reading alone.
 
-Walter drives every status and activity LED, renders the OLED and reads the TMP75B. Run panel updates separately from SPI service. Bound I²C transactions so a missing sensor or stuck display cannot block console draining. Read the AVR’s per-port RX/TX counter deltas to show short bursts, including output sent after a TX request. No per-byte messages are needed.
+Walter drives every front-panel status and activity LED, renders the OLED and reads the TMP75B. Run panel updates separately from SPI service. Bound I²C transactions so a missing sensor or stuck display cannot block console draining. Read the AVR’s per-port RX/TX counter deltas to show short bursts, including output sent after a TX request. No per-byte messages are needed.
+
+The six [power indicators](../hardware/README.md#power-indicators) on the carrier operate directly from their rails. They remain useful when both processors are blank.
 
 During a Walter reboot or hang, the display may freeze and LEDs may retain their last state. Use a blinking ESP32 heartbeat and clear the panel early at startup. Show unknown until fresh samples arrive. Re-establish counter baselines after either processor restarts so buffered history does not look like live traffic. If the AVR is offline, keep network and temperature status visible and flag the consoles as unavailable.
 

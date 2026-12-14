@@ -1,8 +1,8 @@
-# BaudGuard A0 carrier
+# BaudGuard A1 carrier
 
 [Open the schematic PDF](BaudGuard.pdf) · [KiCad project](BaudGuard.kicad_pro) · [Priced parts list](BOM.csv)
 
-This is the first electrical design for review. No PCB layout, mechanical fit test, firmware or bench results exist yet. All seven sheets are editable and use ANSI B paper (17 × 11 inches, landscape). Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
+A1 retains the A0 connections and adds six independent power indicators. No PCB layout, mechanical fit test, firmware or bench results exist yet. All seven sheets are editable and use ANSI B paper (17 × 11 inches, landscape). Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
 
 ## One-unit cost model
 
@@ -10,18 +10,18 @@ USD planning snapshot, 14 December 2026. The [CSV](BOM.csv) includes order codes
 
 | Add in order | Increment | Running total |
 | --- | ---: | ---: |
-| Carrier parts including sockets, four jacks and U8 | $50.90 | $50.90 |
-| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $127.90 |
-| [LTE antenna allowance based on Taoglas pricing](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $135.57 |
-| OLED module estimate | $6.00 | **$141.57** |
-| Bare PCB allowance for one board in a small batch | $10.00 | $151.57 |
-| Printed case, fasteners, feet and harness | $9.00 | **$160.57** |
-| [New 12 V supply](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST25A12-P1J/7703648) and cord | $18.30 | **$178.87** |
-| Optional pair of extended metal rack ears and hardware | $20.00 | **$198.87** |
+| Carrier parts including sockets, four jacks and U8 | $51.89 | $51.89 |
+| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $128.89 |
+| [LTE antenna allowance based on Taoglas pricing](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $136.56 |
+| OLED module estimate | $6.00 | **$142.56** |
+| Bare PCB allowance for one board in a small batch | $10.00 | $152.56 |
+| Printed case, fasteners, feet and harness | $9.00 | **$161.56** |
+| [New 12 V supply](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST25A12-P1J/7703648) and cord | $18.30 | **$179.86** |
+| Optional pair of extended metal rack ears and hardware | $20.00 | **$199.86** |
 
-Of the $141.57 electronics subtotal, $128.05 is based on listings and $13.52 is estimated. The fabrication, print and rack amounts are provisional. Exclude Y1, C22 and C23 marked DNP, meaning do not populate. TP1–TP8 are exposed copper pads. The total excludes tax, shipping, an existing shelf, console cables, SIM and service, labor, tools and compliance work. A reused supply saves $18.30 if it meets the input specification.
+Of the $142.56 electronics subtotal, $128.05 is based on listings and $14.51 is estimated. The fabrication, print and rack amounts are provisional. Exclude Y1, C22 and C23 marked DNP, meaning do not populate. TP1–TP8 are exposed copper pads. The total excludes tax, shipping, an existing shelf, console cables, SIM and service, labor, tools and compliance work. A reused supply saves $18.30 if it meets the input specification.
 
-The original $150 target still works for a bench experiment using borrowed hardware. For the full four-port shelf unit, a reused adapter and display still leave $4.57 to trim. Validate one port before spending money on rack hardware.
+The original $150 target still works for a bench experiment using borrowed hardware. For the full four-port shelf unit, a reused adapter and display still leave $5.56 to trim. Validate one port before spending money on rack hardware.
 
 ## Electrical review
 
@@ -42,9 +42,26 @@ J1 takes **regulated 12 V DC, center positive, 5.5 × 2.1 mm, 2 A supply**. F1 a
 
 **Keep powered USB disconnected during normal use and cold-restart testing.** [Walter §5.1](https://quickspot.io/datasheet/walter_datasheet.pdf#page=8) ties VIN directly to USB VBUS. D3 isolates the carrier upstream of Walter. USB power can still sustain Walter and U5. Start with a current-limited supply and dummy load. Verify the 5.5 V absolute maximum at TP4 during hot plug and release, measure the actual voltage minimum during LTE bursts and confirm the module fully discharges before restart. Check each [MCP1700](https://www.microchip.com/en-us/product/mcp1700) against measured load, temperature and dropout. See the [timing calculations and fault tests](../docs/watchdog.md).
 
+### Power indicators
+
+The six onboard debug LEDs are wired from their respective rails through individual resistors to ground. They draw no GPIO current and work without firmware. Place them in two labeled groups visible during bench service. The added 0805 parts cost an estimated $0.99 per build, included in the BOM above.
+
+| LED | Marking | Supply | Resistor | Approximate LED current |
+| --- | --- | --- | --- | ---: |
+| D18 green | IN | V12_SAFE after F1 and D1 | R39 10 kΩ | 0.96 mA |
+| D19 green | 5V | V5_AO at TP8 | R40 4.7 kΩ | 0.64 mA |
+| D20 green | 3V3 | V33_AO at TP5 | R41 1 kΩ | 1.30 mA |
+| D21 amber | SW | SW_5V at TP3, before D3 | R42 4.7 kΩ | 0.64 mA |
+| D22 amber | VIN | W_VIN at TP4, after D3 | R43 4.7 kΩ | 0.55 mA |
+| D23 amber | AUX | V33_SW at TP6 | R44 1 kΩ | 1.30 mA |
+
+Estimates assume a 2 V LED drop, about 11.6 V past D1 and 4.6 V past D3. Use high-efficiency, low-forward-voltage LEDs and verify brightness on the bench. These are presence indicators. They cannot certify voltage tolerance or prove a rail reached zero. Keep R4 as a dedicated bleed.
+
+With DC present and USB unplugged, all six should light during normal operation. A watchdog cycle should leave all three greens on, drop D21 first and extinguish D22 and D23 as the downstream supply decays. If D21 goes out but D22 or D23 stays lit, check for USB power or signal backfeed. Scope TP3, TP4 and TP6 with the LEDs fitted before signing off on the cold restart.
+
 ### Walter and the power boundary
 
-Looking down at the [Walter module](https://quickspot.io/datasheet/walter_datasheet.pdf#page=10) with USB at the top, J2 runs from Walter 1 to 14 on the left. J3 runs from Walter 28 to 15 on the right. Both socket pad 1 marks face USB. The pitch is 2.54 mm, with 17.78 mm between rows. Check the real module before committing those footprints. Keep IO0 and 3V3 OUT disconnected. Walter and the OLED are removable modules priced separately from their sockets.
+Looking down at the [Walter module](https://quickspot.io/datasheet/walter_datasheet.pdf#page=10) with USB at the top, J2 runs from Walter 1 to 14 on the left. J3 runs from Walter 28 to 15 on the right. Both socket pad 1 marks face USB. The pitch is 2.54 mm, with 17.78 mm between rows. Reserve access from the antenna end for the [underside SIM and base hatch](../docs/sim-access.md). Check the real module before committing those footprints. Keep IO0 and 3V3 OUT disconnected. Walter and the OLED are removable modules priced separately from their sockets.
 
 | Function | Walter GPIO | Interface |
 | --- | --- | --- |

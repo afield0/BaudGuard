@@ -1,4 +1,4 @@
-"""Check the A0 KiCad design and price sheet. Optionally plot the README images."""
+"""Check the A1 KiCad design and price sheet. Optionally plot the README images."""
 
 import argparse
 import csv
@@ -109,6 +109,13 @@ def check_connections(design):
             require(pins[f"{jack}.{pad}"] == pins["J1.2"], f"Check {jack} return")
         for pad in (1, 2, 7, 8):
             require(f"{jack}.{pad}" not in pins, f"Unexpected {jack} connection")
+    # Compare the branches with the rail pads, independent of any net labels.
+    rail_pads = ("D1.1", "TP8.1", "TP5.1", "TP3.1", "TP4.1", "TP6.1")
+    for offset, supply in enumerate(rail_pads):
+        resistor, led = f"R{39 + offset}", f"D{18 + offset}"
+        require(pins[f"{resistor}.1"] == pins[supply], f"Wrong rail on {resistor}")
+        path(f"{resistor}.2 {led}.2")
+        require(pins[f"{led}.1"] == pins["J1.2"], f"Check polarity or return on {led}")
     for pad in ("J2.4", "J3.3", "J1.3"):
         require(pad not in pins, f"Reserved pad {pad} connected")
     print(f"{len(nets)} connected nets, {len(checked)} distinct paths checked")
