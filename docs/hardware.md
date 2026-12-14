@@ -10,6 +10,8 @@
 | Walter I²C | [TMP75B](https://www.ti.com/product/TMP75B) SOIC-8 and SSD1306 128 × 64 OLED | Confirm 3.3 V pull-ups and address straps. Check the display module’s onboard pull-ups. |
 | Power | Regulated 5 V external adapter, protected input and local 3.3 V supply for carrier logic | Walter alone specifies a 1 A peak at 5 V. Measure LTE transients with display and all ports active. Do not assume Walter’s auxiliary rail powers the whole carrier. Prevent USB backfeed. |
 
+Use the [Walter cold-restart circuit](watchdog.md) for the power split. Reserve a heartbeat GPIO. Keep the AVR, optional serial SRAM and line drivers on the always-on side so they can capture traffic while Walter is off.
+
 ## Interfaces
 
 - Walter owns all LEDs, display rendering, temperature sampling, buttons, network sessions, extended history and updates. Reserve ESP32 GPIO for I²C, display reset and LED outputs. Consider a GPIO expander if pins run short. Keep the LTE UART dedicated. Reserve a separate ESP32 UART routed to UPDI and preserve USB service access. Avoid sharing boot messages with customer ports.

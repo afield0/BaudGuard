@@ -37,7 +37,7 @@ During a Walter reboot or hang, the display may freeze and LEDs may retain their
 | --- | --- | --- |
 | First carrier | Input-voltage monitor and brownout/reset counters | Separate an undersized supply or damaged USB cable from a modem fault. Use a divided ADC input and a suitable reference. A supervisor latch can capture dips missed by sampling. |
 | First carrier | Bright locator LED, visible at the rear as well as front if practical | Let an operator identify the unit for remote hands. Auto-clear after a short timeout. |
-| First carrier | Recessed service button, independent watchdog and accessible USB/UPDI test points | Recover locally without dismantling the rack. Ensure the watchdog cannot hold Walter in reset. |
+| First carrier | Recessed service button, independent watchdog and accessible USB/UPDI test points | Recover locally without dismantling the rack. Verify [automatic power restoration](watchdog.md) with the ESP32 completely unpowered. |
 | Reserve pads | External temperature probe or dry-contact input | Monitor rack exhaust, door opening or a UPS alarm without installing another network device. Protect wiring leaving the enclosure. |
 | Later | Dual protected DC inputs with source indication | Keep management alive through loss of one UPS feed. Test reverse-current blocking. |
 | Later | Wired Ethernet and local management | Add a fallback path with explicit network isolation. Keep LTE independent of site DNS and routing. |

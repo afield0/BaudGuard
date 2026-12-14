@@ -29,9 +29,10 @@ The site LAN is optional. Power must survive the failure being diagnosed. Use a 
 
 - [Carrier and enclosure](docs/hardware.md) covers the candidate parts, port wiring, timing budget and mechanical constraints.
 - [Front panel and rack features](docs/rack.md) defines status indicators, temperature sensing and optional hardware.
+- [Walter cold restart](docs/watchdog.md) covers the independent heartbeat timer, switched modem power and bench checks.
 - [Remote access and recovery](docs/recovery.md) describes trust boundaries, buffering and updating both processors.
 - [Prototype and launch gates](docs/validation.md) gives a build sequence, failure tests, pricing assumptions and US compliance questions.
 
 ## First decisions
 
-Start with RS-232 and one interactive operator per port. Capture all four ports concurrently on the carrier. Defer HDMI/KVM, managed power switching and custom tooling. Use socketed modules, exposed-lead packages and a printable case so the early design can be assembled and repaired by hand.
+Start with RS-232 and one interactive operator per port. Capture all four ports concurrently on the carrier. Defer HDMI/KVM, switching power to customer equipment and custom tooling. Use socketed modules, exposed-lead packages and a printable case so the early design can be assembled and repaired by hand.

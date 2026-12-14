@@ -20,6 +20,6 @@ The ESP32 programs the AVR via its [dedicated UPDI pin](https://developerhelp.mi
 - Update one processor at a time with an overlapping protocol version. Use [ESP-IDF OTA rollback](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/system/ota.html) and test connectivity and the peer handshake before accepting a new application.
 - For an AVR update, warn users, drain active writers, check power and identify the chip. Program and verify flash, leave fuses and locks alone, then restart and check the protocol version. All four consoles lose capture during AVR programming. Record that gap.
 - Journal the update phase across resets. Retry an interrupted AVR flash from a verified local copy even without LTE. Restore the known-good image on health-check failure. Bound retries and retain service access.
-- Walter must boot and reach LTE with a blank, missing or hung AVR. Keep power enable and reset independent. Inhibit watchdog resets during an authorized update for a bounded interval. Test factory programming from blank only after confirming the target signature.
+- Walter must boot and reach LTE with a blank, missing or hung AVR. Keep power enable and reset independent. Continue [progress-based watchdog servicing](watchdog.md#recovery-policy) during updates and bound each stage. Test factory programming from blank only after confirming the target signature.
 
 No remote update path is proven yet. Validate the AVR DA flash controller protocol, readback and power-loss behavior on a socketed prototype before relying on unattended recovery.
