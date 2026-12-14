@@ -2,7 +2,22 @@
 
 A four-port cellular serial console for recovering remote network equipment when the site’s firewall, switch or Internet connection is down.
 
-**Early design · December 2026.** No PCB, firmware or compliance testing yet. The part choices below are candidates for bench validation. The first milestone is one working console over LTE, with a target of $150 or less in prototype hardware.
+![BaudGuard as a compact shelf unit and with extended 19-inch rack ears](docs/images/baudguard-1u.png)
+
+**A0 electrical design · December 2026.** One printed enclosure can sit on a shelf or bolt to removable metal ears for a 19-inch rack. The illustration shows the mounting concept. PCB layout, mechanical fit, firmware and compliance testing are still ahead.
+
+[Seven-sheet PDF](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
+
+## Prototype budget
+
+| One unit | Estimated USD |
+| --- | ---: |
+| Electronics including Walter, LTE antenna, OLED and 512 KiB SRAM | $141.57 |
+| Shelf unit with bare PCB and printed case, reusing a suitable 12 V supply | $160.57 |
+| Shelf unit including a new adapter and cord | $178.87 |
+| Rack unit including new power supply, cord and long metal ears | $198.87 |
+
+These are cumulative estimates. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier pricing from allowances. The complete shelf build exceeds the original $150 bench target, so start by validating a single port with borrowed hardware.
 
 ## What should happen during an outage?
 
@@ -16,7 +31,7 @@ flowchart LR
   radio -->|UPDI programming| avr
   avr <-->|4 UARTs| drivers[2 dual RS-232 transceivers]
   drivers <-->|4 RJ45 serial ports| rack[Managed equipment]
-  avr <-->|SPI| ram[Optional serial SRAM]
+  avr <-->|SPI| ram[512 KiB serial SRAM]
   radio --> screen[Status display and LEDs]
   temp[Temperature sensor] --> radio
 ```
@@ -26,6 +41,48 @@ The AVR handles the four serial ports and their buffers only. Walter drives the 
 **LTE is the only network path.** BaudGuard has no site LAN interface. The four RJ45 jacks carry RS-232 only. USB is for local serial service and programming. If LTE drops, console capture continues within buffer capacity and remote access waits for LTE to return.
 
 Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
+
+## A0 schematic
+
+Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. The previews below come from KiCad. Use the [vector PDF](hardware/BaudGuard.pdf) to zoom in on pin numbers.
+
+![01 — BaudGuard sheet hierarchy and signal paths](docs/images/sheet-1.png)
+
+### 02 · [DC input and watchdog](hardware/Power.kicad_sch)
+
+The 12 V input feeds a 5 V converter. The watchdog cycles Walter while the AVR and serial drivers stay powered. Disconnect USB VBUS for a cold restart.
+
+![DC input and watchdog schematic](docs/images/sheet-2.png)
+
+### 03 · [Walter sockets](hardware/Walter.kicad_sch)
+
+Two 14-pin sockets carry the removable module. The second row runs from Walter pin 28 down to 15.
+
+![Walter sockets schematic](docs/images/sheet-3.png)
+
+### 04 · [SPI, interrupt and UPDI](hardware/Bridge.kicad_sch)
+
+A switched buffer separates the two power domains. Walter programs the AVR over a dedicated line, leaving all four console UARTs available.
+
+![SPI, interrupt and UPDI schematic](docs/images/sheet-4.png)
+
+### 05 · [AVR and serial memory](hardware/Capture.kicad_sch)
+
+The AVR handles serial traffic and buffering. The external SRAM keeps capturing while Walter restarts, subject to the remaining space.
+
+![AVR and serial memory schematic](docs/images/sheet-5.png)
+
+### 06 · [Four RS-232 ports](hardware/Consoles.kicad_sch)
+
+Each jack carries RX on 3, TX on 6 and common ground on 4 and 5. Check the target pinout before using a straight-through lead.
+
+![Four RS-232 ports schematic](docs/images/sheet-6.png)
+
+### 07 · [Display and sensors](hardware/Panel.kicad_sch)
+
+Walter drives the OLED, heartbeat, locator and activity LEDs. It reads the page button and the TMP75B temperature sensor.
+
+![Display and sensors schematic](docs/images/sheet-7.png)
 
 ## Design notebook
 

@@ -19,7 +19,7 @@ Keep console history bounded in RAM, separate by port and readable only with aut
 
 ## Update sequence
 
-The ESP32 programs the AVR via its [dedicated UPDI pin](https://developerhelp.microchip.com/xwiki/bin/view/software-tools/programmers-and-debuggers/avr-updi-info/). The four external UARTs remain independent. Prototype a 3.3 V half-duplex interface with ESP RX directly on UPDI and ESP TX through a series resistor, initially 4.7 kΩ. Verify echo handling, timing and line contention. Provide isolation for a service programmer and pads for UPDI, voltage reference and ground.
+The ESP32 programs the AVR via its [dedicated UPDI pin](https://developerhelp.microchip.com/xwiki/bin/view/software-tools/programmers-and-debuggers/avr-updi-info/). The four external UARTs remain independent. The [A0 interface](../hardware/README.md#walter-and-the-power-boundary) routes the 3.3 V UART through U6. RX senses UPDI through the buffer and TX drives it through R19 at 4.7 kΩ. Verify echo handling, timing and line contention. Keep the remote programmer disabled when using the J4 reference, UPDI and ground header.
 
 - Sign a release manifest binding each image hash to its processor, board revision, version and compatible peer versions. Keep signing keys outside the repository and relay. Reject incompatible updates before erase.
 - Download locally over LTE and verify first. Reserve separate ESP application slots and storage for current, known-good and recovery AVR images. Verify partition sizes against actual builds.

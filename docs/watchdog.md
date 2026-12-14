@@ -1,6 +1,6 @@
 # Walter cold restart
 
-**Proposed bench circuit, not a validated schematic.** A missed heartbeat removes power from Walter’s ESP32-S3 and GM02SP LTE modem together. Hardware restores power without firmware assistance. The AVR continues serving the serial ports and buffering data. It has no management or watchdog duties beyond its own internal watchdog.
+**[A0 power sheet](images/sheet-2.png) · awaiting bench validation.** A missed heartbeat removes power from Walter’s ESP32-S3 and GM02SP LTE modem together. Hardware restores power without firmware assistance. The AVR continues serving the serial ports and buffering data. It has no management or watchdog duties beyond its own internal watchdog.
 
 ## Two exposed-lead parts
 
@@ -15,10 +15,12 @@ Use the exact TI ordering code above. A latched output could leave Walter withou
 
 The December 2026 [DigiKey listing](https://www.digikey.com/en/products/detail/texas-instruments/TPS3435AFACADDFRQ1/21298453) showed $2.82 for one and about $1.73 each at 100. Recheck price and availability before ordering. The two-chip solution keeps recovery independent of the AVR without a third firmware image.
 
-U1 and U2 have visible leads and no underside pad to solder. U1 is the finer pitch part. Use the manufacturers’ land patterns with accessible toe pads and room for a probe. Keep the timing nodes short and clean. Add test pads on WDI, WDO, switched 5 V, Walter VIN and always-on 3.3 V.
+U1 and U2 have visible leads and no underside pad to solder. U1 is the finer pitch part. Use the manufacturers’ land patterns with accessible toe pads and room for a probe. Keep the timing nodes short and clean. Use the [A0 test pad map](../hardware/README.md#power-and-restart) to probe both sides of D3 and the two regulator outputs.
 
 ```text
-Protected 5 V input
+12 V jack through F1 and D1 to U3
+  |
+Regulated 5 V output
   +-- always-on 3.3 V regulator ----+-- AVR, SRAM and RS-232 drivers
   |                                +-- U1 TPS3435-Q1
   |                                    WDI <----- Walter health GPIO
