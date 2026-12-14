@@ -1,8 +1,8 @@
-# BaudGuard A3 carrier
+# BaudGuard A4 carrier
 
 [Open the schematic PDF](BaudGuard.pdf) · [KiCad project](BaudGuard.kicad_pro) · [Priced parts list](BOM.csv)
 
-A3 uses four identically wired RS-232 jacks and a removable USB host with Walter-controlled recovery. No PCB layout, firmware or bench results exist yet. All nine sheets are editable and use ANSI B paper (17 × 11 inches, landscape). Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
+A4 uses four identically wired RS-232 jacks and an optional removable USB host with Walter-controlled recovery. The [host-tested monitor](../firmware/README.md) is the first firmware component. Board layout, complete applications and bench validation are pending. All nine sheets are editable and use ANSI B paper (17 × 11 inches, landscape). Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
 
 ## One-unit cost model
 
@@ -10,18 +10,18 @@ USD planning snapshot, 14 December 2026. The [CSV](BOM.csv) includes order codes
 
 | Add in order | Increment | Running total |
 | --- | ---: | ---: |
-| Carrier including sockets and USB power circuit | $76.93 | $76.93 |
-| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $153.93 |
-| [LTE antenna allowance](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $161.60 |
-| OLED module estimate | $6.00 | $167.60 |
-| [ESP32-S3-DevKitC-1-N32R16V](https://www.adafruit.com/product/5364) | $19.95 | $187.55 |
-| [Four-port powered hub, adapter and upstream cable](https://plugable.com/products/usb2-hub4bc/) | $23.95 | **$211.50** |
-| Bare PCB allowance for one board in a small batch | $10.00 | $221.50 |
-| Printed case, fasteners, feet and harness | $9.00 | **$230.50** |
-| [New 12 V supply](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST25A12-P1J/7703648) and cord | $18.30 | **$248.80** |
-| Optional pair of extended metal rack ears and hardware | $20.00 | **$268.80** |
+| Carrier including sockets and USB power circuit | $76.99 | $76.99 |
+| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $153.99 |
+| [LTE antenna allowance](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $161.66 |
+| OLED module estimate, completing the serial-only electronics | $6.00 | **$167.66** |
+| [ESP32-S3-DevKitC-1-N32R16V](https://www.adafruit.com/product/5364) | $19.95 | $187.61 |
+| [Four-port powered hub, adapter and upstream cable](https://plugable.com/products/usb2-hub4bc/) | $23.95 | **$211.56** |
+| Bare PCB allowance for one board in a small batch | $10.00 | $221.56 |
+| Printed case, fasteners, feet and harness | $9.00 | **$230.56** |
+| [New 12 V supply](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST25A12-P1J/7703648) and cord | $18.30 | **$248.86** |
+| Optional pair of extended metal rack ears and hardware | $20.00 | **$268.86** |
 
-Of the $211.50 electronics subtotal, $193.55 comes from listings and $17.95 from estimates. This saves $10.96 over the previous revision before any adapters needed at the equipment. Reprice the PCB and case after fitting the hub and second module. Exclude Y1, C22 and C23 marked DNP, meaning do not populate. TP1–TP11 are exposed copper pads. The total excludes tax, shipping, an existing shelf, console cables, SIM and service, labor, tools and compliance work. A reused supply saves $18.30 if it meets the input specification.
+Of the $211.56 electronics subtotal, $193.55 comes from listings and $18.01 from estimates. For a serial-only assembly omit the two USB option rows in the BOM, saving $43.90. Allow separately for any adapters needed at the equipment. Reprice the PCB and case after fitting the hub and second module. Exclude Y1, C22 and C23 marked DNP, meaning do not populate. TP1–TP11 are exposed copper pads. The total excludes tax, shipping, an existing shelf, console cables, SIM and service, labor, tools and compliance work. A reused supply saves $18.30 if it meets the input specification.
 
 ## Electrical review
 
@@ -99,13 +99,22 @@ Use the [AVR DA PORTMUX tables](https://ww1.microchip.com/downloads/en/DeviceDoc
 
 Use a straight-through cable when the target transmits on 3, receives on 6 and has compatible ground wiring. Trace the actual cable and check the [target console documentation](https://www.cisco.com/c/en/us/support/docs/routers/7000-series-routers/12223-14.html). If TX and RX need crossing, add a null-modem adapter at the equipment. Check the ground and handshake connections separately on RJ45 to DE-9 leads. Verify idle polarity, ground voltage, ESD protection and cable loading. Test with flow control off.
 
+### Optional USB assembly
+
+For both builds populate the same A4 carrier, including U12, U13–U16, J10/J11 sockets and the sense resistors. For serial only, leave the sockets empty and J12 unused. To add USB later, remove all power before installing the prepared DevKit and self-powered hub. Commission USB as expected before the first functional test.
+
+The [DevKit rail](https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf#page=2) at J10.1 feeds P0 through R69 (1 kΩ). R67 (10 kΩ) pulls P0 low with the socket empty. At nominal 3.3 V this yields 3.0 V at P0, above the [TCA9534 input threshold](https://www.ti.com/lit/ds/symlink/tca9534.pdf#page=5) of 0.7 × VCC. Verify margins and power sequencing on both ramps. P0 measures a logic level. It cannot distinguish an empty socket from a dead regulator, or prove that firmware is running. A3 had no sense connection and cannot use this test unmodified.
+
+R70 (10 kΩ) holds J11.2 and the [U14 buffer input](https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf#page=10) low when the DevKit is missing. Leave IO4 high to isolate the link and let R55 keep Walter RX idle high. Check for backfeed at J10.1 and J11.3 on loss of the DevKit supply with UART enabled. The sense circuit provides telemetry. Verify electrical isolation separately on the bench.
+
 ### USB control expander
 
 U12 is a [TCA9534PWR](https://www.ti.com/lit/ds/symlink/tca9534.pdf) at 7-bit address **0x20**. A0, A1 and A2 are grounded. Use the plain TCA9534 variant. Q2 and Q3 connect switched SCL and SDA to the always-on segment. Their sources and gates face the switched side, with the gates on V33_SW. Each segment has its own 4.7 kΩ pull-ups. Check the OLED for extra pull-ups and measure low levels and rise times at 100 kHz. Recover a stuck bus before issuing commands. Bound retries so failed I²C does not stall AVR capture.
 
 | Bit | Signal | Function |
 | --- | --- | --- |
-| P0, P1 | Spare inputs | R67 and R68 pull low |
+| P0 | KIT_PWR input | High when the optional DevKit rail is present. R67 pulls low with an empty socket |
+| P1 | Spare input | R68 pulls low |
 | P2 | BOOT_REQ | High turns on Q4 to pull DevKit GPIO0 low |
 | P3 | RESET_REQ | High turns on Q5 to pull DevKit EN low and holds the USB CPU in reset |
 | P4 | BUS_ON | High enables upstream VBUS through U16 |
@@ -118,11 +127,11 @@ On a **Walter-only restart**, read the retained configuration and output latch b
 
 ### USB host and recovery link
 
-Fit the [official ESP32-S3-DevKitC-1 v1.1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) in J10 and J11. Both pad 1 marks face the antenna. The left strip mates with DevKit J1 and the right with J3, each 22 positions at 2.54 mm pitch and 22.86 mm between rows. Check stacking height and antenna clearance. Feed 5 V only through J10.21. KIT_3V3 is local to the DevKit and R54.
+Fit the [official ESP32-S3-DevKitC-1 v1.1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) in J10 and J11. Both pad 1 marks face the antenna. The left strip mates with DevKit J1 and the right with J3, each 22 positions at 2.54 mm pitch and 22.86 mm between rows. Check stacking height and antenna clearance. Feed 5 V only through J10.21. KIT_3V3 supplies R54 and the [P0 sense circuit](#optional-usb-assembly).
 
 **Prepare the DevKit before insertion.** On [Espressif schematic v1.1, page 2](https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf#page=2), trace CP2102N TXD to U0RXD and open the zero-ohm link **R7 on the DevKit**. Leave carrier R7 in place. Confirm continuity from J11.3 to GPIO44 and isolation from the bridge output. This disables flashing via the onboard USB-UART bridge until the link is restored. Leave R9 fitted. Keep both onboard USB connectors empty in the carrier. Remove the module for local native USB service. Do not apply this rework blindly to clones.
 
-Walter TX0 goes through U13 and R57 to J11.3. J11.2 returns through U14 and R58 to Walter RX0. These [partial power-down buffers](https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf) run on V33_SW. R53 holds IO4 high during reset. Disable UART0 debug output and bring TX idle high before pulling IO4 low. Use a framed link for console traffic and suspend it for [ROM recovery](../docs/recovery.md#usb-controller-recovery). The AVR programmer and LTE modem have separate wiring.
+Walter TX0 goes through U13 and R57 to J11.3. J11.2 returns through U14 and R58 to Walter RX0. These [partial power-down buffers](https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf) run on V33_SW. R53 holds IO4 high during reset. Require a stable high on P0, disable UART0 debug output and bring TX idle high before pulling IO4 low. Use a framed link for console traffic and suspend it for [ROM recovery](../docs/recovery.md#usb-controller-recovery). The AVR programmer and LTE modem have separate wiring.
 
 GPIO20 is D+ and GPIO19 is D−. Start with 22 Ω series resistors by the sockets, route the pair together over uninterrupted ground at 90 Ω differential and place [D26](https://www.st.com/resource/en/datasheet/usblc6-2.pdf) beside J12. Check the unused onboard connector stub and signal quality on actual hardware.
 
@@ -143,4 +152,4 @@ python3 hardware/check.py
 python3 hardware/check.py --render
 ```
 
-The first command runs ERC, checks critical physical pin paths in the exported XML and reconciles references, values, population, footprints and extended prices against the CSV. The second repeats the checks and refreshes the PDF and README previews. The editable KiCad sheets are the design source. Update the price summary when the BOM changes. These checks cannot validate symbol pinouts against silicon, mechanical fit, component tolerances or operation on a bench.
+The first command reports the serial-only subtotal after Modules and the full electronics subtotal after USB option. It runs ERC, checks critical physical pin paths in the exported XML and reconciles references, values, population, footprints and extended prices against the CSV. The second repeats the checks and refreshes the PDF and README previews. The editable KiCad sheets are the design source. Update the price summary when the BOM changes. These checks cannot validate symbol pinouts against silicon, mechanical fit, component tolerances or operation on a bench.

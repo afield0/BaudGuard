@@ -1,4 +1,4 @@
-"""Check the A3 KiCad design and price sheet. Optionally plot the README images."""
+"""Check the A4 KiCad design and price sheet. Optionally plot the README images."""
 
 import argparse
 import csv
@@ -50,7 +50,7 @@ def check_bom(design):
     require(seen == parts.keys(), f"Missing references {parts.keys() - seen}")
     print(f"{len(seen)} schematic references accounted for")
     total = Decimal(0)
-    for name in ("Carrier", "Modules", "Fabrication", "Shelf case", "Supply", "Rack option"):
+    for name in ("Carrier", "Modules", "USB option", "Fabrication", "Shelf case", "Supply", "Rack option"):
         require(name in costs, f"Missing {name}")
         total += costs[name]
         print(f"{name:14}  ${costs.pop(name):>7.2f}     cumulative ${total:.2f}")
@@ -94,7 +94,7 @@ def check_connections(design):
         "J1.2 U3.2 J3.2 U7.15 U7.29 U7.43 J4.3 J9.1 Q1.2 "
         "J10.22 J11.1 J11.21 J11.22 J12.4 J12.5 U9.15 U10.15 U12.1 U12.2 U12.3 U12.8 "
         "U13.3 U14.3 U15.2 U16.2 D26.2 Q4.2 Q5.2 R47.2 R49.2 R50.2 R51.2 "
-        "R52.2 R61.2 R62.2 R67.2 R68.2 C33.2 C38.2 C39.2 C40.2 C41.2 C42.2 C43.2 C44.2 C45.2 C46.2",
+        "R52.2 R61.2 R62.2 R67.2 R68.2 R70.2 C33.2 C38.2 C39.2 C40.2 C41.2 C42.2 C43.2 C44.2 C45.2 C46.2",
         "U3.3 U2.1 U4.2 TP8.1", "U4.3 U1.8 U1.5 U7.14 U7.28 U7.42 U8.8 U9.16 U10.16 J4.1 TP5.1 "
         "U12.16 R45.1 R46.1 R48.1 C38.1 C33.1",
         "J2.8 U1.6 TP1.1", "U1.7 U2.3 TP2.1", "U2.5 U2.6 D3.2 TP3.1",
@@ -110,8 +110,8 @@ def check_connections(design):
         "U12.14 R45.2 Q2.3", "U12.15 R46.2 Q3.3",
         "U12.6 Q4.1 R51.1", "Q4.3 J11.14", "U12.7 Q5.1 R52.1", "Q5.3 J10.3",
         # Cross UART0 through the two active-low buffers. Keep AVR UPDI separate.
-        "J2.3 R56.2 U13.2", "U13.4 R57.2", "R57.1 J11.3 R54.2", "J10.1 R54.1",
-        "J11.2 U14.2", "U14.4 R58.1", "R58.2 J2.2 R55.2", "J3.14 R53.2 U13.1 U14.1",
+        "J2.3 R56.2 U13.2", "U13.4 R57.2", "R57.1 J11.3 R54.2",
+        "U14.4 R58.1", "R58.2 J2.2 R55.2", "J3.14 R53.2 U13.1 U14.1",
         # Separate converter, limited VBUS, fault sense and USB polarity.
         "U15.3 J10.21 TP9.1 U16.1 C42.1 C43.1 C44.1 C45.1",
         "U16.6 C46.1 R62.1 J12.1 D26.5 TP10.1", "U12.9 R47.1 U16.3",
@@ -124,8 +124,12 @@ def check_connections(design):
         "J3.12 SW2.1", "J2.14 R5.2 R6.1",
     ):
         path(contacts)
-    # P0, P1, P6 and P7 connect only to their own pull-downs.
-    for pin, resistor in ((4, 67), (5, 68), (11, 49), (12, 50)):
+    # Sense the optional DevKit rail without joining the two 3.3 V supplies.
+    path("J10.1 R54.1 R69.1", exact=True)
+    path("U12.4 R67.1 R69.2", exact=True)
+    path("J11.2 U14.2 R70.1", exact=True)
+    # P1, P6 and P7 connect only to their own pull-downs.
+    for pin, resistor in ((5, 68), (11, 49), (12, 50)):
         path(f"U12.{pin} R{resistor}.1", exact=True)
     for index, (tx, rx) in enumerate(((44, 45), (10, 11), (38, 39), (4, 5))):
         driver = f"U{9 + index // 2}"

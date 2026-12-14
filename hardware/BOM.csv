@@ -31,9 +31,9 @@ Carrier,D12 D13 D14 D15 D16 D18 D19 D20,Green,8,Green LED 0805,LED_SMD:LED_0805_
 Carrier,D17 D21 D22 D23,Amber,4,Amber LED 0805,LED_SMD:LED_0805_2012Metric,0.15,0.60,Estimate,,D17 locator and switched rail indicators D21-D23. Check visibility at 0.5 mA.
 Carrier,R59 R60,22R,2,22R 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.06,Estimate,,By DevKit USB pins. Confirm series value on the bench.
 Carrier,R37,680R,1,680R 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.03,Estimate,,Thick film 0.125 W or better.
-Carrier,R4 R32 R33 R34 R35 R36 R41 R44 R57 R58 R62,1k,11,1k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.33,Estimate,,Thick film 0.125 W or better.
+Carrier,R4 R32 R33 R34 R35 R36 R41 R44 R57 R58 R62 R69,1k,12,1k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.36,Estimate,,Thick film 0.125 W or better.
 Carrier,R19 R30 R31 R40 R42 R43 R45 R46,4k7,8,4k7 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.24,Estimate,,Thick film 0.125 W or better.
-Carrier,R1 R2 R7 R8 R9 R13 R14 R20 R22 R23 R24 R25 R26 R27 R28 R29 R38 R39 R47 R48 R49 R50 R51 R52 R53 R54 R55 R56 R67 R68,10k,30,10k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.90,Estimate,,Thick film 0.125 W or better.
+Carrier,R1 R2 R7 R8 R9 R13 R14 R20 R22 R23 R24 R25 R26 R27 R28 R29 R38 R39 R47 R48 R49 R50 R51 R52 R53 R54 R55 R56 R67 R68 R70,10k,31,10k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.93,Estimate,,Thick film 0.125 W or better.
 Carrier,R10 R11 R12 R15 R16 R17 R18,47k,7,47k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.21,Estimate,,Thick film 0.125 W or better.
 Carrier,R6,82k,1,82k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.03,Estimate,,Thick film 0.125 W or better.
 Carrier,R3 R5 R21 R61,100k,4,100k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.12,Estimate,,R61 sets U16 current limit. 1% tolerance required.
@@ -52,8 +52,8 @@ DNP,C22 C23,18p,2,18 pF C0G 0805,Capacitor_SMD:C_0805_2012Metric,0.08,0.16,Estim
 Modules,,,1,P000000100,J2 + J3,77.00,77.00,Crowd Supply,https://www.crowdsupply.com/dptechnics/walter/,Standard Walter with header pins. Confirm 2 MiB variant before ordering.
 Modules,,,1,FXUB63.07.0150C,Walter LTE U.FL,7.67,7.67,DigiKey,https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532,LTE antenna budget candidate. Verify approved bands and gain before use.
 Modules,,,1,MC096GW,J9 / 4 pin,6.00,6.00,Estimate,https://electropeak.com/0-96-inch-i2c-oled-display-module-ssd1306,0.96 inch SSD1306. Confirm operation at 3.3 V and 0x3C.
-Modules,,,1,ESP32-S3-DevKitC-1-N32R16V,J10 + J11,19.95,19.95,Adafruit,https://www.adafruit.com/product/5364,Verify v1.1. Open DevKit R7 to isolate CP2102N TX before installing. Leave both onboard USB ports empty.
-Modules,,,1,USB2-HUB4BC,J12 / upstream cable,23.95,23.95,Plugable,https://plugable.com/products/usb2-hub4bc/,"4-port USB 2.0 hub including separate 5 V adapter. Budget candidate. Check upstream current, backfeed, fit and ESP host channels."
+USB option,,,1,ESP32-S3-DevKitC-1-N32R16V,J10 + J11,19.95,19.95,Adafruit,https://www.adafruit.com/product/5364,Omit for serial-only assembly. Verify v1.1. Open DevKit R7 to isolate CP2102N TX before installing. Leave both onboard USB ports empty.
+USB option,,,1,USB2-HUB4BC,J12 / upstream cable,23.95,23.95,Plugable,https://plugable.com/products/usb2-hub4bc/,"Omit for serial-only assembly. 4-port USB 2.0 hub including separate 5 V adapter. Budget candidate. Check upstream current, backfeed, fit and ESP host channels."
 Fabrication,,,1,Bare carrier PCB,,10.00,10.00,Estimate,,Provisional allocation for one board from a small run. No layout or quote yet.
 Shelf case,,,1,PETG and print consumables,,5.00,5.00,Estimate,,Shell and removable panels printed in-house. No machine hours.
 Shelf case,,,1,"M3 inserts, feet, screws and short OLED harness",,4.00,4.00,Estimate,,One hardware set including a service shunt.

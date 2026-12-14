@@ -19,16 +19,18 @@ Keep console history bounded in RAM, separate by port and readable only with aut
 
 ## Update sequence
 
-Walter programs the AVR via its [dedicated UPDI pin](https://developerhelp.microchip.com/xwiki/bin/view/software-tools/programmers-and-debuggers/avr-updi-info/). The four external UARTs remain independent. The [A3 interface](../hardware/README.md#walter-and-the-power-boundary) routes the 3.3 V UART through U6. RX senses UPDI through the buffer and TX drives it through R19 at 4.7 kΩ. Verify echo handling, timing and line contention. Keep the remote programmer disabled when using the J4 reference, UPDI and ground header.
+Walter programs the AVR via its [dedicated UPDI pin](https://developerhelp.microchip.com/xwiki/bin/view/software-tools/programmers-and-debuggers/avr-updi-info/). The four external UARTs remain independent. The [A4 interface](../hardware/README.md#walter-and-the-power-boundary) routes the 3.3 V UART through U6. RX senses UPDI through the buffer and TX drives it through R19 at 4.7 kΩ. Verify echo handling, timing and line contention. Keep the remote programmer disabled when using the J4 reference, UPDI and ground header.
 
 - Sign a release manifest binding each image hash to its processor, board revision, version and compatible peer versions. Keep signing keys outside the repository and relay. Reject incompatible updates before erase.
 - Download locally over LTE and verify first. Reserve separate ESP application slots and storage for current, known-good and recovery AVR images. Verify partition sizes against actual builds.
-- Update one processor at a time with an overlapping protocol version. Use [ESP-IDF OTA rollback](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/system/ota.html) and test connectivity and the peer handshake before accepting a new application.
+- Update one processor at a time with an overlapping protocol version. Use [ESP-IDF OTA rollback](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/system/ota.html) and check the updated processor’s own health and applicable peer handshake. Walter can accept its image and keep LTE and serial available with the optional USB host missing or failed.
 - For an AVR update, warn users, drain active writers, check power and identify the chip. Program and verify flash, leave fuses and locks alone, then restart and check the protocol version. All four RS-232 consoles lose capture during AVR programming. Record that gap.
 - Journal the update phase across resets. Retry an interrupted AVR flash from a verified local copy even without LTE. Restore the known-good image on health-check failure. Bound retries and retain service access.
 - Walter must boot and reach LTE with a blank, missing or hung AVR. Keep power enable and reset independent. Continue [progress-based watchdog servicing](watchdog.md#recovery-policy) during updates and bound each stage. Test factory programming from blank only after confirming the target signature.
 
 ### USB controller recovery
+
+Use [background USB discovery](../firmware/README.md) on every assembly. If P0 is low, leave UART disconnected and exclude the DevKit from updates. A powered but silent unit may need explicit recovery. Never enter the ROM downloader or reset the target solely because a probe timed out. Pass exclusive control to the updater during an authorized operation. Suspend probing and keep the AVR and LTE tasks running. Return control to the monitor after normal boot and require a fresh handshake before enabling hub VBUS.
 
 The carrier provides a hardware path to the [ESP32-S3 ROM downloader](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/advanced-topics/boot-mode-selection.html). Firmware still needs a Walter adapter for [ESP Serial Flasher](https://github.com/espressif/esp-serial-flasher) that drives the [I²C control bits](../hardware/README.md#usb-control-expander) for reset and boot. Verify the target’s download-mode policy and image compatibility before provisioning irreversible eFuses.
 

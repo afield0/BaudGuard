@@ -31,7 +31,7 @@ Walter drives every front-panel status and activity LED, renders the OLED and re
 
 The six [power indicators](../hardware/README.md#power-indicators) on the carrier operate directly from their rails. They remain useful when both processors are blank.
 
-During a Walter reboot or hang, the display may freeze and LEDs may retain their last state. Use a blinking Walter heartbeat and clear the panel early at startup. Show unknown until fresh samples arrive. Re-establish counter baselines after either processor restarts so buffered history does not look like live traffic. If the AVR is offline, keep network and temperature status visible and flag the four RS-232 consoles as unavailable. Show the USB host handshake and VBUS fault separately. Do not infer USB availability from AVR health.
+During a Walter reboot or hang, the display may freeze and LEDs may retain their last state. Use a blinking Walter heartbeat and clear the panel early at startup. Show unknown until fresh samples arrive. Re-establish counter baselines after either processor restarts so buffered history does not look like live traffic. If the AVR is offline, keep network and temperature status visible and flag the four RS-232 consoles as unavailable. Use the [USB status](../firmware/README.md) on a detail page. Show “USB not detected” for an empty socket and flag it only when USB was expected. Distinguish a silent host, an empty hub and a VBUS fault. Do not infer USB availability from AVR health.
 
 ## Hardware priorities
 
