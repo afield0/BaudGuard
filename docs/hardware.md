@@ -1,6 +1,6 @@
 # Carrier and enclosure
 
-The [A1 electrical design](../hardware/README.md) records the current wiring, [priced BOM](../hardware/BOM.csv) and revision-specific checks.
+The [A2 electrical design](../hardware/README.md) records the current wiring, [priced BOM](../hardware/BOM.csv) and revision-specific checks.
 
 ## Candidate parts
 
@@ -8,8 +8,9 @@ The [A1 electrical design](../hardware/README.md) records the current wiring, [p
 | --- | --- | --- |
 | Cellular and application CPU | Socketed [DPTechnics Walter](https://quickspot.io/datasheet/walter_datasheet.pdf), ESP32-S3 and Sequans GM02SP LTE-M | Start with P000000100, 16 MiB flash and 2 MiB PSRAM. Request a quote for P000000118 with 8 MiB PSRAM. Verify GPIO availability on both memory variants and test the intended SIM at a rack site. |
 | Serial processor | [AVR128DA48-I/PT](https://www.microchip.com/en-us/product/AVR128DA48), TQFP-48, 16 KiB SRAM | Check PORTMUX assignments for four TX/RX pairs, SPI client to Walter, SPI controller for SRAM, interrupt, UPDI, clock and spare pins together. |
-| Line drivers | Two TI [TRS3232E](https://www.ti.com/product/TRS3232E) dual transceivers in SOIC-16 (D) | Four TX/RX pairs at 3.3 V logic. Use the selected part’s charge-pump capacitor values. Add connector-side protection and check grounding across rack equipment. |
-| Walter I²C | [TMP75B](https://www.ti.com/product/TMP75B) SOIC-8 and SSD1306 128 × 64 OLED | Confirm 3.3 V pull-ups and address straps. Check the display module’s onboard pull-ups. |
+| Line drivers | TI [TRS3232E](https://www.ti.com/product/TRS3232E) on ports 1–2 and [TRS3222E](https://www.ti.com/product/TRS3222E) on 3–4 | Four TX/RX pairs at 3.3 V logic. Use the selected part’s charge-pump capacitor values. Add connector-side protection and check grounding across rack equipment. |
+| USB host | Socketed ESP32-S3-DevKitC-1 and powered four-port hub | Check [UART isolation, socket dimensions, power and host capacity](../hardware/README.md#usb-host-and-recovery-link). |
+| Walter I²C | TCA9534 at 0x20, [TMP75B](https://www.ti.com/product/TMP75B) SOIC-8 and SSD1306 128 × 64 OLED | Confirm 3.3 V pull-ups and address straps. Check the display module’s onboard pull-ups. |
 | Power | 12 V external adapter, protected input, 5 V converter and independent 3.3 V regulators | Walter alone specifies a 1 A peak at 5 V. Measure LTE transients with display and all ports active. Do not assume Walter’s auxiliary rail powers the whole carrier. Prevent USB backfeed. |
 
 Use the [Walter cold-restart circuit](watchdog.md) for the power split. IO38 provides the heartbeat. Keep the AVR, serial SRAM and line drivers on the always-on side so they can capture traffic while Walter is off.
@@ -19,10 +20,10 @@ Prefer readily available, hand-solderable devices and avoid MAX-family dependenc
 ## Interfaces
 
 - Omit Ethernet hardware, magnetics and PoE. Walter’s integrated Wi-Fi stays disabled, including during provisioning and recovery. USB exposes no network interface. See the [network boundary](recovery.md#network-boundary).
-- Walter owns all panel LEDs, display rendering, temperature sampling, page selection, network sessions, extended history and updates. The [power LEDs](../hardware/README.md#power-indicators) and manual cycle button operate independently. Use a display module with onboard reset and 3.3 V I²C. Keep the LTE UART dedicated. Reserve a separate ESP32 UART routed to UPDI and preserve USB service access. Avoid sharing boot messages with customer ports.
+- Walter owns all panel LEDs, display rendering, temperature sampling, page selection, network sessions, extended history and updates. The [power LEDs](../hardware/README.md#power-indicators) and manual cycle button operate independently. Use a display module with onboard reset and 3.3 V I²C. Walter UART0 is dedicated to the USB host. Keep the LTE UART dedicated. Reserve a separate ESP32 UART routed to UPDI and preserve USB service access. Avoid sharing boot messages with customer ports.
 - AVR firmware is limited to UART configuration, RX/TX, buffering and the host interface for these functions. Return per-port byte, overrun and drop counters to Walter. Use SPI with Walter as controller, AVR as client and a data-ready line. Define port, length, sequence, error flags and integrity check per frame. Limit burst sizes so one busy port cannot starve another.
-- Reserve USART0–3 for consoles and USART4 as a spare. A 1 Mbaud interprocessor link is an alternative to SPI if pin routing or AVR SPI service latency proves difficult. The [A1 port table](../hardware/README.md#capture-and-consoles) records the selected routes for testing.
-- Target 3-wire RS-232 TX, RX and ground, 9600 through 115200 baud, 8N1, independent speeds and explicit break support. No RTS/CTS, galvanic isolation or Ethernet on these connectors. Mark them **SERIAL**. Verify the A1 pinout against actual switch and firewall cables before publishing an adapter table. Check for unintended break or output during reset.
+- Reserve USART0–3 for consoles and USART4 as a spare. A 1 Mbaud interprocessor link is an alternative to SPI if pin routing or AVR SPI service latency proves difficult. The [A2 port table](../hardware/README.md#capture-and-consoles) records the selected routes for testing.
+- Target 3-wire RS-232 TX, RX and ground, 9600 through 115200 baud, 8N1, independent speeds and explicit break support. No RTS/CTS, galvanic isolation or Ethernet on these connectors. Mark them **SERIAL**. Verify the A2 pinout against actual switch and firewall cables before publishing an adapter table. Check for unintended break or output during reset.
 - Start with the internal 24 MHz clock. Reserve space for a 32.768 kHz tuning reference and appropriate load parts. Verify error over supply and rack temperatures before deciding whether to populate it.
 
 ## Buffer budget
@@ -42,7 +43,7 @@ Measure stack headroom under full duplex load. The OLED framebuffer lives on Wal
 
 Reserve capacity per port so that a noisy neighbor cannot erase another port’s history. Prioritize live input and current output over bulk history replay. Keep recent data on overflow and flag the gap with dropped-byte counts. For an armed reboot capture, preserve the beginning in Walter memory and explicitly mark any truncation. Avoid retaining console text in flash by default.
 
-A1 fits a [23AA04M](https://www.microchip.com/en-us/product/23aa04m) on the AVR’s second SPI bus. One 512 KiB chip gives four 128 KiB RX rings, about 11.4 seconds per port at 115200 8N1 before metadata. Revisit population after measuring the capture workload. Record usable payload after framing and bookkeeping. Keep AVR and SRAM powered across Walter resets. Neither RAM tier preserves data through power loss. Budget LTE uplink separately from local capture.
+A2 fits a [23AA04M](https://www.microchip.com/en-us/product/23aa04m) on the AVR’s second SPI bus. One 512 KiB chip gives four 128 KiB RX rings, about 11.4 seconds per port at 115200 8N1 before metadata. Revisit population after measuring the capture workload. Record usable payload after framing and bookkeeping. Keep AVR and SRAM powered across Walter resets. Neither RAM tier preserves data through power loss. Budget LTE uplink separately from local capture.
 
 A [MAX14830](https://www.analog.com/en/products/max14830.html) has four UARTs but a leadless package. Two [SC16IS752IPW](https://www.nxp.com/docs/en/data-sheet/SC16IS752_SC16IS762.pdf) chips in TSSOP are the fallback if maintaining AVR firmware costs too much. Their 64-byte RX FIFOs fill in about 5.6 ms at line rate. A 74HC4052 analog mux only captures the selected port.
 
@@ -50,7 +51,7 @@ A [MAX14830](https://www.analog.com/en/products/max14830.html) has four UARTs bu
 
 Reserve room for the [SIM access window and bottom door](sim-access.md) beyond the last Walter socket pads. The card slides out toward the antenna end.
 
-[The enclosure concept](images/baudguard-1u.png) shows the same printed shell on a shelf and between two extended metal ears. Start the fit study at **135 × 105 × 41 mm** (W × D × H). The extra width allows for four separate jacks, a display, key and locator. Leave room for light pipes or put additional indicators on the rear. Keep the DC jack, USB service access and antenna exit at the rear. Verify plug release, cable bends, airflow and SIM access in CAD.
+[The enclosure concept](images/baudguard-1u.png) shows the same printed shell on a shelf and between two extended metal ears. The original four-jack fit study used **135 × 105 × 41 mm** (W × D × H). Recheck the width for the second socketed board, two relays and the hub. Mock up its upstream cable bend, external adapter lead and downstream access before cutting the panel. Leave room for light pipes or put additional indicators on the rear. Keep the DC jack, USB service access and antenna exit at the rear. Verify plug release, cable bends, airflow and SIM access in CAD.
 
 For rack mounting, remove the feet and aim for 482.6 mm overall width inside a 44.45 mm rack unit. A centered 135 mm box leaves about 174 mm per side for the ears. Use folded flanges or a spanning metal support to resist cable torque. Check actual hole spacing and loaded deflection. For shelf mounting, include the shelf lip and feet in the height check. The illustration does not define an opening pattern or the size of the OLED window.
 

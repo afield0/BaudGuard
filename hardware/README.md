@@ -1,8 +1,8 @@
-# BaudGuard A1 carrier
+# BaudGuard A2 carrier
 
 [Open the schematic PDF](BaudGuard.pdf) · [KiCad project](BaudGuard.kicad_pro) · [Priced parts list](BOM.csv)
 
-A1 retains the A0 connections and adds six independent power indicators. No PCB layout, mechanical fit test, firmware or bench results exist yet. All seven sheets are editable and use ANSI B paper (17 × 11 inches, landscape). Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
+A2 adds a removable USB host, Walter-controlled recovery and two selectable RS-232 jacks. No PCB layout, firmware or bench results exist yet. All ten sheets are editable and use ANSI B paper (17 × 11 inches, landscape). Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
 
 ## One-unit cost model
 
@@ -10,18 +10,18 @@ USD planning snapshot, 14 December 2026. The [CSV](BOM.csv) includes order codes
 
 | Add in order | Increment | Running total |
 | --- | ---: | ---: |
-| Carrier parts including sockets, four jacks and U8 | $51.89 | $51.89 |
-| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $128.89 |
-| [LTE antenna allowance based on Taoglas pricing](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $136.56 |
-| OLED module estimate | $6.00 | **$142.56** |
-| Bare PCB allowance for one board in a small batch | $10.00 | $152.56 |
-| Printed case, fasteners, feet and harness | $9.00 | **$161.56** |
-| [New 12 V supply](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST25A12-P1J/7703648) and cord | $18.30 | **$179.86** |
-| Optional pair of extended metal rack ears and hardware | $20.00 | **$199.86** |
+| Carrier including sockets, relays and USB power circuit | $87.89 | $87.89 |
+| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $164.89 |
+| [LTE antenna allowance](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $172.56 |
+| OLED module estimate | $6.00 | $178.56 |
+| [ESP32-S3-DevKitC-1-N32R16V](https://www.adafruit.com/product/5364) | $19.95 | $198.51 |
+| [Four-port powered hub, adapter and upstream cable](https://plugable.com/products/usb2-hub4bc/) | $23.95 | **$222.46** |
+| Bare PCB allowance for one board in a small batch | $10.00 | $232.46 |
+| Printed case, fasteners, feet and harness | $9.00 | **$241.46** |
+| [New 12 V supply](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST25A12-P1J/7703648) and cord | $18.30 | **$259.76** |
+| Optional pair of extended metal rack ears and hardware | $20.00 | **$279.76** |
 
-Of the $142.56 electronics subtotal, $128.05 is based on listings and $14.51 is estimated. The fabrication, print and rack amounts are provisional. Exclude Y1, C22 and C23 marked DNP, meaning do not populate. TP1–TP8 are exposed copper pads. The total excludes tax, shipping, an existing shelf, console cables, SIM and service, labor, tools and compliance work. A reused supply saves $18.30 if it meets the input specification.
-
-The original $150 target still works for a bench experiment using borrowed hardware. For the full four-port shelf unit, a reused adapter and display still leave $5.56 to trim. Validate one port before spending money on rack hardware.
+Of the $222.46 electronics subtotal, $204.31 comes from listings and $18.15 from estimates. The $79.90 increase over A1 includes $36.00 of carrier changes and $43.90 for the DevKit and hub. Reprice the PCB and case after fitting the hub and second module. Exclude Y1, C22 and C23 marked DNP, meaning do not populate. TP1–TP11 are exposed copper pads. The total excludes tax, shipping, an existing shelf, console cables, SIM and service, labor, tools and compliance work. A reused supply saves $18.30 if it meets the input specification.
 
 ## Electrical review
 
@@ -36,11 +36,16 @@ J1 takes **regulated 12 V DC, center positive, 5.5 × 2.1 mm, 2 A supply**. F1 a
 | TP3 | SW_5V | U2 output before the blocking diode, discharged by QOD |
 | TP4 | W_VIN | Walter pin 28 after D3, with R4 bleed and C14/C15 close to the socket |
 | TP5 | V33_AO | U4 supplies the AVR, SRAM, transceivers and watchdog throughout a Walter restart |
-| TP6 | V33_SW | U5 powers the display, temperature sensor and buffer from W_VIN |
+| TP6 | V33_SW | U5 powers the display, sensor and buffers U6, U13 and U14 from W_VIN |
 | TP7 | GND | Common return for both domains and every console |
 | TP8 | V5_AO | Regulated 5 V from U3 |
+| TP9 | V5_USB | U15 supplies the DevKit and U16 through a Walter reset |
+| TP10 | HUB_VBUS | U16 output to the self-powered hub. Off at cold start |
+| TP11 | V12_SAFE | Protected coil and converter input after D1 |
 
-**Keep powered USB disconnected during normal use and cold-restart testing.** [Walter §5.1](https://quickspot.io/datasheet/walter_datasheet.pdf#page=8) ties VIN directly to USB VBUS. D3 isolates the carrier upstream of Walter. USB power can still sustain Walter and U5. Start with a current-limited supply and dummy load. Verify the 5.5 V absolute maximum at TP4 during hot plug and release, measure the actual voltage minimum during LTE bursts and confirm the module fully discharges before restart. Check each [MCP1700](https://www.microchip.com/en-us/product/mcp1700) against measured load, temperature and dropout. See the [timing calculations and fault tests](../docs/watchdog.md).
+**Budget both converters together.** At 11.6 V after D1, assume 85% conversion efficiency, 1.30 A on U3 and 0.60 A on U15. With both 288 Ω coils pulled in, the estimate is 5 × 1.90 / (11.6 × 0.85) + 2 × 11.6 / 288 ≈ 1.05 A before indicator and idle losses. These are planning loads. Running both converters at full rating would require about 1.60 A, above F1’s room-temperature 1.5 A hold rating. Keep the hub on its own supply. Check F1 hot derating, LTE peaks, inrush and dropouts together before approving the input stage.
+
+**Unplug Walter and DevKit service USB cables during normal use and cold-restart testing.** [Walter §5.1](https://quickspot.io/datasheet/walter_datasheet.pdf#page=8) ties VIN directly to USB VBUS. D3 isolates the carrier upstream of Walter. USB power can still sustain Walter and U5. Start with a current-limited supply and dummy load. Verify the 5.5 V absolute maximum at TP4 during hot plug and release, measure the actual voltage minimum during LTE bursts and confirm the module fully discharges before restart. Check each [MCP1700](https://www.microchip.com/en-us/product/mcp1700) against measured load, temperature and dropout. See the [timing calculations and fault tests](../docs/watchdog.md).
 
 ### Power indicators
 
@@ -57,11 +62,11 @@ The six onboard debug LEDs are wired from their respective rails through individ
 
 Estimates assume a 2 V LED drop, about 11.6 V past D1 and 4.6 V past D3. Use high-efficiency, low-forward-voltage LEDs and verify brightness on the bench. These are presence indicators. They cannot certify voltage tolerance or prove a rail reached zero. Keep R4 as a dedicated bleed.
 
-With DC present and USB unplugged, all six should light during normal operation. A watchdog cycle should leave all three greens on, drop D21 first and extinguish D22 and D23 as the downstream supply decays. If D21 goes out but D22 or D23 stays lit, check for USB power or signal backfeed. Scope TP3, TP4 and TP6 with the LEDs fitted before signing off on the cold restart.
+With DC present and service USB unplugged, all six should light during normal operation. A watchdog cycle should leave all three greens on, drop D21 first and extinguish D22 and D23 as the downstream supply decays. If D21 goes out but D22 or D23 stays lit, check for USB power or signal backfeed. Scope TP3, TP4 and TP6 with the LEDs fitted before signing off on the cold restart.
 
 ### Walter and the power boundary
 
-Looking down at the [Walter module](https://quickspot.io/datasheet/walter_datasheet.pdf#page=10) with USB at the top, J2 runs from Walter 1 to 14 on the left. J3 runs from Walter 28 to 15 on the right. Both socket pad 1 marks face USB. The pitch is 2.54 mm, with 17.78 mm between rows. Reserve access from the antenna end for the [underside SIM and base hatch](../docs/sim-access.md). Check the real module before committing those footprints. Keep IO0 and 3V3 OUT disconnected. Walter and the OLED are removable modules priced separately from their sockets.
+Looking down at the [Walter module](https://quickspot.io/datasheet/walter_datasheet.pdf#page=10) with USB at the top, J2 runs from Walter 1 to 14 on the left. J3 runs from Walter 28 to 15 on the right. Both socket pad 1 marks face USB. The pitch is 2.54 mm, with 17.78 mm between rows. Reserve access from the antenna end for the [underside SIM and base hatch](../docs/sim-access.md). Check the real module before committing those footprints. Keep Walter IO0 and 3V3 OUT disconnected. Walter and the OLED are removable modules priced separately from their sockets.
 
 | Function | Walter GPIO | Interface |
 | --- | --- | --- |
@@ -69,11 +74,13 @@ Looking down at the [Walter module](https://quickspot.io/datasheet/walter_datash
 | Data ready | 7 | AVR PD0 high turns Q1 on and pulls IRQ_N low |
 | Programmer TX, RX | 17, 18 | U6 group 2 enabled low on IO16, R19 limits TX contention |
 | Heartbeat and VIN ADC | 38, 1 | WDI and the 100 kΩ / 82 kΩ divided module rail |
-| SDA, SCL | 8, 9 | J9 OLED and TMP75B |
+| SDA, SCL | 8, 9 | J9 OLED, TMP75B and U12 through Q2 and Q3 |
+| Walter TX, RX to USB host | 43, 44 | J2.3 and J2.2 via U13 and U14. Normal data and ROM programming |
+| UART_N | 4 | J3.14 enables the two UART buffers when low |
 | Page, locator, application heartbeat | 6, 5, 2 | SW2, D17, D16 |
 | Console activity 1–4 | 39, 40, 41, 42 | D12–D15, reclaim JTAG pins in firmware |
 
-Both buffer groups default disabled. Initialize SPI mode and deassert select before bringing LINK_N low. For remote UPDI, release the SPI group, set UART TX idle high, then enable the programming group. Check echo and bus contention at the desired rate. For local programming, keep PROG_N high and use J4 in order of 3.3 V reference, data and ground. Supply the target from J1. Do not inject programmer power or high-voltage UPDI.
+Both U6 buffer groups default disabled. Initialize SPI mode and deassert select before bringing LINK_N low. For remote UPDI, release the SPI group, set UART TX idle high, then enable the programming group. Check echo and bus contention at the desired rate. For local programming, keep PROG_N high and use J4 in order of 3.3 V reference, data and ground. Supply the target from J1. Do not inject programmer power or high-voltage UPDI.
 
 [U6 supports partial power-down](https://www.ti.com/lit/ds/symlink/sn74lvc244a.pdf). Verify disabled outputs and leakage through both ramps, especially MISO and UPDI. The MOSFET on the interrupt line keeps the pull-up on the switched side. Test the loss of Walter power with the AVR actively logging.
 
@@ -88,7 +95,52 @@ Use the [AVR DA PORTMUX tables](https://ww1.microchip.com/downloads/en/DeviceDoc
 | 3 | PF4, PF5 | 2 ALT1 | U10 channel 1 | J7 |
 | 4 | PB0, PB1 | 3 default | U10 channel 2 | J8 |
 
-**Mark every jack SERIAL.** From BaudGuard, pin 3 is RX, 6 is TX, 4 and 5 are ground and 1, 2, 7 and 8 are open. The mating target must transmit on 3 and receive on 6 for a straight-through lead. Check against the [target console documentation](https://www.cisco.com/c/en/us/support/docs/routers/7000-series-routers/12223-14.html) and confirm with one known device. Test with flow control off. The [TRS3232E](https://www.ti.com/lit/ds/symlink/trs3232e.pdf) ports share ground and shield connections. Verify idle polarity, ground voltage, ESD protection and cable loading before connecting rack equipment. No Ethernet, PoE or galvanic isolation.
+**Mark every jack SERIAL.** In the default wiring, pin 3 is RX, 6 is TX, 4 and 5 are ground and 1, 2, 7 and 8 are open. In this default mode the mating target must transmit on 3 and receive on 6 for a straight-through lead. Check against the [target console documentation](https://www.cisco.com/c/en/us/support/docs/routers/7000-series-routers/12223-14.html) and confirm with one known device. Test with flow control off. The [TRS3232E](https://www.ti.com/lit/ds/symlink/trs3232e.pdf) and TRS3222E ports share ground and shield connections. Verify idle polarity, ground voltage, ESD protection and cable loading before connecting rack equipment. No Ethernet, PoE or galvanic isolation.
+
+### Expander and relay wiring
+
+U12 is a [TCA9534PWR](https://www.ti.com/lit/ds/symlink/tca9534.pdf) at 7-bit address **0x20**. A0, A1 and A2 are grounded. Use the plain TCA9534 variant. Q2 and Q3 connect switched SCL and SDA to the always-on segment. Their sources and gates face the switched side, with the gates on V33_SW. Each segment has its own 4.7 kΩ pull-ups. Check the OLED for extra pull-ups and measure low levels and rise times at 100 kHz. Recover a stuck bus before issuing commands. Bound retries so failed I²C does not stall AVR capture.
+
+| Bit | Signal | Function when high |
+| --- | --- | --- |
+| P0 | SWAP3 | Q6 energizes K1 for J7 |
+| P1 | SWAP4 | Q7 energizes K2 for J8 |
+| P2 | BOOT_REQ | Q4 pulls DevKit GPIO0 low |
+| P3 | RESET_REQ | Q5 pulls DevKit EN low and holds the USB CPU in reset |
+| P4 | BUS_ON | U16 supplies upstream VBUS to the hub |
+| P5 | FAULT_N input | Normal when high. Poll for a low fault from U16 |
+| P6 | TX34_ON | Enable both U10 transmitters. R49 holds them off at cold start |
+| P7 | Reserved input | R50 biases low |
+
+At **cold start**, U12 pins are inputs and its output register defaults to all ones. Write 0x00 to output register 1 **before** writing 0xA0 to direction register 3. Leave polarity register 2 at zero. Verify the writes. Use register 0 to poll P5. Serialize updates through one owner of register 1. Mask writes so resetting the USB host cannot change the relays or P6.
+
+On a **Walter-only restart**, read the retained configuration and output latch before writing. Keep the relay bits stable, reconcile any interrupted flash or switch operation and check the target handshake. Do not apply the cold-start sequence to a running expander. Loss of 12 V releases both relays. If the state is unknown, inhibit TX and require a known cable profile before enabling it.
+
+| BaudGuard jack | Relay state | Pin 3 | Pin 6 |
+| --- | --- | --- | --- |
+| J5 and J6 | Fixed | RX | TX |
+| J7 and J8 | Released, contacts 4–6 and 13–11 | RX | TX |
+| J7 and J8 | Energized, contacts 4–8 and 13–9 | TX | RX |
+
+All directions are from BaudGuard. Pins 4 and 5 and the shield stay grounded. Only the two RS-232 data conductors change. Trace the actual lead and target before choosing a profile. An RJ45 to DE-9 lead can have different ground or handshake wiring.
+
+U10 uses a [TRS3222E](https://www.ti.com/lit/ds/symlink/trs3222e.pdf) on ports 3 and 4. Its receiver enable stays low. Its active-low power-down input disables **both** transmitters while keeping receive circuitry available. C33 must retain at least 1 µF after derating. Both [12 V relays](https://media.digikey.com/pdf/Data%20Sheets/Omron%20PDFs/G5V-2.pdf) have a low-side MOSFET, gate pull-down and flyback diode. Route coil returns away from data pairs.
+
+To change a profile, pause both writers and drain TX. Clear P6 and verify it before changing P0 or P1 in a separate write. Wait for contacts to settle, including the slower release with the flyback diode. Discard framing errors during switching. Check the selected mode, raise P6 and wait for the charge pump before resuming. Keep TX inhibited on a failed selection. Measure the delays and test for unintended break or simultaneous drive, including supply dips. A latch readback cannot detect stuck contacts.
+
+### USB host and recovery link
+
+Fit the [official ESP32-S3-DevKitC-1 v1.1](https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32s3/esp32-s3-devkitc-1/user_guide_v1.1.html) in J10 and J11. Both pad 1 marks face the antenna. The left strip mates with DevKit J1 and the right with J3, each 22 positions at 2.54 mm pitch and 22.86 mm between rows. Check stacking height and antenna clearance. Feed 5 V only through J10.21. KIT_3V3 is local to the DevKit and R54.
+
+**Prepare the DevKit before insertion.** On [Espressif schematic v1.1, page 2](https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf#page=2), trace CP2102N TXD to U0RXD and open the zero-ohm link **R7 on the DevKit**. Leave carrier R7 in place. Confirm continuity from J11.3 to GPIO44 and isolation from the bridge output. This disables flashing via the onboard USB-UART bridge until the link is restored. Leave R9 fitted. Keep both onboard USB connectors empty in the carrier. Remove the module for local native USB service. Do not apply this rework blindly to clones.
+
+Walter TX0 goes through U13 and R57 to J11.3. J11.2 returns through U14 and R58 to Walter RX0. These [partial power-down buffers](https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf) run on V33_SW. R53 holds IO4 high during reset. Disable UART0 debug output and bring TX idle high before pulling IO4 low. Use a framed link for console traffic and suspend it for [ROM recovery](../docs/recovery.md#usb-controller-recovery). The AVR programmer and LTE modem have separate wiring.
+
+GPIO20 is D+ and GPIO19 is D−. Start with 22 Ω series resistors by the sockets, route the pair together over uninterrupted ground at 90 Ω differential and place [D26](https://www.st.com/resource/en/datasheet/usblc6-2.pdf) beside J12. Check the unused onboard connector stub and signal quality on actual hardware.
+
+[U15](https://www.tracopower.com/sites/default/files/products/datasheets/tsr1_datasheet.pdf) supplies 5 V at 1 A separately from U3. [U16](https://www.ti.com/lit/ds/symlink/tps2552.pdf) limits J12 VBUS to about 266 mA nominal with R61 at 100 kΩ. C46 provides bulk storage and R62 discharges it. Require a self-powered hub drawing at most 100 mA upstream with its adapter attached. Connect J12 to the hub's upstream port. Power the hub with its own adapter on the same UPS. Check for reverse feed on VBUS and data in every power combination. Dropping P4 disconnects upstream VBUS and cannot guarantee a power cycle of downstream devices.
+
+The [four-port hub](https://plugable.com/products/usb2-hub4bc/) is a cost and fit candidate. The [ESP-IDF host stack](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/usb_host.html) has eight channels on the S3. Four serial interfaces with bulk IN and OUT already need eight endpoints before the hub and control transfers. Plan for one selected USB console initially. Measure enumeration, simultaneous claims and reconnection by physical port with the actual adapters before advertising concurrency. Limit supported classes to serial devices. Keep Wi-Fi and Bluetooth disabled on both ESPs. Walter uses its separate cellular modem.
 
 ### Panel and mechanical fit
 

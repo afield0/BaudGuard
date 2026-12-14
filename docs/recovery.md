@@ -19,13 +19,23 @@ Keep console history bounded in RAM, separate by port and readable only with aut
 
 ## Update sequence
 
-The ESP32 programs the AVR via its [dedicated UPDI pin](https://developerhelp.microchip.com/xwiki/bin/view/software-tools/programmers-and-debuggers/avr-updi-info/). The four external UARTs remain independent. The [A1 interface](../hardware/README.md#walter-and-the-power-boundary) routes the 3.3 V UART through U6. RX senses UPDI through the buffer and TX drives it through R19 at 4.7 kΩ. Verify echo handling, timing and line contention. Keep the remote programmer disabled when using the J4 reference, UPDI and ground header.
+Walter programs the AVR via its [dedicated UPDI pin](https://developerhelp.microchip.com/xwiki/bin/view/software-tools/programmers-and-debuggers/avr-updi-info/). The four external UARTs remain independent. The [A2 interface](../hardware/README.md#walter-and-the-power-boundary) routes the 3.3 V UART through U6. RX senses UPDI through the buffer and TX drives it through R19 at 4.7 kΩ. Verify echo handling, timing and line contention. Keep the remote programmer disabled when using the J4 reference, UPDI and ground header.
 
 - Sign a release manifest binding each image hash to its processor, board revision, version and compatible peer versions. Keep signing keys outside the repository and relay. Reject incompatible updates before erase.
 - Download locally over LTE and verify first. Reserve separate ESP application slots and storage for current, known-good and recovery AVR images. Verify partition sizes against actual builds.
 - Update one processor at a time with an overlapping protocol version. Use [ESP-IDF OTA rollback](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/system/ota.html) and test connectivity and the peer handshake before accepting a new application.
-- For an AVR update, warn users, drain active writers, check power and identify the chip. Program and verify flash, leave fuses and locks alone, then restart and check the protocol version. All four consoles lose capture during AVR programming. Record that gap.
+- For an AVR update, warn users, drain active writers, check power and identify the chip. Program and verify flash, leave fuses and locks alone, then restart and check the protocol version. All four RS-232 consoles lose capture during AVR programming. Record that gap.
 - Journal the update phase across resets. Retry an interrupted AVR flash from a verified local copy even without LTE. Restore the known-good image on health-check failure. Bound retries and retain service access.
 - Walter must boot and reach LTE with a blank, missing or hung AVR. Keep power enable and reset independent. Continue [progress-based watchdog servicing](watchdog.md#recovery-policy) during updates and bound each stage. Test factory programming from blank only after confirming the target signature.
+
+### USB controller recovery
+
+The carrier provides a hardware path to the [ESP32-S3 ROM downloader](https://docs.espressif.com/projects/esptool/en/latest/esp32s3/advanced-topics/boot-mode-selection.html). Firmware still needs a Walter adapter for [ESP Serial Flasher](https://github.com/espressif/esp-serial-flasher) that drives the [I²C control bits](../hardware/README.md#expander-and-relay-wiring) for reset and boot. Verify the target’s download-mode policy and image compatibility before provisioning irreversible eFuses.
+
+1. Verify and stage the signed USB image and recovery copy locally. Confirm space for the actual binaries. Stop USB writers and suspend normal UART frames. Leave AVR capture and relay controls running.
+2. Turn off P4, wait for TP10 to discharge and confirm the hub releases D+ and D−. Disable Walter UART0 logging, set TX idle high and drive Walter IO4 low to enable the link. Check the [DevKit bridge modification](../hardware/README.md#usb-host-and-recovery-link).
+3. Set P3 high to hold EN low. Set P2 high to ground GPIO0. Release P3, keeping P2 asserted while the target samples its straps. Leave GPIO46 open. Release P2 after boot and synchronize at 115200 8N1. Check the detected target against the manifest before writing.
+4. Program the specified offsets, verify the image and reset with P2 low for normal boot. Reject stray ROM log bytes. Require the application version and protocol handshake before restoring P4 and enumerating the hub.
+5. On interruption, read back U12 and the update journal. Resolve any held reset or boot request and retry from verified local storage with a bounded retry count. Keep VBUS off if the application fails. Report USB downtime independently of the four AVR channels.
 
 No remote update path is proven yet. Validate the AVR DA flash controller protocol, readback and power-loss behavior on a socketed prototype before relying on unattended recovery.
