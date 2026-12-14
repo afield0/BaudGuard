@@ -1,0 +1,41 @@
+# Carrier and enclosure
+
+## Candidate parts
+
+| Function | First choice | Checks before layout |
+| --- | --- | --- |
+| Cellular and application CPU | Socketed [DPTechnics Walter](https://quickspot.io/datasheet/walter_datasheet.pdf), ESP32-S3 and Sequans GM02SP LTE-M | Start with P000000100, 16 MiB flash and 2 MiB PSRAM. Request a quote for P000000118 with 8 MiB PSRAM. Verify GPIO availability on both memory variants and test the intended SIM at a rack site. |
+| Serial processor | [AVR128DA48-I/PT](https://www.microchip.com/en-us/product/AVR128DA48), TQFP-48, 16 KiB SRAM | Check PORTMUX assignments for four TX/RX pairs, SPI client, interrupt, I²C, UPDI, clock and spare pins together. |
+| Line drivers | Two [MAX3232E](https://www.ti.com/product/MAX3232E) dual transceivers in SOIC | Four TX/RX pairs at 3.3 V logic. Use the selected part’s charge-pump capacitor values. Add connector-side protection and check grounding across rack equipment. |
+| Local I²C | [TMP75B](https://www.ti.com/product/TMP75B) SOIC-8 and SSD1306 128 × 64 OLED | Confirm 3.3 V pull-ups and address straps. Check the display module’s onboard pull-ups. |
+| Power | Regulated 5 V external adapter, protected input and local 3.3 V supply for carrier logic | Walter alone specifies a 1 A peak at 5 V. Measure LTE transients with display and all ports active. Do not assume Walter’s auxiliary rail powers the whole carrier. Prevent USB backfeed. |
+
+## Interfaces
+
+- Walter owns network sessions, history and updates. Keep the LTE UART dedicated. Reserve a separate ESP32 UART routed to UPDI and preserve USB service access. Avoid sharing boot messages with customer ports.
+- AVR owns the serial interrupts and ring buffers. Use SPI with Walter as controller, AVR as client and a data-ready line. Define port, length, sequence, error flags and integrity check per frame. Limit burst sizes so one busy port cannot starve another.
+- Reserve USART0–3 for consoles and USART4 as a spare. A 1 Mbaud interprocessor link is an alternative to SPI if pin routing or AVR SPI service latency proves difficult. These are allocation targets, not verified pin assignments.
+- Target 3-wire RS-232 TX, RX and ground, 9600 through 115200 baud, 8N1, independent speeds and explicit break support. No RTS/CTS, galvanic isolation or Ethernet on these connectors. Mark them **SERIAL**. Choose and publish the RJ45 pinout, cable direction and adapter table after testing actual switch and firewall cables. Check for unintended break or output during reset.
+- Start with the internal 24 MHz clock. Reserve space for a 32.768 kHz tuning reference and appropriate load parts. Verify error over supply and rack temperatures before deciding whether to populate it.
+
+## Buffer budget
+
+At 115200 8N1, each byte consumes ten bit times. Four saturated RX channels produce 46,080 bytes/s. A 2 KiB queue per port buys about 178 ms from empty. The AVR still has to service each hardware receiver promptly. This queue covers short ESP32 stalls. A full ESP32 reboot can exceed it.
+
+| AVR SRAM use | Bytes |
+| --- | ---: |
+| Four RX queues at 2048 | 8192 |
+| Four TX queues at 512 | 2048 |
+| SPI staging | 1024 |
+| Full OLED framebuffer | 1024 |
+| Remaining for stack, globals and driver state | 4096 |
+
+Measure stack headroom under full duplex load. If needed, use partial display updates. Keep longer history in Walter PSRAM. A 64 KiB history per port covers about 5.7 seconds at line rate, much longer for sparse logs. Budget LTE uplink separately from local capture.
+
+A [MAX14830](https://www.analog.com/en/products/max14830.html) has four UARTs but a leadless package. Two [SC16IS752IPW](https://www.nxp.com/docs/en/data-sheet/SC16IS752_SC16IS762.pdf) chips in TSSOP are the fallback if maintaining AVR firmware costs too much. Their 64-byte RX FIFOs fill in about 5.6 ms at line rate. A 74HC4052 analog mux only captures the selected port.
+
+## Mechanical constraints
+
+Start around 105 × 100 × 42 mm, then check actual jacks, plugs, cable bend radius, antenna, SIM removal and 1U clearance in CAD. Use printed PETG for fit checks, M3 inserts, replaceable panels and rubber feet. Prototype on a commodity rack shelf. Select a real metal ear or shelf hole pattern before fixing side bosses. Test cable strain, heat creep, ventilation and material suitability before shipping.
+
+Keep the LTE antenna accessible outside a metal rack. Validate any bulkhead, cable and antenna combination against Walter’s integration instructions. For the PCB Wi-Fi antenna, prefer board-edge overhang, preserve the full 24.8 × 6 mm keepout and leave 15 mm clear of metal in all directions, including screws, screen and rack ears. See the [Walter mechanical guidance](https://quickspot.io/datasheet/walter_datasheet.pdf#page=12).

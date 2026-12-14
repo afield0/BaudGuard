@@ -1,0 +1,12 @@
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+sdkconfig.old
+build/
+.pio/
+*.kicad_prl
+*-backups/
+*.log
