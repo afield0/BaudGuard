@@ -16,9 +16,12 @@ flowchart LR
   radio -->|UPDI programming| avr
   avr <-->|4 UARTs| drivers[2 dual RS-232 transceivers]
   drivers <-->|4 RJ45 serial ports| rack[Managed equipment]
-  avr --> screen[Status display]
-  temp[Temperature sensor] --> avr
+  avr <-->|SPI| ram[Optional serial SRAM]
+  radio --> screen[Status display and LEDs]
+  temp[Temperature sensor] --> radio
 ```
+
+The AVR handles the four serial ports and their buffers only. Walter drives the LEDs and display, reads temperature and manages the network. During a Walter reboot the panel stops updating, but an AVR that stays powered can continue collecting bytes until its buffers fill.
 
 The site LAN is optional. Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
 

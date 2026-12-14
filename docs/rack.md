@@ -20,14 +20,16 @@ Illustrative values for a 128 × 64 screen with a 6 × 8 font. Use a page button
 | Field | Behavior |
 | --- | --- |
 | LTE | Distinguish no SIM, searching, registered and data session active. Label the metric as RSRP on the detail page. Display unknown when no fresh measurement exists. |
-| Cloud | Show time since the last authenticated application-level heartbeat acknowledgement. Mark stale after three missed intervals. Count age locally on the AVR if Walter hangs. Distinguish a live cloud connection from an active operator session. |
+| Cloud | Show time since the last authenticated application-level heartbeat acknowledgement. Mark stale after three missed intervals. Distinguish a live cloud connection from an active operator session. |
 | RX / TX | Latch byte activity per port for one refresh window. Show direction from BaudGuard’s perspective. Quiet serial lines cannot prove a cable is connected. |
 | Drops | Count hardware overruns and software queue drops separately. Mark gaps in console history. Include framing errors on the detail page. |
 | Temperature | Display the local reading, recent maximum and alarm status. Report sensor failure explicitly. |
 
 Place the TMP75B beside an intake vent away from the modem, power regulator and OLED. Compare it with a reference probe under LTE load. Label it enclosure temperature until inlet accuracy is demonstrated. Use configurable warning thresholds with hysteresis and a dwell time. Avoid automatic power cycling on a temperature reading alone.
 
-The AVR renders locally using cached network state. Serial interrupts always take priority. Send small I²C chunks with timeouts and recover from a stuck bus. A 1024-byte refresh alone takes roughly 23 ms at 400 kHz before protocol overhead.
+Walter drives every status and activity LED, renders the OLED and reads the TMP75B. Run panel updates separately from SPI service. Bound I²C transactions so a missing sensor or stuck display cannot block console draining. Read the AVR’s per-port RX/TX counter deltas to show short bursts, including output sent after a TX request. No per-byte messages are needed.
+
+During a Walter reboot or hang, the display may freeze and LEDs may retain their last state. Use a blinking ESP32 heartbeat and clear the panel early at startup. Show unknown until fresh samples arrive. Re-establish counter baselines after either processor restarts so buffered history does not look like live traffic. If the AVR is offline, keep network and temperature status visible and flag the consoles as unavailable.
 
 ## Hardware priorities
 
