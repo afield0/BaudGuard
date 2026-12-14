@@ -6,11 +6,13 @@
 | --- | --- | --- |
 | Cellular and application CPU | Socketed [DPTechnics Walter](https://quickspot.io/datasheet/walter_datasheet.pdf), ESP32-S3 and Sequans GM02SP LTE-M | Start with P000000100, 16 MiB flash and 2 MiB PSRAM. Request a quote for P000000118 with 8 MiB PSRAM. Verify GPIO availability on both memory variants and test the intended SIM at a rack site. |
 | Serial processor | [AVR128DA48-I/PT](https://www.microchip.com/en-us/product/AVR128DA48), TQFP-48, 16 KiB SRAM | Check PORTMUX assignments for four TX/RX pairs, SPI client to Walter, SPI controller for SRAM, interrupt, UPDI, clock and spare pins together. |
-| Line drivers | Two [MAX3232E](https://www.ti.com/product/MAX3232E) dual transceivers in SOIC | Four TX/RX pairs at 3.3 V logic. Use the selected part’s charge-pump capacitor values. Add connector-side protection and check grounding across rack equipment. |
+| Line drivers | Two TI [TRS3232E](https://www.ti.com/product/TRS3232E) dual transceivers in SOIC-16 (D) | Four TX/RX pairs at 3.3 V logic. Use the selected part’s charge-pump capacitor values. Add connector-side protection and check grounding across rack equipment. |
 | Walter I²C | [TMP75B](https://www.ti.com/product/TMP75B) SOIC-8 and SSD1306 128 × 64 OLED | Confirm 3.3 V pull-ups and address straps. Check the display module’s onboard pull-ups. |
 | Power | Regulated 5 V external adapter, protected input and local 3.3 V supply for carrier logic | Walter alone specifies a 1 A peak at 5 V. Measure LTE transients with display and all ports active. Do not assume Walter’s auxiliary rail powers the whole carrier. Prevent USB backfeed. |
 
 Use the [Walter cold-restart circuit](watchdog.md) for the power split. Reserve a heartbeat GPIO. Keep the AVR, optional serial SRAM and line drivers on the always-on side so they can capture traffic while Walter is off.
+
+Prefer readily available, hand-solderable devices and avoid MAX-family dependencies unless justified by supply history. The familiar RS-232 transceiver family is acceptable. The proposed TI part runs on the carrier’s 3.3 V rail. Do not substitute a [5 V MAX232](https://www.ti.com/product/MAX232) directly. Recheck pinout, capacitor values, logic levels and footprint for any alternate.
 
 ## Interfaces
 
@@ -22,7 +24,9 @@ Use the [Walter cold-restart circuit](watchdog.md) for the power split. Reserve 
 
 ## Buffer budget
 
-At 115200 8N1, each byte consumes ten bit times. Four saturated RX channels produce 46,080 bytes/s. A 2 KiB queue per port buys about 178 ms from empty. The AVR still has to service each hardware receiver promptly. This queue covers short stalls. A full ESP32 reboot can exceed it.
+Distinguish a managed device reboot from a Walter reset. During a switch or firewall reboot, Walter normally keeps draining the AVR into PSRAM even when the browser disconnects. Size PSRAM from the complete log in bytes, including any desired pre-reboot context. During a Walter reset, size the AVR buffer from the bytes arriving between successful drains. A long quiet boot can take very little space.
+
+At 115200 8N1, each byte consumes ten bit times. A 2 KiB queue per port buys about 178 ms from empty. The AVR still has to service each hardware receiver promptly. This queue covers short stalls. A full ESP32 reboot can exceed it.
 
 | AVR SRAM use | Bytes |
 | --- | ---: |
@@ -33,7 +37,9 @@ At 115200 8N1, each byte consumes ten bit times. Four saturated RX channels prod
 
 Measure stack headroom under full duplex load. The OLED framebuffer lives on Walter. Keep extended history in Walter PSRAM while it is running.
 
-For longer Walter outages, consider a [23AA04M](https://www.microchip.com/en-us/product/23aa04m) on the AVR’s second SPI bus. One 512 KiB chip gives four 128 KiB RX rings, about 11.4 seconds per port at 115200 8N1 before metadata. Validate SPI routing, simultaneous read/write throughput and actual restart times before choosing capacity. Keep AVR and SRAM powered across Walter resets. Neither RAM tier preserves data through power loss. Budget LTE uplink separately from local capture.
+Reserve capacity per port so that a noisy neighbor cannot erase another port’s history. Prioritize live input and current output over bulk history replay. Keep recent data on overflow and flag the gap with dropped-byte counts. For an armed reboot capture, preserve the beginning in Walter memory and explicitly mark any truncation. Avoid retaining console text in flash by default.
+
+For longer Walter outages, consider a [23AA04M](https://www.microchip.com/en-us/product/23aa04m) on the AVR’s second SPI bus. One 512 KiB chip gives four 128 KiB RX rings, about 11.4 seconds per port at 115200 8N1 before metadata. Keep the footprint optional until measurements show the extra memory is worthwhile. Record usable payload after framing and bookkeeping. Keep AVR and SRAM powered across Walter resets. Neither RAM tier preserves data through power loss. Budget LTE uplink separately from local capture.
 
 A [MAX14830](https://www.analog.com/en/products/max14830.html) has four UARTs but a leadless package. Two [SC16IS752IPW](https://www.nxp.com/docs/en/data-sheet/SC16IS752_SC16IS762.pdf) chips in TSSOP are the fallback if maintaining AVR firmware costs too much. Their 64-byte RX FIFOs fill in about 5.6 ms at line rate. A 74HC4052 analog mux only captures the selected port.
 

@@ -35,4 +35,4 @@ The site LAN is optional. Power must survive the failure being diagnosed. Use a 
 
 ## First decisions
 
-Start with RS-232 and one interactive operator per port. Capture all four ports concurrently on the carrier. Defer HDMI/KVM, switching power to customer equipment and custom tooling. Use socketed modules, exposed-lead packages and a printable case so the early design can be assembled and repaired by hand.
+Start with RS-232 and one interactive operator per port. Listen on all four ports concurrently. Optimize for responsive live sessions and capturing a managed device’s reboot, including its earliest boot messages. Continuous line-rate logging on every port is outside the design target. Defer HDMI/KVM, switching power to customer equipment and custom tooling. Use socketed modules, exposed-lead packages and a printable case so the early design can be assembled and repaired by hand.

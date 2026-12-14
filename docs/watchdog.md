@@ -9,7 +9,13 @@
 | U1 | Analog Devices [MAX6746KA29+T](https://www.analog.com/media/en/technical-documentation/data-sheets/MAX6746-MAX6753.pdf), SOT-23-8 | Always-on supervisor, nominal 2.925 V threshold on 3.3 V, falling-edge watchdog input, push-pull active-low reset and independently adjustable timers. |
 | U2 | TI [TPS22918DBVT](https://www.ti.com/lit/ds/symlink/tps22918.pdf), SOT-23-6 | Active-high 2 A load switch for the 5 V branch. Accepts 3.3 V logic. Adjustable rise time and quick output discharge. |
 
-Both have visible leads and no underside pad to solder. U1 is the finer pitch part. Use the manufacturers’ land patterns with accessible toe pads and room for a probe. Keep the timing nodes short and clean. Add test pads on WDI, RESET_N, switched 5 V, Walter VIN and always-on 3.3 V.
+### Sourcing decision
+
+Keep U1 as a provisional exception for the prototype. ADI’s [reliability report](https://www.analog.com/media/en/technical-documentation/reliability-data/max6746.pdf) dates the MAX6746 family to July 2002. Its [product page](https://www.analog.com/en/products/max6746.html) listed MAX6746KA29+T in production at the December 2026 design review. This history does not guarantee future supply. Before layout, check the exact suffix at two authorized distributors, including price breaks and replenishment lead times.
+
+If supply becomes a problem, evaluate a [TI TPS3435](https://www.ti.com/lit/ds/symlink/tps3435.pdf) in the leaded DDF package. This requires a circuit revision. Select the ordering code and validate timeout, output polarity, pulse duration, startup behavior and automatic recovery before substitution. The wiring and timing below apply only to U1 as listed.
+
+U1 and U2 have visible leads and no underside pad to solder. U1 is the finer pitch part. Use the manufacturers’ land patterns with accessible toe pads and room for a probe. Keep the timing nodes short and clean. Add test pads on WDI, RESET_N, switched 5 V, Walter VIN and always-on 3.3 V.
 
 ```text
 Protected 5 V input
@@ -62,5 +68,5 @@ During updates, continue heartbeat checks against bounded progress milestones. V
 
 - First use a dummy load. Measure initial delay, timeout and off-time with WDI pulsing, disconnected, stuck high and stuck low. Verify autonomous restart, debug jumper, manual reset and repeated cycles. Test regulator dips and slow ramps separately.
 - With Walter installed, capture input current, ON, VIN and module rail decay and rise. Test with and without USB and with all AVR signals connected. Verify a real modem cold boot, no AVR brownout and no console break or spurious TX.
-- Stream numbered data into all four ports through a restart. Measure time from last SPI drain to first successful drain, including the watchdog wait during a hard freeze. At 46,080 bytes/s, even 35 seconds requires 1,612,800 bytes before overhead or boot time. One 512 KiB chip cannot cover that worst case. Drain until cutoff on planned restarts, count losses and size memory from measured requirements.
+- Replay representative boot output across a Walter restart with background traffic on the other ports. Count actual bytes arriving between the last SPI drain and the first successful drain, including the watchdog wait during a freeze. Drain until cutoff on planned restarts. Use the [capture tests](validation.md) to evaluate the buffer.
 - Exercise loss of cellular coverage, cloud outage, hung modem, dead health task, repeated boot failure, remote request replay and interrupted OTA. Verify the different recovery paths and document actual timing before field use.
