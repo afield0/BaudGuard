@@ -229,8 +229,26 @@ static void interrupted_discharge(void)
     waiting(tick(22051, EMPTY), BG_USB_CHECKING);
 }
 
+static void independent_ethernet_control(void)
+{
+    // P1 powers Ethernet and P6 requests reset. Neither bit describes the Pico.
+    const uint8_t enable = 1u << 1, reset = 1u << 6;
+    bg_usb_init(&monitor, false, 42, 0);
+    waiting(tick(0, EMPTY | reset), BG_USB_CHECKING);
+    waiting(tick(100, EMPTY | enable | reset), BG_USB_CHECKING);
+    isolated(tick(1000, EMPTY | enable), BG_USB_NOT_DETECTED);
+
+    bg_usb_init(&monitor, true, 42, 0);
+    waiting(tick(0, POWERED | enable), BG_USB_CHECKING);
+    bg_usb_action_t probe = tick(100, POWERED | enable | reset);
+    bg_usb_action_t online = answer(150, &probe, BG_USB_PROTOCOL);
+    assert(online.report.status == BG_USB_ONLINE && online.uart_enable);
+    isolated(tick(200, OVERCURRENT | enable), BG_USB_VBUS_FAULT);
+}
+
 int main(void)
 {
+    independent_ethernet_control();
     interrupted_discharge();
     shared_cycle();
     empty_socket();

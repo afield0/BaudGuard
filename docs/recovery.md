@@ -2,9 +2,11 @@
 
 ## Network boundary
 
-Walter uses LTE for every network operation, including enrollment, time sync, DNS, relay sessions, telemetry and updates. Provision credentials over a physical service connection. No Ethernet, Wi-Fi association, setup access point, USB networking, packet forwarding or LAN fallback. The operator’s browser connects to the relay. BaudGuard exchanges serial bytes with the rack equipment and never routes IP traffic between the cellular connection and customer devices.
+LTE is the only uplink for enrollment, time sync, DNS, relay sessions, telemetry and updates. Provision credentials over a physical service connection. Leave Wi-Fi and USB networking disabled. The serial console must work without the Ethernet option.
 
-When LTE is down, indicate loss of connectivity, keep recording locally within the buffer budget and retry LTE with backoff. Resume remote access only after reauthentication. An interrupted console session must not replay input.
+The [rear ETH port](../hardware/README.md#management-ethernet) starts powered down on a cold boot. The proposed use is an authorized session to an explicitly configured management target, such as a switch SSH service. Keep the interface inactive until commissioned. Scope access by operator, target and port, verify the target host key and keep credentials out of relay storage. Bind these connections to Ethernet. Reject unsolicited inbound connections. No default route on ETH, packet forwarding, NAT, bridging, general-purpose proxy or site LAN fallback. This is a firmware design constraint. The hardware provides no such filtering by itself.
+
+When LTE is down, terminate remote management sessions, indicate loss of connectivity, keep recording locally within the buffer budget and retry LTE with backoff. Resume remote access only after reauthentication. An interrupted console session must not replay input.
 
 ## Console sessions
 
@@ -19,7 +21,7 @@ Keep console history bounded in RAM, separate by port and readable only with aut
 
 ## Update sequence
 
-Walter programs the AVR via its [dedicated UPDI pin](https://developerhelp.microchip.com/xwiki/bin/view/software-tools/programmers-and-debuggers/avr-updi-info/). The four external UARTs remain independent. The [A5 interface](../hardware/README.md#walter-and-the-power-boundary) routes the 3.3 V UART through U6. RX senses UPDI through the buffer and TX drives it through R19 at 4.7 kΩ. Before enabling U6 group 2 verify U12 P2 low and release SWD. Verify echo handling, timing and line contention. Keep the remote programmer disabled when using the J4 reference, UPDI and ground header.
+Walter programs the AVR via its [dedicated UPDI pin](https://developerhelp.microchip.com/xwiki/bin/view/software-tools/programmers-and-debuggers/avr-updi-info/). The four external UARTs remain independent. The [A6 interface](../hardware/README.md#walter-and-the-power-boundary) routes the 3.3 V UART through U6. RX senses UPDI through the buffer and TX drives it through R19 at 4.7 kΩ. Before enabling U6 group 2 verify U12 P2 low and release SWD. Verify echo handling, timing and line contention. Keep the remote programmer disabled when using the J4 reference, UPDI and ground header.
 
 - Sign a release manifest binding each image hash to its processor, board revision, version and compatible peer versions. Keep signing keys outside the repository and relay. Reject incompatible updates before erase.
 - Download locally over LTE and verify first. Reserve Walter application slots and storage for current, known-good and recovery peer images. Verify partition sizes against actual builds.
@@ -36,7 +38,7 @@ Run [background discovery](../firmware/README.md) on every build. A low P0 befor
 
 **Remote reprogramming design.** The [Pico 2 DEBUG pads](https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf#page=19) reach Walter through J14 and U13. The RP2350 flash algorithm, Walter SWD driver, staging, transport and rollback still need implementation. UART is for the application protocol. The hub cable stays in place during SWD.
 
-1. Authorize a Pico update and verify board identity, signed manifest, local image and rollback copy. Check storage against the actual binaries. Journal the stage. Lock out AVR programming and ordinary USB access. Use `BG_CONTROL_UPDATER` and take exclusive ownership of the [control expander](../hardware/README.md#usb-control-expander), UART, IO4, IO16, IO17 and IO18. Keep LTE, WDI and AVR SPI service running.
+1. Authorize a Pico update and verify board identity, signed manifest, local image and rollback copy. Check storage against the actual binaries. Journal the stage. Lock out AVR programming and ordinary USB access. Use `BG_CONTROL_UPDATER` and take exclusive ownership of the [control expander](../hardware/README.md#control-expander), UART, IO4, IO16, IO17 and IO18. Keep LTE, WDI and AVR SPI service running.
 2. Hold IO4 high, IO16 high (UPDI disabled), P2 low and P3 low. Keep P4 high, verify P5 high and wait for stable P0. Abort on control or power fault. The updater must monitor P5 and enforce fault lockout while the monitor is suspended.
 3. Suspend UART frames, disable ROM/application log forwarding and park Walter TX high. Configure IO17 as SWCLK and IO18 for bidirectional SWDIO, initially released. Assert P2 then pull IO4 low. U13 passes both UART and SWD. Confirm debug target and flash geometry before erasing. Respect debug restrictions. Leave OTP untouched.
 4. Program and verify by readback. Release IO18, isolate with IO4 high and clear P2. Verify the latch before reassigning those pins or enabling UPDI. Pulse P3 high then release it. Hand back to the monitor with P4 high. Require the new version and protocol handshake. Verify re-enumeration before reopening USB access.

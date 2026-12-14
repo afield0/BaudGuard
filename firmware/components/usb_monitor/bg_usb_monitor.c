@@ -168,7 +168,7 @@ bg_usb_action_t bg_usb_poll(bg_usb_monitor_t *m, uint64_t now_ms,
         // Stay off even if a cable backfeeds the socket. Retry only on request.
         m->report.status = BG_USB_NOT_DETECTED;
     } else {
-        // On A5, waiting for a UART reply before raising P4 would deadlock.
+        // Waiting for a UART reply before raising P4 would deadlock.
         if (m->power == BG_POWER_START) {
             m->phase_ms = now_ms;
             m->power = BG_POWER_REQUESTED;

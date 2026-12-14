@@ -1,6 +1,6 @@
 # Optional USB controller
 
-The same Walter firmware design covers both Rev A5 assemblies. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
+The same Walter firmware design covers Rev A6 assemblies with or without USB and Ethernet. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
 
 ## Startup and field failures
 
@@ -9,7 +9,7 @@ Start watchdog supervision, AVR/SPI draining and LTE independently of USB. Start
 | Reported `usb_status` | Meaning and action |
 | --- | --- |
 | `checking` | Discover in the background. Request P4 high first. Wait for P4 readback and P0 before UART. A returning rail alone cannot clear a prior outage. |
-| `not_detected` | No stable Pico supply after the startup check at [U12 P0](../hardware/README.md#usb-control-expander). This is normal on a serial-only assembly. Park P4 low. Alert when USB is expected. An empty socket and a dead supply look identical. |
+| `not_detected` | No stable Pico supply after the startup check at [U12 P0](../hardware/README.md#control-expander). This is normal on a serial-only assembly. Park P4 low. Alert when USB is expected. An empty socket and a dead supply look identical. |
 | `no_reply` | Rail present but three application probes timed out. Alert, close USB sessions and retry after 30 s. |
 | `incompatible` | The peer answered with an unsupported application protocol. Leave USB offline and report the mismatch. |
 | `online` | A compatible controller answered. Keep both branches powered. Report the hub and each attached console separately. Zero attached consoles is valid. |
@@ -24,9 +24,9 @@ On loss of controller health, close only USB writers and discard pending USB inp
 ## Integration contract
 
 1. Restore `usb_expected` from commissioning or a previous successful exchange. Call `bg_usb_init` with that flag, a new random sequence seed and the monotonic time in milliseconds. Set the flag at commissioning for USB-equipped units so a first-boot failure is visible. Persist the first transition to true once. Clear only through deliberate reprovisioning. The cloud should retain its own inventory across Walter replacement or local storage loss.
-2. Serialize access to U12 and [reconcile any interrupted update](../docs/recovery.md#usb-controller-recovery). Verify direction register 3 is 0xE3 and polarity register 2 is zero. Cold start with P2–P4 low. Preserve the retained P4 setting on Walter-only resets. Verify P2 and P3 are low for normal monitoring. Use bounded I²C operations. A failed read, stale sample or failed output verification goes to `BG_CONTROL_UNAVAILABLE`. Never substitute a zero input byte for a failed read.
+2. Serialize access to U12 and [reconcile any interrupted update](../docs/recovery.md#usb-controller-recovery). Verify direction register 3 is 0xA1 and polarity register 2 is zero. On cold start write zero to output register 1 before enabling outputs. Ethernet uses P1 for power and P6 for reset. Preserve both through masked USB writes to the output latch (P2–P4 only, mask 0x1C). Preserve the retained P4 setting on Walter-only resets. Verify P2 and P3 are low for normal monitoring. Use bounded I²C operations. A failed read, stale sample or failed output verification goes to `BG_CONTROL_UNAVAILABLE`. Never substitute a zero input byte for a failed read.
 3. From a separate task, call `bg_usb_poll` at least every 50 ms with the current time, control ownership, fresh register 0 and a complete reply if available. Use `BG_CONTROL_UPDATER` during service and leave all hardware to the updater. The poll performs no I/O, sleeps or dynamic allocation.
-4. The A5 action `power_enable` drives **P4 for both loads**. Apply it before looking for a Pico. Verify the output latch and return a fresh input register sample including P4, P5 and P0. On `uart_enable`, disable UART0 logging, park TX high and pull Walter IO4 low. On `send_probe`, queue one request. Isolate IO4 high before powering down. Service P5 immediately. Persist any fault lockout and restore it before any restart. Call `bg_usb_clear_fault` only after service clearance.
+4. The action `power_enable` drives **P4 for both loads**. Apply it before looking for a Pico. Verify the output latch and return a fresh input register sample including P4, P5 and P0. On `uart_enable`, disable UART0 logging, park TX high and pull Walter IO4 low. On `send_probe`, queue one request. Isolate IO4 high before powering down. Service P5 immediately. Persist any fault lockout and restore it before any restart. Call `bg_usb_clear_fault` only after service clearance.
 5. Queue `bg_usb_json` on `changed`, include the latest report on each authenticated heartbeat and resend on reconnect. Use the existing device identity and boot identifier in the outer envelope. Coalesce duplicate statuses, preserve the latest during an outage and send no console bytes. Keep local probes off LTE. Track actual AVR, hub and downstream port availability separately.
 
 An equipped unit that loses the Pico rail reports the following object.

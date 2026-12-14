@@ -28,12 +28,12 @@ Carrier,J14,Pico DEBUG,1,SSW-103-01-G-S,Connector_PinSocket_2.54mm:PinSocket_1x0
 Carrier,J13,TB007-508-02BE,1,TB007-508-02BE,TerminalBlock_CUI:TerminalBlock_CUI_TB007-508-02_1x02_P5.08mm_Horizontal,1.16,1.16,Estimate,https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/TB007-508-02BE/10064127,Pin 1 fused hub +5 V. Pin 2 return. Verify plug polarity.
 Carrier,U13,SN74CBTLV3125DR,1,SN74CBTLV3125DR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,0.61,0.61,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/SN74CBTLV3125DR/378073,SOIC-14 bus switch for UART and SWD. Partial power down.
 Carrier,U16,TPS2553DBVR,1,TPS2553DBVR,Package_TO_SOT_SMD:SOT-23-6,1.16,1.16,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TPS2553DBVR/3505582,Pico and cable VBUS only. IN and EN on USB_5V. P5 monitors fault.
-Carrier,D12 D13 D14 D15 D16 D18 D19 D20,Green,8,Green LED 0805,LED_SMD:LED_0805_2012Metric,0.12,0.96,Estimate,,Panel and always-on rail indicators. Verify visibility at 0.6 mA.
+Carrier,D16 D18 D19 D20,Green,4,Green LED 0805,LED_SMD:LED_0805_2012Metric,0.12,0.48,Estimate,,Front RUN and three always-on rail indicators.
 Carrier,D17 D21 D22 D23 D24,Amber,5,Amber LED 0805,LED_SMD:LED_0805_2012Metric,0.15,0.75,Estimate,,"Locator, switched Walter domain and hub DC."
 Carrier,R59 R60,100R,2,100R 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.06,Estimate,,SWD series damping. Tune on bench.
 Carrier,R61,49k9,1,49.9 kOhm 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.03,Estimate,,Pico branch current limit. 520 mA nominal.
 Carrier,R37,680R,1,680R 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.03,Estimate,,Thick film 0.125 W or better.
-Carrier,R4 R32 R33 R34 R35 R36 R41 R44 R57 R58 R62 R69 R74,1k,13,1k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.39,Estimate,,Thick film 0.125 W or better.
+Carrier,R4 R36 R41 R44 R57 R58 R62 R69 R74,1k,9,1k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.27,Estimate,,Thick film 0.125 W or better.
 Carrier,R19 R30 R31 R40 R42 R43 R45 R46 R66,4k7,9,4k7 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.27,Estimate,,Thick film 0.125 W or better.
 Carrier,R1 R2 R7 R8 R9 R13 R14 R20 R22 R23 R24 R25 R26 R27 R28 R29 R38 R39 R47 R48 R49 R50 R51 R52 R53 R54 R55 R56 R67 R68 R70 R71 R72,10k,33,10k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.99,Estimate,,Thick film 0.125 W or better.
 Carrier,R10 R11 R12 R15 R16 R17 R18,47k,7,47k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.21,Estimate,,Thick film 0.125 W or better.
@@ -48,7 +48,7 @@ Carrier,C9,68n,1,68 nF 25 V X7R,Capacitor_SMD:C_0805_2012Metric,0.12,0.12,Estima
 Carrier,C10,1u,1,1 uF 25 V X7R,Capacitor_SMD:C_1206_3216Metric,0.32,0.32,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C12,1n,1,1 nF 50 V C0G,Capacitor_SMD:C_0805_2012Metric,0.12,0.12,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C46,220u 10V,1,220 uF 10 V low-ESR radial,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,0.45,0.45,Estimate,,"Positive pad 1 to PICO_5V. Check attach, inrush and discharge."
-PCB features,TP1 TP2 TP3 TP4 TP5 TP6 TP7 TP8 TP9 TP10 TP11 TP12,PAD,12,Bare copper test pad,TestPoint:TestPoint_Pad_D1.5mm,0.00,0.00,Included,,No purchased part. Leave mask open.
+PCB features,TP1 TP2 TP3 TP4 TP5 TP6 TP7 TP8 TP9 TP10 TP11 TP12 TP13,PAD,13,Bare copper test pad,TestPoint:TestPoint_Pad_D1.5mm,0.00,0.00,Included,,No purchased part. Leave mask open.
 DNP,Y1,32.768k,1,C26-LF 32.768 kHz,Crystal:Crystal_C26-LF_D2.1mm_L6.5mm_Horizontal,0.65,0.65,Estimate,,Reserve only. Verify ESR and load before fitting.
 DNP,C22 C23,18p,2,18 pF C0G 0805,Capacitor_SMD:C_0805_2012Metric,0.08,0.16,Estimate,,Reserve only. Tune after crystal selection.
 Modules,,,1,P000000100,J2 + J3,77.00,77.00,Crowd Supply,https://www.crowdsupply.com/dptechnics/walter/,Standard Walter with header pins. Confirm 2 MiB variant before ordering.
@@ -60,7 +60,19 @@ USB option,,,1,2 x 20 and 1 x 3 male header strips,2.54 mm,0.90,0.90,Estimate,,F
 USB option,,,1,Waveshare USB-HUB-4U,USB-B and 5 V DC,16.99,16.99,Waveshare,https://www.waveshare.com/usb-hub-4u.htm,High end of listed range. No hub wall adapter in service.
 USB option,,,1,Micro-B OTG adapter and short USB-A to B lead,Pico USB to hub,4.00,4.00,Estimate,,Direct data and VBUS. Confirm fit and cable direction.
 USB option,,,1,5.5 x 2.1 mm DC plug pigtail,J13 to hub,2.00,2.00,Estimate,,Short pair rated at least 3 A. Check actual polarity before fitting.
-Fabrication,,,1,Bare carrier PCB,,10.00,10.00,Estimate,,Provisional allocation for one board from a small run. No layout or quote yet.
+Ethernet hardware,J15 J16,WIZ850io J1 / WIZ850io J2,2,1x06 2.54 mm socket strip,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical,1.10,2.20,Estimate,https://docs.wiznet.io/Product/ioModule/WIZ850io,WIZ850io J1 and J2. Check mating height and panel opening. Rows on 20.32 mm centers.
+Ethernet hardware,U17,TLV75533PDBVR,1,TLV75533PDBVR,Package_TO_SOT_SMD:SOT-23-5,0.55,0.55,Estimate,https://www.ti.com/lit/ds/symlink/tlv755p.pdf,Dedicated 3.3 V from W_VIN. Check hot dissipation.
+Ethernet hardware,U18,74LVC125AD,1,74LVC125AD,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,0.65,0.65,Estimate,https://assets.nexperia.com/documents/data-sheet/74LVC125A.pdf,SO14 quad buffer with partial power down. Supply from ETH_3V3.
+Ethernet hardware,U19,SN74LVC1G125DBVR,1,SN74LVC1G125DBVR,Package_TO_SOT_SMD:SOT-23-5,0.30,0.30,Estimate,https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf,Isolate retained P1 when V33_SW is down.
+Ethernet hardware,Q9,BSS138-7-F,1,BSS138-7-F,Package_TO_SOT_SMD:SOT-23,0.20,0.20,Estimate,,Open-drain Ethernet reset. Gate driven by P6.
+Ethernet hardware,R75 R78 R84,10k,3,10k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.09,Estimate,,Enable pull-down and idle levels for select and reset.
+Ethernet hardware,R76 R77 R79,47k,3,47k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.09,Estimate,,"Define idle MOSI, clock and module MISO."
+Ethernet hardware,R80 R81 R82 R83,33R,4,33R 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.12,Estimate,,Series damping at U18. Tune on the bench.
+Ethernet hardware,C47 C48,1u,2,1 uF 16 V X7R,Capacitor_SMD:C_0805_2012Metric,0.11,0.22,Estimate,,Input and output at U17. Check effective capacitance under bias.
+Ethernet hardware,C49,10u 16V,1,10 uF 16 V X7R,Capacitor_SMD:C_1206_3216Metric,0.32,0.32,Estimate,,Bulk at J16.
+Ethernet hardware,C50 C51 C52,100n,3,100 nF 25 V X7R,Capacitor_SMD:C_0805_2012Metric,0.06,0.18,Estimate,,"Local bypass for J16, U18 and U19."
+Ethernet option,,,1,WIZ850io,J15 + J16,24.52,24.52,DigiKey,https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619,"W5500, magnetics and rear jack on one plug-in module. No PoE."
+Fabrication,,,1,Bare carrier PCB,,10.00,10.00,Estimate,,Small-batch allowance. Requote the wider 141 x 143 mm trial carrier before ordering.
 Shelf case,,,1,PETG and print consumables,,5.00,5.00,Estimate,,Shell and removable panels printed in-house. No machine hours.
 Shelf case,,,1,"M3 inserts, feet, screws and short OLED harness",,4.00,4.00,Estimate,,One hardware set including a service shunt.
 Supply,,,1,GST60A12-P1J,J1,19.40,19.40,DigiKey,https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST60A12-P1J/7703712,Single regulated 12 V 5 A center-positive desktop supply.

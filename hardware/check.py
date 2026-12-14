@@ -1,7 +1,8 @@
-"""Check the A5 KiCad design and price sheet. Optionally plot the README images."""
+"""Check the A6 KiCad design and price sheet. Optionally plot the README images."""
 
 import argparse
 import csv
+import json
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
@@ -33,7 +34,7 @@ def check_bom(design):
             require(price * qty == Decimal(row["Extended USD"]), f"Check cost for {part}")
             require(price >= 0 and qty > 0, f"Invalid price or quantity for {part}")
             costs[group] += price * qty
-            if group not in ("Carrier", "USB hardware", "PCB features", "DNP"):
+            if group not in ("Carrier", "USB hardware", "Ethernet hardware", "PCB features", "DNP"):
                 require(not refs, f"Unexpected board references for {part}")
                 continue
             require(len(refs) == qty, f"Check quantity for {part}")
@@ -51,10 +52,11 @@ def check_bom(design):
     require(seen == parts.keys(), f"Missing references {parts.keys() - seen}")
     print(f"{len(seen)} schematic references accounted for")
     total = Decimal(0)
-    for name in ("Carrier", "Modules", "USB hardware", "USB option", "Fabrication", "Shelf case", "Supply", "Rack option"):
+    for name in ("Carrier", "Modules", "USB hardware", "USB option",
+                 "Ethernet hardware", "Ethernet option", "Fabrication", "Shelf case", "Supply", "Rack option"):
         require(name in costs, f"Missing {name}")
         total += costs[name]
-        print(f"{name:14}  ${costs.pop(name):>7.2f}     cumulative ${total:.2f}")
+        print(f"{name:18}  ${costs.pop(name):>7.2f}     cumulative ${total:.2f}")
     require(set(costs) == {"DNP", "PCB features"} and not costs["PCB features"],
             "Unaccounted cost group or priced test pad")
 
@@ -68,11 +70,14 @@ def check_connections(design):
                 f"Unexpected relay {ref} on fixed-wiring carrier")
     refs = {part.get("ref") for part in design.findall("components/comp")}
     require(not refs.intersection({"J12", "D26", "U14"}), "Legacy USB carrier parts found")
+    removed = {"D12", "D13", "D14", "D15", "R32", "R33", "R34", "R35"}
+    require(not refs.intersection(removed), "Serial activity indicator returned")
     pins = {}
     nets = set()
     for net in design.findall("nets/net"):
         name = net.get("name")
         require(not re.search(r"USB_(DP|DM|D[+-])", name), "USB data must stay in the cable")
+        require(not re.search(r"(?:^|/)ACT[1-4]$", name), "Unexpected serial activity net")
         if name.startswith("unconnected-"):
             continue
         nodes = net.findall("node")
@@ -99,11 +104,14 @@ def check_connections(design):
         "J10.3 J10.8 J10.13 J10.18 J11.3 J11.13 J11.18 J13.2 J14.2 "
         "U9.15 U10.15 U12.1 U12.2 U12.3 U12.8 U13.7 U15.3 U15.4 U16.2 "
         "Q5.2 Q7.2 Q8.2 R47.2 R49.2 R50.2 R51.2 R52.2 R61.2 R62.2 R67.2 R68.2 R72.2 R74.2 D24.1 "
-        "C33.2 C38.2 C39.2 C41.2 C42.2 C43.2 C44.2 C45.2 C46.2",
+        "C33.2 C38.2 C39.2 C41.2 C42.2 C43.2 C44.2 C45.2 C46.2 D16.1 D17.1 "
+        "J15.1 J15.2 J16.1 Q9.2 U17.2 U18.1 U18.4 U18.7 U18.10 U18.13 U19.1 U19.3 "
+        "R75.2 R76.2 R77.2 R79.2 C47.2 C48.2 C49.2 C50.2 C51.2 C52.2",
         "U3.3 U2.1 U4.2 TP8.1", "U4.3 U1.8 U1.5 U7.14 U7.28 U7.42 U8.8 U9.16 U10.16 J4.1 TP5.1 "
         "U12.16 R45.1 R46.1 R48.1 C38.1 C33.1",
         "J2.8 U1.6 TP1.1", "U1.7 U2.3 TP2.1", "U2.5 U2.6 D3.2 TP3.1",
-        "D3.1 U5.2 J3.1 R4.1 TP4.1", "U5.3 U6.20 U11.8 J9.2 TP6.1 Q2.1 Q3.1 U13.14 R53.1 R54.1 R55.1 R56.1 R70.1 C39.1",
+        "D3.1 U5.2 J3.1 R4.1 TP4.1 U17.1 C47.1",
+        "U5.3 U19.5 R78.1 C52.1 U6.20 U11.8 J9.2 TP6.1 Q2.1 Q3.1 U13.14 R53.1 R54.1 R55.1 R56.1 R70.1 C39.1",
         "U1.2 C8.1 C9.1 JP1.1", "U1.3 C10.1", "U1.1 SW1.1", "U2.4 C12.1",
         "J2.5 U6.2", "J2.6 U6.4", "J2.7 U6.12", "J3.4 U6.6", "J3.10 U6.1",
         "U6.18 U7.2", "U6.16 U7.48", "U6.8 U7.1", "U6.14 U7.3",
@@ -129,6 +137,17 @@ def check_connections(design):
         "J2.3 R56.2 U13.5", "U13.6 R58.1", "R58.2 J10.2",
         "J3.8 U6.11 R12.2 U13.9", "U13.8 R59.1", "R59.2 J14.1",
         "J3.7 U6.7 U13.12", "U13.11 R60.1", "R60.2 J14.3",
+        # Only the heartbeat and locator remain on the front panel.
+        "J2.13 R36.1", "R36.2 D16.2", "J3.13 R37.1", "R37.2 D17.2",
+        # WIZ850io dedicated bus. Only MISO travels back to Walter.
+        "J2.9 R77.1 U18.5", "U18.6 R81.1", "R81.2 J15.4",
+        "J2.10 R76.1 U18.2", "U18.3 R80.1", "R80.2 J15.3",
+        "J2.11 R83.1", "R83.2 U18.11", "U18.12 R79.1 J16.6",
+        "J2.12 R78.2 U18.9", "U18.8 R82.1", "R82.2 J15.5",
+        # Retained expander, switched power and active-low reset at the module.
+        "U12.5 R68.1 U19.2", "U19.4 R75.1 U17.3", "U12.12 R50.1",
+        "U12.11 R49.1 Q9.1", "Q9.3 R84.2 J16.5",
+        "U17.5 U18.14 TP13.1 C48.1 C49.1 C50.1 C51.1 R84.1 J16.2 J16.3",
         # P4 enables one buck, never the two loads individually.
         "U12.9 Q8.1 R47.1", "Q8.3 R71.2 R72.1 Q7.1", "Q7.3 U15.1",
         "U15.5 TP9.1 C42.1 C44.1 C45.1 F2.1 U16.1 U16.3",
@@ -140,9 +159,6 @@ def check_connections(design):
     for header, used in (("J10", {1, 2, 3, 8, 13, 18}), ("J11", {1, 3, 5, 11, 13, 18})):
         for pin in range(1, 21):
             require((f"{header}.{pin}" in pins) == (pin in used), f"Check {header}.{pin}")
-    # P1, P6 and P7 connect only to their own pull-downs.
-    for pin, resistor in ((5, 68), (11, 49), (12, 50)):
-        path(f"U12.{pin} R{resistor}.1", exact=True)
     for index, (tx, rx) in enumerate(((44, 45), (10, 11), (38, 39), (4, 5))):
         driver = f"U{9 + index // 2}"
         jack = f"J{5 + index}"
@@ -152,7 +168,6 @@ def check_connections(design):
         # Each RS-232 line goes directly to one jack and its protection diode.
         path(f"{driver}.{to} {jack}.6 D{4 + index * 2}.1", exact=True)
         path(f"{driver}.{ri} {jack}.3 D{5 + index * 2}.1", exact=True)
-        path(f"J2.{index + 9} R{index + 32}.1")
         for pad in ("4", "5", "SH"):
             require(pins[f"{jack}.{pad}"] == pins["J1.2"], f"Check {jack} return")
         for pad in (1, 2, 7, 8):
@@ -164,7 +179,7 @@ def check_connections(design):
         require(pins[f"{resistor}.1"] == pins[supply], f"Wrong rail on {resistor}")
         path(f"{resistor}.2 {led}.2")
         require(pins[f"{led}.1"] == pins["J1.2"], f"Check polarity or return on {led}")
-    for pad in ("J2.4", "J3.3", "J1.3", "U12.13"):
+    for pad in ("J2.4", "J3.3", "J1.3", "U12.13", "J15.6", "J16.4", "U17.4"):
         require(pad not in pins, f"Reserved pad {pad} connected")
     print(f"{len(nets)} connected nets, {len(checked)} distinct paths checked")
 
@@ -188,6 +203,45 @@ def check_paper(pdf, sheets, width, height):
     print(f"{pdf.name} verified on {sheets} pages at {width / 72:g} x {height / 72:g} inches")
 
 
+def check_placement(temp):
+    # Check the A6 placement separately from routing, which has not started yet.
+    board = "BaudGuard.kicad_pcb"
+    report = temp / "drc.json"
+    run("kicad-cli", "pcb", "drc", "--schematic-parity", "--format", "json",
+        "-o", report, board)
+    drc = json.loads(report.read_text(encoding="utf-8"))
+    issues = drc["violations"] + drc["schematic_parity"]
+    if issues:
+        raise SystemExit(json.dumps(issues, indent=2))
+    print(f"Placement and schematic parity passed. "
+          f"{len(drc['unconnected_items'])} unrouted connections remain.")
+
+    positions = temp / "positions.csv"
+    run("kicad-cli", "pcb", "export", "pos", "--format", "csv", "--units", "mm",
+        "-o", positions, board)
+    with positions.open(encoding="utf-8") as source:
+        locations = {row["Ref"]: row for row in csv.DictReader(source)}
+
+    # KiCad's position export has positive Y up. Measure from the rear left
+    # corner of the carrier in the top view, then mirror for the rear view.
+    def anchor(ref, angle=0):
+        row = locations[ref]
+        require(row["Side"] == "top" and float(row["Rot"]) == angle, f"Check {ref} orientation")
+        return round(float(row["PosX"]) - 70, 3), round(-float(row["PosY"]) - 30, 3)
+
+    require(anchor("J15") == (116.84, 6.4) and anchor("J16") == (137.16, 6.4),
+            "Check WIZ850io J1/J2 orientation, 20.32 mm spacing and panel alignment")
+    rear = [127, anchor("J1", 180)[0]]
+    for ref in ("J5", "J6", "J7", "J8"):
+        x, y = anchor(ref)
+        require(y == 8.65, f"Check {ref} setback")
+        rear.append(x + 3.56)  # RJHSE5380 pin 1 to jack center
+    require([round(244 - 6 - x, 2) for x in rear] == [111, 136, 162, 183, 204, 225],
+            "Rear jack centers no longer match the fit drawing")
+    require([anchor(ref) for ref in ("D16", "D17")] == [(87, 138), (107, 138)],
+            "Check RUN and FIND light pipe alignment")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--render", action="store_true", help="refresh both US paper sizes and sheet previews")
@@ -205,10 +259,17 @@ def main():
             "-o", netlist, SCHEMATIC)
         design = ET.parse(netlist)
         sheets = len(design.findall("design/sheet"))
-        require(sheets == 10, "Expected ten sheets")
+        require(sheets == 11, "Expected eleven sheets")
         check_connections(design)
         check_bom(design)
+        check_placement(Path(temp))
+        check_paper(HERE.parent / "docs/BaudGuard-A6-fit.pdf", 2, 792, 612)
         if args.render:
+            placement = HERE / "BaudGuard-placement.pdf"
+            run("kicad-cli", "pcb", "export", "pdf", "--black-and-white", "--exclude-value",
+                "-l", "F.Fab,User.Drawings,User.Comments,Edge.Cuts", "-o", placement,
+                "BaudGuard.kicad_pcb")
+            check_paper(placement, 1, 792, 612)
             pdf = HERE / "BaudGuard.pdf"
             run("kicad-cli", "sch", "export", "pdf", "-o", pdf, SCHEMATIC)
             check_paper(pdf, sheets, 1224, 792)  # ANSI B landscape, 72 points per inch.

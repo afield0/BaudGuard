@@ -1,8 +1,8 @@
-# BaudGuard carrier · Rev A5
+# BaudGuard carrier · Rev A6
 
 [US Letter PDF · 8½ × 11](BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](BaudGuard.pdf) · [KiCad project](BaudGuard.kicad_pro) · [Priced parts list](BOM.csv)
 
-Revision A5 uses four identically wired RS-232 jacks and an optional removable USB host with Walter-controlled recovery. The [host-tested monitor](../firmware/README.md) is the first firmware component. Board layout, complete applications and bench validation are pending. All ten editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. The title block records the original drawing size and board revision. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
+Revision A6 uses four identically wired RS-232 jacks and independently optional Ethernet and USB hardware. The [host-tested monitor](../firmware/README.md) is the first firmware component. The [board](BaudGuard.kicad_pcb) has an initial placement. Routing, complete applications and bench validation are pending. All eleven editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. The title block records the original drawing size and board revision. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
 
 ## One-unit cost model
 
@@ -10,19 +10,21 @@ USD planning snapshot, 14 December 2026. The [CSV](BOM.csv) includes order codes
 
 | Add in order | Increment | Running total |
 | --- | ---: | ---: |
-| Carrier with sockets, switches and protection, before U15 | $74.20 | $74.20 |
-| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $151.20 |
-| [LTE antenna](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $158.87 |
-| OLED module, completing serial-only electronics | $6.00 | **$164.87** |
-| [Pololu D24V50F5](https://www.pololu.com/product/2851) shared USB converter U15 | $32.95 | $197.82 |
-| [Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/) and three header strips | $5.90 | $203.72 |
-| [USB-HUB-4U](https://www.waveshare.com/usb-hub-4u.htm), short OTG and USB cables, DC pigtail | $22.99 | **$226.71** |
-| Bare PCB allowance for one board in a small batch | $10.00 | $236.71 |
-| Printed case, fasteners, feet and harness | $9.00 | **$245.71** |
-| [12 V adapter](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST60A12-P1J/7703712) and cord | $23.40 | **$269.11** |
-| Optional long metal ears and fasteners | $20.00 | **$289.11** |
+| Carrier with sockets, switches and protection, before U15 | $73.60 | $73.60 |
+| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $150.60 |
+| [LTE antenna](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $158.27 |
+| OLED module, completing serial-only electronics | $6.00 | **$164.27** |
+| [Pololu D24V50F5](https://www.pololu.com/product/2851) shared USB converter U15 | $32.95 | $197.22 |
+| [Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/) and three header strips | $5.90 | $203.12 |
+| [USB-HUB-4U](https://www.waveshare.com/usb-hub-4u.htm), short OTG and USB cables, DC pigtail | $22.99 | **$226.11** |
+| Ethernet sockets, switched supply, buffers, reset and passives | $4.92 | $231.03 |
+| [WIZ850io](https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619) | $24.52 | **$255.55** |
+| Bare PCB allowance for one board in a small batch | $10.00 | $265.55 |
+| Printed case, fasteners, feet and harness | $9.00 | **$274.55** |
+| [12 V adapter](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST60A12-P1J/7703712) and cord | $23.40 | **$297.95** |
+| Optional long metal ears and fasteners | $20.00 | **$317.95** |
 
-The electronics subtotal includes $197.77 in catalogue pricing and $28.94 in estimates. For serial only, omit **USB hardware** (U15) and **USB option** (plug-in parts and cables), saving $61.84. Fit U15 before installing the USB option on an existing serial carrier. Y1, C22 and C23 remain DNP. TP1–TP12 are copper pads. Recheck fit, prices and thermal limits before ordering. Excludes tax, shipping, shelf, equipment console leads, adapters at the target, SIM and service, labor, tools and compliance work.
+The electronics subtotal includes $222.29 in catalogue pricing and $33.26 in estimates. To omit Ethernet, skip both **Ethernet hardware** and **Ethernet option** ($29.44). To omit USB, skip **USB hardware** (U15) and **USB option** (plug-in parts and cables), saving $61.84. Fit U15 before installing the USB option on an existing serial carrier. Y1, C22 and C23 remain DNP. TP1–TP13 are copper pads. Recheck fit, prices and thermal limits before ordering. Excludes tax, shipping, shelf, equipment console leads, adapters at the target, SIM and service, labor, tools and compliance work.
 
 ## Electrical review
 
@@ -44,10 +46,11 @@ J1 takes **regulated 12 V DC, center positive, 5.5 × 2.1 mm, 5 A supply**. The 
 | TP10 | PICO_5V | U16 output to Pico pin 40 and its onboard USB VBUS |
 | TP11 | V12_SAFE | Protected 12 V input to U3 and U15 |
 | TP12 | HUB_DC | J13 pin 1 after F2. Check voltage at the hub plug under load as well |
+| TP13 | ETH_3V3 | U17 output with the Ethernet option. Expect 3.3 V only when W_VIN is present and P1 is enabled |
 
-**Budget the two buck converters together.** Allow 1.30 A on U3 for controller and capture loads, 2.00 A through F2 and 0.40 A through U16. At 11.5 V after D1 and 85% efficiency, the estimated input is 5 × 3.70 / (11.5 × 0.85) ≈ 1.89 A before idle losses. At the same efficiency even a 2 A U3 load plus the same USB budget draws about 2.25 A. At 2.25 A and a 0.5 V drop D1 dissipates about 1.13 W. Check hot PTC hold current, diode temperature, jack drop, converter cooling and startup under LTE bursts. PTC hold current is neither a precise current limit nor a guarantee of tripping with a current-limited adapter. Test coordination with the actual supply. These are prototype estimates for serial equipment. The individual converter nameplates cannot all be allocated to peripheral loads.
+**Budget the two buck converters together.** Allow 1.50 A on U3 (1.30 A for controller and capture plus 0.20 A for Ethernet), 2.00 A through F2 and 0.40 A through U16. At 11.5 V after D1 and 85% efficiency, the estimated input is 5 × 3.90 / (11.5 × 0.85) ≈ 1.99 A before idle losses. At the same efficiency even a 2 A U3 load plus the same USB budget draws about 2.25 A. At 2.25 A and a 0.5 V drop D1 dissipates about 1.13 W. Check hot PTC hold current, diode temperature, jack drop, converter cooling and startup under LTE bursts. PTC hold current is neither a precise current limit nor a guarantee of tripping with a current-limited adapter. Test coordination with the actual supply. These are prototype estimates for serial equipment. The individual converter nameplates cannot all be allocated to peripheral loads.
 
-**Unplug Walter service USB during normal use and restart testing.** [Walter §5.1](https://quickspot.io/datasheet/walter_datasheet.pdf#page=8) ties VIN directly to USB VBUS. D3 isolates the carrier upstream of Walter. USB power can still sustain Walter and U5. Start with a current-limited supply and dummy load. Verify the 5.5 V absolute maximum at TP4 during hot plug and release, measure the actual voltage minimum during LTE bursts and confirm the module fully discharges before restart. Check each [MCP1700](https://www.microchip.com/en-us/product/mcp1700) against measured load, temperature and dropout. See the [timing calculations and fault tests](../docs/watchdog.md).
+**Unplug Walter service USB during normal use and restart testing.** [Walter §5.1](https://quickspot.io/datasheet/walter_datasheet.pdf#page=8) ties VIN directly to USB VBUS. D3 isolates the carrier upstream of Walter. USB power can still sustain Walter, U5 and the Ethernet regulator input. Start with a current-limited supply and dummy load. Verify the 5.5 V absolute maximum at TP4 during hot plug and release, measure the actual voltage minimum during LTE bursts and confirm the module fully discharges before restart. Check each [MCP1700](https://www.microchip.com/en-us/product/mcp1700) against measured load, temperature and dropout. See the [timing calculations and fault tests](../docs/watchdog.md).
 
 ### Power indicators
 
@@ -81,7 +84,7 @@ Looking down at the [Walter module](https://quickspot.io/datasheet/walter_datash
 | Walter TX, RX to USB host | 43, 44 | J2.3 and J2.2 via U13. Framed Pico data only |
 | UART_N | 4 | J3.14 low allows UART when Pico power is present. P2 additionally gates SWD |
 | Page, locator, application heartbeat | 6, 5, 2 | SW2, D17, D16 |
-| Console activity 1–4 | 39, 40, 41, 42 | D12–D15, reclaim JTAG pins in firmware |
+| Ethernet SCK, MOSI, MISO, CS_N | 39, 40, 41, 42 | J2.9–12, dedicated SPI via U18. Keep external pin JTAG disabled |
 
 Both U6 buffer groups default disabled. Initialize SPI mode and deassert select before bringing LINK_N low. For remote UPDI, clear U12 P2, verify SWD isolated, release the SPI group, set UART TX idle high, then enable the programming group. Check echo and bus contention at the desired rate. For local programming, keep PROG_N high and use J4 in order of 3.3 V reference, data and ground. Supply the target from J1. Do not inject programmer power or high-voltage UPDI.
 
@@ -98,9 +101,26 @@ Use the [AVR DA PORTMUX tables](https://ww1.microchip.com/downloads/en/DeviceDoc
 | 3 | PF4, PF5 | 2 ALT1 | U10 channel 1 | J7 |
 | 4 | PB0, PB1 | 3 default | U10 channel 2 | J8 |
 
-**Mark every jack SERIAL.** On J5 through J8, BaudGuard receives on pin 3 and transmits on pin 6. Pins 4 and 5 and the shield share ground. Pins 1, 2, 7 and 8 are open. U9 and U10 are both [TRS3232E](https://www.ti.com/lit/ds/symlink/trs3232e.pdf) dual transceivers. Each RS-232 line connects directly to its jack with a protection diode to ground. There is no Ethernet, PoE or galvanic isolation.
+**Mark J5–J8 SERIAL.** On J5 through J8, BaudGuard receives on pin 3 and transmits on pin 6. Pins 4 and 5 and the shield share ground. Pins 1, 2, 7 and 8 are open. U9 and U10 are both [TRS3232E](https://www.ti.com/lit/ds/symlink/trs3232e.pdf) dual transceivers. Each RS-232 line connects directly to its jack with a protection diode to ground. These four jacks have no Ethernet, PoE or galvanic isolation.
 
 Use a straight-through cable when the target transmits on 3, receives on 6 and has compatible ground wiring. Trace the actual cable and check the [target console documentation](https://www.cisco.com/c/en/us/support/docs/routers/7000-series-routers/12223-14.html). If TX and RX need crossing, add a null-modem adapter at the equipment. Check the ground and handshake connections separately on RJ45 to DE-9 leads. Verify idle polarity, ground voltage, ESD protection and cable loading. Test with flow control off.
+
+### Management Ethernet
+
+Fit the [WIZ850io](https://docs.wiznet.io/Product/ioModule/WIZ850io) on **J15 and J16** for a separate rear ETH port. The module supplies the W5500, magnetics and 10/100 jack. Keep the paired Ethernet traces on the module. No PoE. This option is independent of the USB host and hub. The [network boundary](../docs/recovery.md#network-boundary) describes the proposed management role.
+
+| Carrier socket | Module connector | Pins in ascending order |
+| --- | --- | --- |
+| J15 | J1 | GND, GND, MOSI, SCLK, active-low select, unused INTn |
+| J16 | J2 | GND, 3.3 V, 3.3 V, NC, active-low reset, MISO |
+
+On [sheet 11](Ethernet.kicad_sch), U17 is a [TLV75533P](https://www.ti.com/lit/ds/symlink/tlv755p.pdf) fed from W_VIN after D3. U5 keeps its existing loads. Budget 200 mA for the option against WIZnet’s 141 mA normal figure. At 4.6 V in and 200 mA, U17 dissipates about 0.26 W. Measure its temperature and rail droop with simultaneous LTE, Ethernet and USB loads. Check effective capacitance at bias. Probe TP13 for discharge.
+
+[U19](https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf) passes P1 to EN while V33_SW is present. R75 pulls EN low with U19 off. [U18](https://assets.nexperia.com/documents/data-sheet/74LVC125A.pdf) runs from ETH_3V3 with partial power-down protection. Three channels drive the module. The fourth drives Walter IO41. Fit R80–R83 at the buffer outputs. Check leakage in both directions and ringing at the receivers. Keep the SPI runs short over continuous return copper. Refine the buffer positions before routing.
+
+1. Start with P1 and P6 low. No probe until authorized. If the option is omitted leave both low. Keep Ethernet independent of the AVR SPI host. Assign a [second SPI controller](https://docs.espressif.com/projects/esp-idf/en/v5.1.5/esp32s3/api-reference/peripherals/spi_master.html) in mode 0 with select high and clock low. Start at 1 MHz for bring-up.
+2. Raise P6 to pull RSTn low through Q9. Enable P1, allow the rail to settle and hold reset for at least 500 µs after it is stable. Clear P6, wait at least 50 ms, then verify the W5500 version. Use [bounded polling](https://components.espressif.com/components/espressif/w5500) with INTn disconnected. Distinguish no response from a working chip with no cable.
+3. To power down, close sessions, stop polling, deselect, assert reset, clear P1 and release P6 after rail collapse. Never block LTE or AVR capture on a missing module. A Walter cycle also cuts W_VIN. U12 can retain a high P1 and reapply Ethernet power when Walter returns. Reconcile the latch and policy before enabling traffic and repeat the reset sequence.
 
 ### Optional USB assembly
 
@@ -118,21 +138,22 @@ For serial only leave J10, J11 and J14 empty, J13 unwired and U15 unfitted. Leav
 
 R69 (1 kΩ) and R67 (10 kΩ) give about 3.0 V at P0 for 3.3 V at J11.5, above the [TCA9534 threshold](https://www.ti.com/lit/ds/symlink/tca9534.pdf) of 0.7 × VCC. P0 alone cannot distinguish a missing board from a dead supply or identify a working application. Check both ramps and leakage with the socket empty.
 
-### USB control expander
+### Control expander
 
 U12 is a [TCA9534PWR](https://www.ti.com/lit/ds/symlink/tca9534.pdf) at 7-bit address **0x20**. A0, A1 and A2 are grounded. Use the plain TCA9534 variant. Q2 and Q3 connect switched SCL and SDA to the always-on segment. Their sources and gates face the switched side, with the gates on V33_SW. Each segment has its own 4.7 kΩ pull-ups. Check the OLED for extra pull-ups and measure low levels and rise times at 100 kHz. Recover a stuck bus before issuing commands. Bound retries so failed I²C does not stall AVR capture.
 
 | Bit | Signal | Function |
 | --- | --- | --- |
 | P0 | PICO_OK input | Pico 3V3 OUT via R69. R67 biases low when absent |
-| P1 | Spare input | R68 pulls low |
+| P1 | ETH_ON | High requests U17 through U19. R68 biases low |
 | P2 | SWD_REQ | High permits the SWD pair when IO4 is low and the Pico rail is present |
 | P3 | RESET_REQ | High turns on Q5, grounding RUN. The hub stays on |
 | P4 | USB_ON | High releases U15 enable, powering the Pico and hub together |
 | P5 | FAULT_N input | Low reports the U16 Pico branch fault. No F2 or hub telemetry |
-| P6, P7 | Spare inputs | R49 and R50 pull low |
+| P6 | ETH_RST | High pulls module RSTn low via Q9. R49 biases low |
+| P7 | Spare input | R50 pulls low |
 
-At **cold start**, write 0x00 to output register 1 before setting direction register 3 to 0xE3. Leave polarity register 2 zero. Verify the writes. Serialize updates and mask to P2–P4. The [monitor](../firmware/README.md) requests P4 **before** checking P0 and probing UART. Never apply the previous upstream-only enable sequence.
+At **cold start**, write 0x00 to output register 1 before setting direction register 3 to 0xA1. Leave polarity register 2 zero. Verify the writes. Serialize register 1 updates from the verified output latch. Mask USB writes to P2–P4 (0x1C) and Ethernet writes to P1 and P6 (0x42). Preserve all other bits. The [monitor](../firmware/README.md) requests P4 **before** checking P0 and probing UART. Never apply the previous upstream-only enable sequence.
 
 On a **Walter-only restart**, keep IO4 and PROG_N high. Read retained configuration, output latch and update journal before changing outputs. Resolve any pending recovery first. Preserve a healthy powered host across a Walter reboot.
 
@@ -156,7 +177,7 @@ Prototype with [TinyUSB serial host drivers](https://github.com/hathach/tinyusb/
 
 ### Panel and mechanical fit
 
-J9 expects ground, 3.3 V, SCL and SDA. Verify the [display module](https://electropeak.com/0-96-inch-i2c-oled-display-module-ssd1306) before plugging it in. Account for parallel pull-ups. Use a short harness if needed for the front panel. Mount the [TMP75B](https://www.ti.com/lit/ds/symlink/tmp75b.pdf) near a vent, address 0x48. Check the button actuators and light pipes against the panel. The [case concept](../docs/images/baudguard-1u.png) is illustrative. Check [clearances and antenna placement](../docs/hardware.md#mechanical-constraints) before selecting ears or printing.
+J9 expects ground, 3.3 V, SCL and SDA. Verify the [display module](https://electropeak.com/0-96-inch-i2c-oled-display-module-ssd1306) before plugging it in. Account for parallel pull-ups. Use a short harness if needed for the front panel. Mount the [TMP75B](https://www.ti.com/lit/ds/symlink/tmp75b.pdf) near a vent, address 0x48. Check the button actuators and light pipes against the panel. Only RUN and FIND need light pipes. The [panel drawing](../docs/BaudGuard-A6-fit.pdf) and [placement print](BaudGuard-placement.pdf) are fit studies. Check [clearances and antenna placement](../docs/hardware.md#mechanical-constraints) before selecting ears or printing.
 
 ## Check and render
 
@@ -167,4 +188,4 @@ python3 hardware/check.py
 python3 hardware/check.py --render
 ```
 
-The first command reports the serial-only subtotal after Modules and the full electronics subtotal after USB option. It runs ERC, checks critical physical pin paths in the exported XML and reconciles references, values, population, footprints and extended prices against the CSV. The second repeats the checks, renders both PDF sizes, verifies every page and refreshes the README previews. The editable KiCad sheets are the design source. Update the price summary when the BOM changes. These checks cannot validate symbol pinouts against silicon, mechanical fit, component tolerances or operation on a bench.
+The first command reports the serial-only subtotal after Modules and the full electronics subtotal after Ethernet option. It runs ERC, checks critical physical pin paths in the exported XML and reconciles references, values, population, footprints and extended prices against the CSV. It also checks placement, schematic parity, connector centers and the fit PDF. It reports unfinished routing separately. The second repeats the checks, plots the placement, renders both schematic PDF sizes, verifies every page and refreshes the README previews. The editable KiCad sheets are the design source. Update the price summary when the BOM changes. These checks cannot validate symbol pinouts against silicon, mechanical fit, component tolerances or operation on a bench.

@@ -8,7 +8,7 @@
 
 The [Walter mechanical drawing, Figure 5 and Table 4](https://quickspot.io/datasheet/walter_datasheet.pdf#page=10) places the nano-SIM holder on the underside near the module's antenna end. It is 40.20 mm from the USB-C end and offset 0.50 mm toward the pin 28 row. Use the USB end as Y = 0, with Y increasing toward the antenna. The sketch looks down through the module. Mirror the template as needed when working from the bottom of the case.
 
-[Section 6.2](https://quickspot.io/datasheet/walter_datasheet.pdf#page=11) specifies a push-pull holder. Feed the card from the antenna end toward USB, then pull it toward the antenna end to remove it. With the manufacturer's recommended Würth 61301411821 socket, the module underside sits 11.8 mm above the carrier. Subtract the 1.35 mm holder height for roughly 10.45 mm below it. That figure applies to the recommended socket. The [A4 BOM](../hardware/BOM.csv) budgets Samtec strips, so measure the assembled stack before designing the door.
+[Section 6.2](https://quickspot.io/datasheet/walter_datasheet.pdf#page=11) specifies a push-pull holder. Feed the card from the antenna end toward USB, then pull it toward the antenna end to remove it. With the manufacturer's recommended Würth 61301411821 socket, the module underside sits 11.8 mm above the carrier. Subtract the 1.35 mm holder height for roughly 10.45 mm below it. That figure applies to the recommended socket. The [A6 BOM](../hardware/BOM.csv) budgets Samtec strips, so measure the assembled stack before designing the door.
 
 ## First fit study
 
@@ -17,7 +17,7 @@ The [Walter mechanical drawing, Figure 5 and Table 4](https://quickspot.io/datas
 - **Antenna** — For P000000100, the [24.8 × 6 mm antenna keepout](https://quickspot.io/datasheet/walter_datasheet.pdf#page=12) covers Y = 49–55 mm. The proposed PCB opening spans that region. Keep metal, including rack ears, screws and wiring, at least 15 mm away per the module guide. Check the antenna position against both case variants.
 - **Access** — Disconnect DC and USB before opening the hatch. Use a nonconductive grip if necessary. A shelf or the equipment below may block the hatch. Plan to slide the unit out for service. If in-rack SIM changes are required, consider an edge notch and a side or rear door aligned with card travel.
 
-These are candidate dimensions for a printed test fixture. No production outline exists. Mock up the final two sockets, a dummy carrier with the window, a real module and the case floor. Confirm the card can be installed, gripped and removed without bending the module or lifting it out of its sockets. Keep the window clear of board supports and power traces. If layout permits an overhang, a perimeter notch can replace the enclosed cutout.
+These are candidate dimensions for a printed test fixture. The [placement study](../hardware/BaudGuard-placement.pdf) marks the opening on User.Drawings and keeps the board outline intact pending a fit test. Mock up the final two sockets, a dummy carrier with the window, a real module and the case floor. Confirm the card can be installed, gripped and removed without bending the module or lifting it out of its sockets. Keep the window clear of board supports and power traces. If layout permits an overhang, a perimeter notch can replace the enclosed cutout.
 
 ## Fabrication
 

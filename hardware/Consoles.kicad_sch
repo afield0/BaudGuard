@@ -1,5 +1,5 @@
 (kicad_sch (version 20231120) (generator "eeschema") (uuid a05ff137-7f25-5eda-8579-c9b9f3d7e221) (paper "B")
-(title_block (title "Four RS-232 console ports") (date "2026-12-14") (rev "A5") (company "BaudGuard   /   LTE serial console") (comment 1 "ENGINEERING REVIEW     /     UNBUILT"))
+(title_block (title "Four RS-232 console ports") (date "2026-12-14") (rev "A6") (company "BaudGuard   /   LTE serial console") (comment 1 "ENGINEERING REVIEW     /     UNBUILT"))
 (lib_symbols (symbol "BG:C_K" (pin_numbers hide) (pin_names hide (offset 1.27))
  (in_bom yes) (on_board yes) (property "Reference" "C" (at 0.0000 6.3500 0) (effects (font (size 1.27 1.27) (bold yes))  )) (property "Value" "C_K" (at 0.0000 -6.3500 0) (effects (font (size 1.27 1.27) )  ))
  (symbol "C_K_0_1" (polyline (pts (xy 0.6096 2.4130)(xy 0.6096 -2.4130)) (stroke (width 0.254) (type default)) (fill (type none)))(polyline (pts (xy -0.6096 2.4130)(xy -0.6096 -2.4130)) (stroke (width 0.254) (type default)) (fill (type none))))
