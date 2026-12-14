@@ -8,7 +8,7 @@
 
 The [Walter mechanical drawing, Figure 5 and Table 4](https://quickspot.io/datasheet/walter_datasheet.pdf#page=10) places the nano-SIM holder on the underside near the module's antenna end. It is 40.20 mm from the USB-C end and offset 0.50 mm toward the pin 28 row. Use the USB end as Y = 0, with Y increasing toward the antenna. The sketch looks down through the module. Mirror the template as needed when working from the bottom of the case.
 
-[Section 6.2](https://quickspot.io/datasheet/walter_datasheet.pdf#page=11) specifies a push-pull holder. Feed the card from the antenna end toward USB, then pull it toward the antenna end to remove it. With the manufacturer's recommended Würth 61301411821 socket, the module underside sits 11.8 mm above the carrier. Subtract the 1.35 mm holder height for roughly 10.45 mm below it. That figure applies to the recommended socket. The [A2 BOM](../hardware/BOM.csv) budgets Samtec strips, so measure the assembled stack before designing the door.
+[Section 6.2](https://quickspot.io/datasheet/walter_datasheet.pdf#page=11) specifies a push-pull holder. Feed the card from the antenna end toward USB, then pull it toward the antenna end to remove it. With the manufacturer's recommended Würth 61301411821 socket, the module underside sits 11.8 mm above the carrier. Subtract the 1.35 mm holder height for roughly 10.45 mm below it. That figure applies to the recommended socket. The [A3 BOM](../hardware/BOM.csv) budgets Samtec strips, so measure the assembled stack before designing the door.
 
 ## First fit study
 

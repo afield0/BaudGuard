@@ -1,4 +1,4 @@
-"""Check the A2 KiCad design and price sheet. Optionally plot the README images."""
+"""Check the A3 KiCad design and price sheet. Optionally plot the README images."""
 
 import argparse
 import csv
@@ -60,6 +60,11 @@ def check_bom(design):
 
 def check_connections(design):
     # Use physical pad numbers from the parts, independent of KiCad's net naming.
+    for part in design.findall("components/comp"):
+        ref = part.get("ref")
+        footprint = part.findtext("footprint", "")
+        require(not ref.startswith("K") and not footprint.startswith("Relay_"),
+                f"Unexpected relay {ref} on fixed-wiring carrier")
     pins = {}
     nets = set()
     for net in design.findall("nets/net"):
@@ -74,20 +79,23 @@ def check_connections(design):
 
     checked = set()
 
-    def path(contacts):
+    def path(contacts, *, exact=False):
         names = {pins.get(contact) for contact in contacts.split()}
         require(None not in names and len(names) == 1, f"Open or crossed path {contacts}")
         name = names.pop()
         require(name not in checked, f"Short between expected paths at {contacts}")
+        if exact:
+            connected = {pad for pad, net in pins.items() if net == name}
+            require(connected == set(contacts.split()), f"Unexpected branch on {contacts}")
         checked.add(name)
 
     for contacts in (
-        "J1.1 F1.1", "F1.2 D1.2", "D1.1 D2.1 U3.1 U15.1 C41.1 K1.1 K2.1 D24.1 D25.1 TP11.1",
+        "J1.1 F1.1", "F1.2 D1.2", "D1.1 D2.1 U3.1 U15.1 C41.1 TP11.1",
         "J1.2 U3.2 J3.2 U7.15 U7.29 U7.43 J4.3 J9.1 Q1.2 "
-        "J10.22 J11.1 J11.21 J11.22 J12.4 J12.5 U10.1 U10.18 U12.1 U12.2 U12.3 U12.8 "
-        "U13.3 U14.3 U15.2 U16.2 D26.2 Q4.2 Q5.2 Q6.2 Q7.2 R47.2 R49.2 R50.2 R51.2 "
-        "R52.2 R61.2 R62.2 R65.2 R66.2 C33.2 C38.2 C39.2 C40.2 C41.2 C42.2 C43.2 C44.2 C45.2 C46.2",
-        "U3.3 U2.1 U4.2 TP8.1", "U4.3 U1.8 U1.5 U7.14 U7.28 U7.42 U8.8 U9.16 U10.19 J4.1 TP5.1 "
+        "J10.22 J11.1 J11.21 J11.22 J12.4 J12.5 U9.15 U10.15 U12.1 U12.2 U12.3 U12.8 "
+        "U13.3 U14.3 U15.2 U16.2 D26.2 Q4.2 Q5.2 R47.2 R49.2 R50.2 R51.2 "
+        "R52.2 R61.2 R62.2 R67.2 R68.2 C33.2 C38.2 C39.2 C40.2 C41.2 C42.2 C43.2 C44.2 C45.2 C46.2",
+        "U3.3 U2.1 U4.2 TP8.1", "U4.3 U1.8 U1.5 U7.14 U7.28 U7.42 U8.8 U9.16 U10.16 J4.1 TP5.1 "
         "U12.16 R45.1 R46.1 R48.1 C38.1 C33.1",
         "J2.8 U1.6 TP1.1", "U1.7 U2.3 TP2.1", "U2.5 U2.6 D3.2 TP3.1",
         "D3.1 U5.2 J3.1 R4.1 TP4.1", "U5.3 U6.20 U11.8 J9.2 TP6.1 Q2.1 Q3.1 U13.5 U14.5 R53.1 R55.1 R56.1 C39.1 C40.1",
@@ -99,7 +107,7 @@ def check_connections(design):
         "U7.16 U8.5", "U7.17 U8.2", "U7.18 U8.6", "U7.19 U8.1",
         # Switched I2C bus, always-on expander, boot and reset.
         "U11.1 J9.4 J3.6 R30.2 Q3.2", "U11.2 J9.3 J3.5 R31.2 Q2.2",
-        "U12.14 R45.2 Q2.3", "U12.15 R46.2 Q3.3", "U12.12 R50.1",
+        "U12.14 R45.2 Q2.3", "U12.15 R46.2 Q3.3",
         "U12.6 Q4.1 R51.1", "Q4.3 J11.14", "U12.7 Q5.1 R52.1", "Q5.3 J10.3",
         # Cross UART0 through the two active-low buffers. Keep AVR UPDI separate.
         "J2.3 R56.2 U13.2", "U13.4 R57.2", "R57.1 J11.3 R54.2", "J10.1 R54.1",
@@ -110,37 +118,24 @@ def check_connections(design):
         "U12.10 R48.2 U16.4", "U16.5 R61.1",
         "J11.19 R59.1", "R59.2 D26.1 D26.6 J12.3",
         "J11.20 R60.1", "R60.2 D26.3 D26.4 J12.2",
-        # P6 inhibits both drivers before contact changes. Check U10's pump separately.
-        "U12.11 R49.1 U10.20", "U10.2 C29.1", "U10.4 C29.2", "U10.5 C30.1",
-        "U10.6 C30.2", "U10.3 C31.1", "U10.7 C32.1",
+        # Charge pumps for the two identical TRS3232E transceivers.
+        "U9.1 C24.1", "U9.3 C24.2", "U9.4 C25.1", "U9.5 C25.2", "U9.2 C26.1", "U9.6 C27.1",
+        "U10.1 C29.1", "U10.3 C29.2", "U10.4 C30.1", "U10.5 C30.2", "U10.2 C31.1", "U10.6 C32.1",
         "J3.12 SW2.1", "J2.14 R5.2 R6.1",
     ):
         path(contacts)
+    # P0, P1, P6 and P7 connect only to their own pull-downs.
+    for pin, resistor in ((4, 67), (5, 68), (11, 49), (12, 50)):
+        path(f"U12.{pin} R{resistor}.1", exact=True)
     for index, (tx, rx) in enumerate(((44, 45), (10, 11), (38, 39), (4, 5))):
         driver = f"U{9 + index // 2}"
         jack = f"J{5 + index}"
-        ti, ro, to, ri = (
-            (11, 12, 14, 13), (10, 9, 7, 8),  # TRS3232E
-            (13, 15, 17, 16), (12, 10, 8, 9),  # TRS3222E
-        )[index]
-        path(f"U7.{tx} {driver}.{ti} R{26 + index}.2")
-        path(f"U7.{rx} {driver}.{ro}")
-        jack6 = f"{jack}.6 D{4 + index * 2}.1"
-        jack3 = f"{jack}.3 D{5 + index * 2}.1"
-        if index < 2:
-            path(f"{driver}.{to} {jack6}")
-            path(f"{driver}.{ri} {jack3}")
-        else:
-            relay = f"K{index - 1}"
-            fet = f"Q{index + 4}"
-            # Commons 4/13 face the jack. Throws 6/11 are NC and 8/9 are NO.
-            path(f"{relay}.4 {jack3}")
-            path(f"{relay}.13 {jack6}")
-            path(f"{driver}.{ri} {relay}.6 {relay}.11")
-            path(f"{driver}.{to} {relay}.8 {relay}.9")
-            path(f"U12.{index + 2} R{index + 61}.2")
-            path(f"R{index + 61}.1 {fet}.1 R{index + 63}.1")
-            path(f"{fet}.3 {relay}.16 D{index + 22}.2")
+        ti, ro, to, ri = ((11, 12, 14, 13), (10, 9, 7, 8))[index % 2]
+        path(f"U7.{tx} {driver}.{ti} R{26 + index}.2", exact=True)
+        path(f"U7.{rx} {driver}.{ro}", exact=True)
+        # Each RS-232 line goes directly to one jack and its protection diode.
+        path(f"{driver}.{to} {jack}.6 D{4 + index * 2}.1", exact=True)
+        path(f"{driver}.{ri} {jack}.3 D{5 + index * 2}.1", exact=True)
         path(f"J2.{index + 9} R{index + 32}.1")
         for pad in ("4", "5", "SH"):
             require(pins[f"{jack}.{pad}"] == pins["J1.2"], f"Check {jack} return")
@@ -153,7 +148,7 @@ def check_connections(design):
         require(pins[f"{resistor}.1"] == pins[supply], f"Wrong rail on {resistor}")
         path(f"{resistor}.2 {led}.2")
         require(pins[f"{led}.1"] == pins["J1.2"], f"Check polarity or return on {led}")
-    for pad in ("J2.4", "J3.3", "J1.3", "U10.11", "U10.14", "U12.13",
+    for pad in ("J2.4", "J3.3", "J1.3", "U12.13",
                 "J10.2", "J10.14", "J11.11", "J11.12", "J11.13", "J11.15"):
         require(pad not in pins, f"Reserved pad {pad} connected")
     print(f"{len(nets)} connected nets, {len(checked)} distinct paths checked")
@@ -180,7 +175,7 @@ def main():
             "-o", netlist, SCHEMATIC)
         design = ET.parse(netlist)
         sheets = len(design.findall("design/sheet"))
-        require(sheets == 10, "Expected ten sheets")
+        require(sheets == 9, "Expected nine sheets")
         check_connections(design)
         check_bom(design)
         if args.render:
@@ -189,7 +184,7 @@ def main():
             # Poppler zero-pads the entire series starting at ten pages.
             run("pdftoppm", "-scale-to", "2800", "-png", pdf, Path(temp) / "sheet")
             for number in range(1, sheets + 1):
-                page = Path(temp) / f"sheet-{number:02}.png"
+                page = Path(temp) / f"sheet-{number:0{len(str(sheets))}d}.png"
                 (HERE.parent / f"docs/images/sheet-{number}.png").write_bytes(page.read_bytes())
 
 

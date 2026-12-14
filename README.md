@@ -4,18 +4,18 @@ A cellular console with four RS-232 jacks and a dedicated USB host for recoverin
 
 ![BaudGuard as a compact shelf unit and with extended 19-inch rack ears](docs/images/baudguard-1u.png)
 
-**A2 electrical design · December 2026.** One printed enclosure can sit on a shelf or bolt to removable metal ears for a 19-inch rack. The illustration predates the internal hub and shows the mounting concept. PCB layout, mechanical fit, firmware and compliance testing are still ahead.
+**A3 electrical design · December 2026.** One printed enclosure can sit on a shelf or bolt to removable metal ears for a 19-inch rack. The illustration predates the internal hub and shows the mounting concept. PCB layout, mechanical fit, firmware and compliance testing are still ahead.
 
-[Ten-sheet PDF](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
+[Nine-sheet PDF](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
 
 ## Prototype budget
 
 | One unit | Estimated USD |
 | --- | ---: |
-| Electronics including Walter, antenna, OLED, SRAM, USB DevKit and powered hub | $222.46 |
-| Shelf unit with bare PCB and printed case, reusing a suitable 12 V supply | $241.46 |
-| Shelf unit including a new adapter and cord | $259.76 |
-| Rack unit including new power supply, cord and long metal ears | $279.76 |
+| Electronics including Walter, antenna, OLED, SRAM, USB DevKit and powered hub | $211.50 |
+| Shelf unit with bare PCB and printed case, reusing a suitable 12 V supply | $230.50 |
+| Shelf unit including a new adapter and cord | $248.80 |
+| Rack unit including new power supply, cord and long metal ears | $268.80 |
 
 These are cumulative estimates. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier pricing from allowances. The complete shelf build exceeds the original $150 bench target, so start by validating a single port with borrowed hardware.
 
@@ -30,13 +30,11 @@ flowchart LR
   radio <-->|SPI + interrupt| avr[AVR128DA48]
   radio -->|UPDI programming| avr
   avr <-->|4 UARTs| drivers[2 dual RS-232 transceivers]
-  drivers <-->|Ports 1 and 2| rack[Managed equipment]
-  drivers <-->|Ports 3 and 4| contacts[Two DPDT relays]
-  contacts <--> rack
+  drivers <-->|4 fixed RS-232 ports| rack[Managed equipment]
   radio <-->|UART0 data and ROM download| host[ESP32-S3 DevKit]
   radio <-->|I2C| gpio[TCA9534]
-  gpio -->|Coils| contacts
-  gpio -->|TX enable 3 and 4| drivers
+  gpio <-->|Upstream VBUS and fault| power[USB power switch]
+  power -->|VBUS| hub
   gpio -->|Boot and reset| host
   host <-->|USB| hub[Self-powered hub]
   hub <-->|USB serial| rack
@@ -51,9 +49,9 @@ The AVR handles the four serial ports and their buffers only. Walter drives the 
 
 Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
 
-## A2 schematic
+## A3 schematic
 
-Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. The [ten-sheet PDF](hardware/BaudGuard.pdf) is laid out for **11 × 17 inch paper in landscape orientation** (ANSI B). Print at actual size. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
+Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. The [nine-sheet PDF](hardware/BaudGuard.pdf) is laid out for **11 × 17 inch paper in landscape orientation** (ANSI B). Print at actual size. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
 
 ![01 — BaudGuard sheet hierarchy and signal paths](docs/images/sheet-1.png)
 
@@ -83,7 +81,7 @@ The AVR handles serial traffic and buffering. The AVR can keep writing to extern
 
 ### 06 · [Four RS-232 ports](hardware/Consoles.kicad_sch)
 
-The default is RX on 3, TX on 6 and ground on 4 and 5. U10 can disable both transmitters on ports 3 and 4 while the relays switch. Check the target pinout before using a straight-through lead.
+J5 through J8 all receive on pin 3, transmit on pin 6 and use pins 4 and 5 for ground. Check the cable and target pinout. If TX and RX need crossing, fit a null-modem adapter at the equipment.
 
 ![Four RS-232 ports schematic](docs/images/sheet-6.png)
 
@@ -95,7 +93,7 @@ Walter drives the OLED, heartbeat, locator and activity LEDs. It reads the page 
 
 ### 08 · [Expander and boot controls](hardware/Control.kicad_sch)
 
-Walter controls U12 at 0x20. Its [output latch](hardware/README.md#expander-and-relay-wiring) stays powered during a watchdog restart. It selects the two relays, gates their transmitters, drives boot and reset, and controls hub VBUS.
+Walter controls U12 at 0x20. Its [output latch](hardware/README.md#usb-control-expander) stays powered during a watchdog restart. Walter uses P2 through P5 to control USB boot, reset and hub VBUS and to read the VBUS fault signal. The four remaining pins are spare inputs.
 
 ![Expander, I²C power boundary and open-drain controls](docs/images/sheet-8.png)
 
@@ -104,12 +102,6 @@ Walter controls U12 at 0x20. Its [output latch](hardware/README.md#expander-and-
 Walter uses UART0 for normal traffic and [remote ROM flashing](docs/recovery.md#usb-controller-recovery). [Prepare the DevKit bridge connection](hardware/README.md#usb-host-and-recovery-link) before installation. The hub needs its own adapter. Four physical USB sockets are planned. Simultaneous sessions depend on the S3 host channel budget and device drivers.
 
 ![Socketed DevKit, buffered UART, dedicated converter and hub interface](docs/images/sheet-9.png)
-
-### 10 · [Two selectable serial jacks](hardware/Relays.kicad_sch)
-
-K1 swaps pins 3 and 6 on J7 and K2 does the same on J8. J5 and J6 stay fixed. Check cable continuity before selecting a mode.
-
-![12 V relay coils, MOSFET drivers and selectable RS-232 wiring](docs/images/sheet-10.png)
 
 ## Design notebook
 
