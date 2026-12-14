@@ -5,6 +5,7 @@ import csv
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
@@ -162,9 +163,24 @@ def run(*args):
     subprocess.run(args, check=True, cwd=HERE)
 
 
+def check_paper(pdf, sheets, width, height):
+    # Ask for every page so a single portrait or mixed-size sheet cannot slip through.
+    info = subprocess.check_output(
+        ["pdfinfo", "-f", "1", "-l", str(sheets), pdf], text=True
+    )
+    require(re.search(rf"^Pages:\s+{sheets}\s*$", info, re.M), f"Wrong page count in {pdf.name}")
+    sizes = re.findall(r"^Page\s+\d+ size:\s+([\d.]+) x ([\d.]+) pts", info, re.M)
+    rotations = re.findall(r"^Page\s+\d+ rot:\s+(-?\d+)", info, re.M)
+    require(len(sizes) == sheets and rotations == ["0"] * sheets, f"Check orientation in {pdf.name}")
+    for number, (w, h) in enumerate(sizes, 1):
+        require((float(w), float(h)) == (width, height),
+                f"{pdf.name} page {number} is {w} x {h} pts, expected {width} x {height}")
+    print(f"{pdf.name} verified on {sheets} pages at {width / 72:g} x {height / 72:g} inches")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--render", action="store_true", help="refresh PDF and sheet previews")
+    parser.add_argument("--render", action="store_true", help="refresh both US paper sizes and sheet previews")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as temp:
         report = Path(temp) / "erc.txt"
@@ -185,6 +201,10 @@ def main():
         if args.render:
             pdf = HERE / "BaudGuard.pdf"
             run("kicad-cli", "sch", "export", "pdf", "-o", pdf, SCHEMATIC)
+            check_paper(pdf, sheets, 1224, 792)  # ANSI B landscape, 72 points per inch.
+            letter = HERE / "BaudGuard-Letter.pdf"
+            run("pdftocairo", "-pdf", "-paper", "letter", pdf, letter)
+            check_paper(letter, sheets, 792, 612)
             # Poppler zero-pads the entire series starting at ten pages.
             run("pdftoppm", "-scale-to", "2800", "-png", pdf, Path(temp) / "sheet")
             for number in range(1, sheets + 1):

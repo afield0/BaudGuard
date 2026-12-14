@@ -4,13 +4,13 @@ A cellular console with four RS-232 jacks and an optional USB host for recoverin
 
 ![BaudGuard as a compact shelf unit and with extended 19-inch rack ears](docs/images/baudguard-1u.png)
 
-**A4 electrical design · December 2026.** One printed enclosure can sit on a shelf or bolt to removable metal ears for a 19-inch rack. The illustration predates the internal hub and shows the mounting concept. The USB monitor has host tests. The complete firmware, cloud service, PCB layout, mechanical fit and bench validation are still ahead.
+**Electrical design · Rev A4 · December 2026.** One printed enclosure can sit on a shelf or bolt to removable metal ears for a 19-inch rack. The illustration predates the internal hub and shows the mounting concept. The USB monitor has host tests. The complete firmware, cloud service, PCB layout, mechanical fit and bench validation are still ahead.
 
-[Nine-sheet PDF](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
+[US Letter PDF · 8½ × 11](hardware/BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
 
 ## One Walter image for both assemblies
 
-Leave the DevKit sockets empty and omit the hub for a four-port serial unit. Fit the ESP32-S3 DevKit and hub to add USB consoles. Both assemblies use the same A4 carrier and Walter firmware design.
+Leave the DevKit sockets empty and omit the hub for a four-port serial unit. Fit the ESP32-S3 DevKit and hub to add USB consoles. Both assemblies use the same Rev A4 carrier and Walter firmware design.
 
 The [USB monitor](firmware/README.md) checks the module’s 3.3 V rail and asks the USB application to identify itself over UART0. An empty serial-only unit reports **USB not detected** without raising an alarm. A unit commissioned with USB or previously seen with a working host raises an alert if it disappears. USB faults leave all four AVR consoles and LTE available when those subsystems are healthy.
 
@@ -57,9 +57,9 @@ The AVR handles the four serial ports and their buffers only. Walter drives the 
 
 Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
 
-## A4 schematic
+## Schematics · Rev A4
 
-Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. The [nine-sheet PDF](hardware/BaudGuard.pdf) is laid out for **11 × 17 inch paper in landscape orientation** (ANSI B). Print at actual size. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
+Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. All nine sheets print in landscape. Use the [US Letter PDF](hardware/BaudGuard-Letter.pdf) for 8½ × 11 inch paper or the [full-size ANSI B PDF](hardware/BaudGuard.pdf) for 11 × 17 inch paper. Select actual size in the print dialog. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
 
 ![01 — BaudGuard sheet hierarchy and signal paths](docs/images/sheet-1.png)
 

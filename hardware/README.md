@@ -1,8 +1,8 @@
-# BaudGuard A4 carrier
+# BaudGuard carrier · Rev A4
 
-[Open the schematic PDF](BaudGuard.pdf) · [KiCad project](BaudGuard.kicad_pro) · [Priced parts list](BOM.csv)
+[US Letter PDF · 8½ × 11](BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](BaudGuard.pdf) · [KiCad project](BaudGuard.kicad_pro) · [Priced parts list](BOM.csv)
 
-A4 uses four identically wired RS-232 jacks and an optional removable USB host with Walter-controlled recovery. The [host-tested monitor](../firmware/README.md) is the first firmware component. Board layout, complete applications and bench validation are pending. All nine sheets are editable and use ANSI B paper (17 × 11 inches, landscape). Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
+Revision A4 uses four identically wired RS-232 jacks and an optional removable USB host with Walter-controlled recovery. The [host-tested monitor](../firmware/README.md) is the first firmware component. Board layout, complete applications and bench validation are pending. All nine editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. The title block records the original drawing size and board revision. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
 
 ## One-unit cost model
 
@@ -101,7 +101,7 @@ Use a straight-through cable when the target transmits on 3, receives on 6 and h
 
 ### Optional USB assembly
 
-For both builds populate the same A4 carrier, including U12, U13–U16, J10/J11 sockets and the sense resistors. For serial only, leave the sockets empty and J12 unused. To add USB later, remove all power before installing the prepared DevKit and self-powered hub. Commission USB as expected before the first functional test.
+For both builds populate the same Rev A4 carrier, including U12, U13–U16, J10/J11 sockets and the sense resistors. For serial only, leave the sockets empty and J12 unused. To add USB later, remove all power before installing the prepared DevKit and self-powered hub. Commission USB as expected before the first functional test.
 
 The [DevKit rail](https://dl.espressif.com/dl/schematics/SCH_ESP32-S3-DevKitC-1_V1.1_20220413.pdf#page=2) at J10.1 feeds P0 through R69 (1 kΩ). R67 (10 kΩ) pulls P0 low with the socket empty. At nominal 3.3 V this yields 3.0 V at P0, above the [TCA9534 input threshold](https://www.ti.com/lit/ds/symlink/tca9534.pdf#page=5) of 0.7 × VCC. Verify margins and power sequencing on both ramps. P0 measures a logic level. It cannot distinguish an empty socket from a dead regulator, or prove that firmware is running. A3 had no sense connection and cannot use this test unmodified.
 
@@ -145,11 +145,11 @@ J9 expects ground, 3.3 V, SCL and SDA. Verify the [display module](https://elect
 
 ## Check and render
 
-From the repository root, use Python 3, KiCad 9 with its standard libraries and Poppler for PNG export.
+From the repository root, use Python 3, KiCad 9 with its standard libraries and Poppler tools (`pdftocairo`, `pdfinfo` and `pdftoppm`) for print copies and previews.
 
 ```sh
 python3 hardware/check.py
 python3 hardware/check.py --render
 ```
 
-The first command reports the serial-only subtotal after Modules and the full electronics subtotal after USB option. It runs ERC, checks critical physical pin paths in the exported XML and reconciles references, values, population, footprints and extended prices against the CSV. The second repeats the checks and refreshes the PDF and README previews. The editable KiCad sheets are the design source. Update the price summary when the BOM changes. These checks cannot validate symbol pinouts against silicon, mechanical fit, component tolerances or operation on a bench.
+The first command reports the serial-only subtotal after Modules and the full electronics subtotal after USB option. It runs ERC, checks critical physical pin paths in the exported XML and reconciles references, values, population, footprints and extended prices against the CSV. The second repeats the checks, renders both PDF sizes, verifies every page and refreshes the README previews. The editable KiCad sheets are the design source. Update the price summary when the BOM changes. These checks cannot validate symbol pinouts against silicon, mechanical fit, component tolerances or operation on a bench.
