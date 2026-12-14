@@ -16,12 +16,14 @@ typedef enum {
     BG_USB_CONTROL_ERROR,
     BG_USB_VBUS_FAULT,
     BG_USB_UPDATING,
+    BG_USB_CYCLING,
+    BG_USB_DISCHARGE_FAULT,
 } bg_usb_status_t;
 
 typedef enum {
     BG_CONTROL_UNAVAILABLE,  // Failed, stale or unverified expander read
     BG_CONTROL_READY,        // U12 configured, fresh register 0 sample
-    BG_CONTROL_UPDATER,      // Exclusive UART and expander ownership
+    BG_CONTROL_UPDATER,      // Exclusive SWD, UART and expander ownership
 } bg_usb_control_t;
 
 typedef struct {
@@ -35,14 +37,25 @@ typedef struct {
     bg_usb_report_t report;
     bool changed;            // Queue report on change and resend on reconnect/heartbeat
     bool uart_enable;        // IO4 low when enabled
-    bool vbus_enable;        // Request P4 high only with a healthy application
+    bool power_enable;       // P4 supplies BOTH the Pico and the hub
     bool send_probe;         // Send once after applying the UART enable
     uint8_t probe[BG_USB_FRAME_SIZE];
 } bg_usb_action_t;
 
+typedef enum {
+    BG_POWER_START,
+    BG_POWER_REQUESTED,
+    BG_POWER_PARKED,
+    BG_POWER_CUT,
+    BG_POWER_DWELL,
+    BG_POWER_LOCKOUT,
+} bg_usb_power_t;
+
 typedef struct {
     bg_usb_report_t report;
-    uint64_t startup_ms;
+    bg_usb_power_t power;
+    uint64_t phase_ms;
+    uint64_t cut_ms;
     uint64_t deadline_ms;
     uint32_t sequence;
     unsigned attempts;
@@ -64,7 +77,11 @@ bg_usb_action_t bg_usb_poll(bg_usb_monitor_t *m, uint64_t now_ms,
 // Call only after service approval. A continuing fault will latch again.
 void bg_usb_clear_fault(bg_usb_monitor_t *m);
 
-// DevKit side. Only answer from a running USB application, including with no hub.
+// Explicit service request, including retry after an empty socket. Single owner.
+// Reject during update, failed control, a fault lockout or an existing cycle.
+bool bg_usb_request_cycle(bg_usb_monitor_t *m);
+
+// Pico side. Only answer from a running USB application, including with no hub.
 bool bg_usb_respond(const uint8_t *probe, size_t length, uint8_t version,
                     uint8_t reply[BG_USB_FRAME_SIZE]);
 

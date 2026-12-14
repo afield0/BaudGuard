@@ -1,4 +1,4 @@
-"""Check the A4 KiCad design and price sheet. Optionally plot the README images."""
+"""Check the A5 KiCad design and price sheet. Optionally plot the README images."""
 
 import argparse
 import csv
@@ -33,7 +33,7 @@ def check_bom(design):
             require(price * qty == Decimal(row["Extended USD"]), f"Check cost for {part}")
             require(price >= 0 and qty > 0, f"Invalid price or quantity for {part}")
             costs[group] += price * qty
-            if group not in ("Carrier", "PCB features", "DNP"):
+            if group not in ("Carrier", "USB hardware", "PCB features", "DNP"):
                 require(not refs, f"Unexpected board references for {part}")
                 continue
             require(len(refs) == qty, f"Check quantity for {part}")
@@ -51,7 +51,7 @@ def check_bom(design):
     require(seen == parts.keys(), f"Missing references {parts.keys() - seen}")
     print(f"{len(seen)} schematic references accounted for")
     total = Decimal(0)
-    for name in ("Carrier", "Modules", "USB option", "Fabrication", "Shelf case", "Supply", "Rack option"):
+    for name in ("Carrier", "Modules", "USB hardware", "USB option", "Fabrication", "Shelf case", "Supply", "Rack option"):
         require(name in costs, f"Missing {name}")
         total += costs[name]
         print(f"{name:14}  ${costs.pop(name):>7.2f}     cumulative ${total:.2f}")
@@ -66,10 +66,13 @@ def check_connections(design):
         footprint = part.findtext("footprint", "")
         require(not ref.startswith("K") and not footprint.startswith("Relay_"),
                 f"Unexpected relay {ref} on fixed-wiring carrier")
+    refs = {part.get("ref") for part in design.findall("components/comp")}
+    require(not refs.intersection({"J12", "D26", "U14"}), "Legacy USB carrier parts found")
     pins = {}
     nets = set()
     for net in design.findall("nets/net"):
         name = net.get("name")
+        require(not re.search(r"USB_(DP|DM|D[+-])", name), "USB data must stay in the cable")
         if name.startswith("unconnected-"):
             continue
         nodes = net.findall("node")
@@ -91,44 +94,52 @@ def check_connections(design):
         checked.add(name)
 
     for contacts in (
-        "J1.1 F1.1", "F1.2 D1.2", "D1.1 D2.1 U3.1 U15.1 C41.1 TP11.1",
+        "J1.1 F1.1", "F1.2 D1.2", "D1.1 D2.1 U3.1 U15.2 R71.1 C41.1 TP11.1",
         "J1.2 U3.2 J3.2 U7.15 U7.29 U7.43 J4.3 J9.1 Q1.2 "
-        "J10.22 J11.1 J11.21 J11.22 J12.4 J12.5 U9.15 U10.15 U12.1 U12.2 U12.3 U12.8 "
-        "U13.3 U14.3 U15.2 U16.2 D26.2 Q4.2 Q5.2 R47.2 R49.2 R50.2 R51.2 "
-        "R52.2 R61.2 R62.2 R67.2 R68.2 R70.2 C33.2 C38.2 C39.2 C40.2 C41.2 C42.2 C43.2 C44.2 C45.2 C46.2",
+        "J10.3 J10.8 J10.13 J10.18 J11.3 J11.13 J11.18 J13.2 J14.2 "
+        "U9.15 U10.15 U12.1 U12.2 U12.3 U12.8 U13.7 U15.3 U15.4 U16.2 "
+        "Q5.2 Q7.2 Q8.2 R47.2 R49.2 R50.2 R51.2 R52.2 R61.2 R62.2 R67.2 R68.2 R72.2 R74.2 D24.1 "
+        "C33.2 C38.2 C39.2 C41.2 C42.2 C43.2 C44.2 C45.2 C46.2",
         "U3.3 U2.1 U4.2 TP8.1", "U4.3 U1.8 U1.5 U7.14 U7.28 U7.42 U8.8 U9.16 U10.16 J4.1 TP5.1 "
         "U12.16 R45.1 R46.1 R48.1 C38.1 C33.1",
         "J2.8 U1.6 TP1.1", "U1.7 U2.3 TP2.1", "U2.5 U2.6 D3.2 TP3.1",
-        "D3.1 U5.2 J3.1 R4.1 TP4.1", "U5.3 U6.20 U11.8 J9.2 TP6.1 Q2.1 Q3.1 U13.5 U14.5 R53.1 R55.1 R56.1 C39.1 C40.1",
+        "D3.1 U5.2 J3.1 R4.1 TP4.1", "U5.3 U6.20 U11.8 J9.2 TP6.1 Q2.1 Q3.1 U13.14 R53.1 R54.1 R55.1 R56.1 R70.1 C39.1",
         "U1.2 C8.1 C9.1 JP1.1", "U1.3 C10.1", "U1.1 SW1.1", "U2.4 C12.1",
         "J2.5 U6.2", "J2.6 U6.4", "J2.7 U6.12", "J3.4 U6.6", "J3.10 U6.1",
         "U6.18 U7.2", "U6.16 U7.48", "U6.8 U7.1", "U6.14 U7.3",
         "J3.11 Q1.3", "U7.20 R20.1", "R20.2 Q1.1",
-        "J3.9 U6.19", "J3.8 U6.11", "U6.9 R19.1", "U6.13 R19.2 U7.41 J4.2", "U6.7 J3.7",
+        "J3.9 U6.19", "U6.9 R19.1", "U6.13 R19.2 U7.41 J4.2",
         "U7.16 U8.5", "U7.17 U8.2", "U7.18 U8.6", "U7.19 U8.1",
         # Switched I2C bus, always-on expander, boot and reset.
         "U11.1 J9.4 J3.6 R30.2 Q3.2", "U11.2 J9.3 J3.5 R31.2 Q2.2",
         "U12.14 R45.2 Q2.3", "U12.15 R46.2 Q3.3",
-        "U12.6 Q4.1 R51.1", "Q4.3 J11.14", "U12.7 Q5.1 R52.1", "Q5.3 J10.3",
-        # Cross UART0 through the two active-low buffers. Keep AVR UPDI separate.
-        "J2.3 R56.2 U13.2", "U13.4 R57.2", "R57.1 J11.3 R54.2",
-        "U14.4 R58.1", "R58.2 J2.2 R55.2", "J3.14 R53.2 U13.1 U14.1",
-        # Separate converter, limited VBUS, fault sense and USB polarity.
-        "U15.3 J10.21 TP9.1 U16.1 C42.1 C43.1 C44.1 C45.1",
-        "U16.6 C46.1 R62.1 J12.1 D26.5 TP10.1", "U12.9 R47.1 U16.3",
-        "U12.10 R48.2 U16.4", "U16.5 R61.1",
-        "J11.19 R59.1", "R59.2 D26.1 D26.6 J12.3",
-        "J11.20 R60.1", "R60.2 D26.3 D26.4 J12.2",
         # Charge pumps for the two identical TRS3232E transceivers.
         "U9.1 C24.1", "U9.3 C24.2", "U9.4 C25.1", "U9.5 C25.2", "U9.2 C26.1", "U9.6 C27.1",
         "U10.1 C29.1", "U10.3 C29.2", "U10.4 C30.1", "U10.5 C30.2", "U10.2 C31.1", "U10.6 C32.1",
         "J3.12 SW2.1", "J2.14 R5.2 R6.1",
     ):
         path(contacts)
-    # Sense the optional DevKit rail without joining the two 3.3 V supplies.
-    path("J10.1 R54.1 R69.1", exact=True)
-    path("U12.4 R67.1 R69.2", exact=True)
-    path("J11.2 U14.2 R70.1", exact=True)
+    # Verify all branches of each shared signal, especially the SWD/UPDI handoff.
+    for contacts in (
+        "U12.4 R67.1 R69.2", "J11.5 R69.1 Q6.1",
+        "U12.6 Q4.1 R51.1", "U12.7 Q5.1 R52.1", "Q5.3 J11.11",
+        "J3.14 R53.2 Q6.2", "Q6.3 Q4.2 R54.2 U13.1 U13.4",
+        "Q4.3 R70.2 U13.10 U13.13",
+        "J2.2 R55.2 U13.2", "U13.3 R57.1", "R57.2 J10.1",
+        "J2.3 R56.2 U13.5", "U13.6 R58.1", "R58.2 J10.2",
+        "J3.8 U6.11 R12.2 U13.9", "U13.8 R59.1", "R59.2 J14.1",
+        "J3.7 U6.7 U13.12", "U13.11 R60.1", "R60.2 J14.3",
+        # P4 enables one buck, never the two loads individually.
+        "U12.9 Q8.1 R47.1", "Q8.3 R71.2 R72.1 Q7.1", "Q7.3 U15.1",
+        "U15.5 TP9.1 C42.1 C44.1 C45.1 F2.1 U16.1 U16.3",
+        "F2.2 TP12.1 R66.1 R74.1 J13.1", "R66.2 D24.2",
+        "U12.10 R48.2 U16.4", "U16.5 R61.1",
+        "U16.6 J11.1 C46.1 C43.1 R62.1 TP10.1",
+    ):
+        path(contacts, exact=True)
+    for header, used in (("J10", {1, 2, 3, 8, 13, 18}), ("J11", {1, 3, 5, 11, 13, 18})):
+        for pin in range(1, 21):
+            require((f"{header}.{pin}" in pins) == (pin in used), f"Check {header}.{pin}")
     # P1, P6 and P7 connect only to their own pull-downs.
     for pin, resistor in ((5, 68), (11, 49), (12, 50)):
         path(f"U12.{pin} R{resistor}.1", exact=True)
@@ -153,8 +164,7 @@ def check_connections(design):
         require(pins[f"{resistor}.1"] == pins[supply], f"Wrong rail on {resistor}")
         path(f"{resistor}.2 {led}.2")
         require(pins[f"{led}.1"] == pins["J1.2"], f"Check polarity or return on {led}")
-    for pad in ("J2.4", "J3.3", "J1.3", "U12.13",
-                "J10.2", "J10.14", "J11.11", "J11.12", "J11.13", "J11.15"):
+    for pad in ("J2.4", "J3.3", "J1.3", "U12.13"):
         require(pad not in pins, f"Reserved pad {pad} connected")
     print(f"{len(nets)} connected nets, {len(checked)} distinct paths checked")
 
@@ -195,7 +205,7 @@ def main():
             "-o", netlist, SCHEMATIC)
         design = ET.parse(netlist)
         sheets = len(design.findall("design/sheet"))
-        require(sheets == 9, "Expected nine sheets")
+        require(sheets == 10, "Expected ten sheets")
         check_connections(design)
         check_bom(design)
         if args.render:

@@ -4,7 +4,10 @@
 #include <stdio.h>
 
 enum {
-    KIT_PWR = 1u << 0,
+    PICO_OK = 1u << 0,
+    USB_ON = 1u << 4,
+    DISCHARGE_MS = 2000,
+    CUT_TIMEOUT_MS = 10000,
     FAULT_N = 1u << 5,
     STARTUP_MS = 1000,
     SETTLE_MS = 100,
@@ -65,15 +68,47 @@ void bg_usb_init(bg_usb_monitor_t *m, bool expected, uint32_t seed, uint64_t now
 {
     *m = (bg_usb_monitor_t){
         .report = {.status = BG_USB_CHECKING, .expected = expected},
-        .startup_ms = now_ms,
+        .phase_ms = now_ms,
         .sequence = seed,
         .first_poll = true,
+        .power = BG_POWER_START,
     };
 }
 
 void bg_usb_clear_fault(bg_usb_monitor_t *m)
 {
-    m->fault_latched = false;
+    if (m->fault_latched || m->power == BG_POWER_LOCKOUT) {
+        m->fault_latched = false;
+        m->power = BG_POWER_CUT; // Verify discharge before rearming.
+    }
+}
+
+bool bg_usb_request_cycle(bg_usb_monitor_t *m)
+{
+    if (m->fault_latched || (m->power != BG_POWER_REQUESTED && m->power != BG_POWER_PARKED) ||
+        m->report.status == BG_USB_UPDATING || m->report.status == BG_USB_CONTROL_ERROR)
+        return false;
+    m->power = BG_POWER_CUT;
+    return true;
+}
+
+static void discharge(bg_usb_monitor_t *m, uint64_t now_ms, uint8_t inputs)
+{
+    // P0 cannot prove the hub discharged. Validate this dwell with actual loads.
+    if (m->report.status != BG_USB_CYCLING)
+        m->cut_ms = now_ms;
+    m->report.status = BG_USB_CYCLING;
+    if (now_ms - m->cut_ms >= CUT_TIMEOUT_MS) {
+        m->power = BG_POWER_LOCKOUT;
+        m->report.status = BG_USB_DISCHARGE_FAULT;
+    } else if (inputs & (USB_ON | PICO_OK)) {
+        m->power = BG_POWER_CUT;
+    } else if (m->power == BG_POWER_CUT) {
+        m->phase_ms = now_ms;
+        m->power = BG_POWER_DWELL;
+    } else if (now_ms - m->phase_ms >= DISCHARGE_MS) {
+        m->power = BG_POWER_START;
+    }
 }
 
 static void probe_host(bg_usb_monitor_t *m, uint64_t now_ms, const uint8_t *reply,
@@ -102,8 +137,7 @@ static void probe_host(bg_usb_monitor_t *m, uint64_t now_ms, const uint8_t *repl
         ++m->attempts;
         m->deadline_ms = now_ms + REPLY_MS;
     }
-    action->vbus_enable = m->report.status == BG_USB_ONLINE;
-    action->uart_enable = action->vbus_enable || m->attempts > 0;
+    action->uart_enable = m->report.status == BG_USB_ONLINE || m->attempts > 0;
 }
 
 bg_usb_action_t bg_usb_poll(bg_usb_monitor_t *m, uint64_t now_ms,
@@ -115,25 +149,49 @@ bg_usb_action_t bg_usb_poll(bg_usb_monitor_t *m, uint64_t now_ms,
     if (control == BG_CONTROL_READY && !(u12_inputs & FAULT_N))
         m->fault_latched = true;
 
-    if (control == BG_CONTROL_READY && !m->fault_latched && (u12_inputs & KIT_PWR)) {
-        probe_host(m, now_ms, reply, length, &action);
-    } else {
-        // Never keep an outstanding challenge across a power loss or ROM update.
-        m->powered = false;
-        m->attempts = 0;
+    if (control != BG_CONTROL_READY || m->fault_latched) {
+        if (m->power == BG_POWER_DWELL)
+            m->power = BG_POWER_CUT; // Lost readback invalidates the dwell.
+        if (m->power == BG_POWER_REQUESTED)
+            m->power = BG_POWER_START;
         if (control == BG_CONTROL_UPDATER)
             m->report.status = BG_USB_UPDATING;
         else if (control != BG_CONTROL_READY)
             m->report.status = BG_USB_CONTROL_ERROR;
-        else if (m->fault_latched)
-            m->report.status = BG_USB_VBUS_FAULT;
-        else if (now_ms - m->startup_ms < STARTUP_MS && prev.status == BG_USB_CHECKING)
-            m->report.status = BG_USB_CHECKING;
         else
+            m->report.status = BG_USB_VBUS_FAULT;
+    } else if (m->power == BG_POWER_CUT || m->power == BG_POWER_DWELL) {
+        discharge(m, now_ms, u12_inputs);
+    } else if (m->power == BG_POWER_LOCKOUT) {
+        m->report.status = BG_USB_DISCHARGE_FAULT;
+    } else if (m->power == BG_POWER_PARKED) {
+        // Stay off even if a cable backfeeds the socket. Retry only on request.
+        m->report.status = BG_USB_NOT_DETECTED;
+    } else {
+        // On A5, waiting for a UART reply before raising P4 would deadlock.
+        if (m->power == BG_POWER_START) {
+            m->phase_ms = now_ms;
+            m->power = BG_POWER_REQUESTED;
+        }
+        action.power_enable = true;
+        if ((u12_inputs & (USB_ON | PICO_OK)) == (USB_ON | PICO_OK)) {
+            probe_host(m, now_ms, reply, length, &action);
+        } else if (m->powered || now_ms - m->phase_ms >= STARTUP_MS) {
             m->report.status = BG_USB_NOT_DETECTED;
+            action.power_enable = false;
+            m->power = BG_POWER_PARKED;
+        } else {
+            m->report.status = BG_USB_CHECKING;
+        }
+    }
+    if (!action.power_enable) {
+        // Never accept a challenge across a power cut or ownership change.
+        m->powered = false;
+        m->attempts = 0;
     }
 
     switch (m->report.status) {
+    case BG_USB_CYCLING:
     case BG_USB_CHECKING:
         // A returning rail alone cannot clear a prior outage. Wait for the reply.
         m->report.alert = prev.alert;
@@ -168,6 +226,8 @@ bool bg_usb_json(const bg_usb_report_t *report, char *out, size_t capacity)
         [BG_USB_CONTROL_ERROR] = "control_error",
         [BG_USB_VBUS_FAULT] = "vbus_fault",
         [BG_USB_UPDATING] = "updating",
+        [BG_USB_CYCLING] = "cycling",
+        [BG_USB_DISCHARGE_FAULT] = "discharge_fault",
     };
     if ((unsigned)report->status >= sizeof names / sizeof names[0])
         return false;

@@ -4,27 +4,29 @@ A cellular console with four RS-232 jacks and an optional USB host for recoverin
 
 ![BaudGuard as a compact shelf unit and with extended 19-inch rack ears](docs/images/baudguard-1u.png)
 
-**Electrical design · Rev A4 · December 2026.** One printed enclosure can sit on a shelf or bolt to removable metal ears for a 19-inch rack. The illustration predates the internal hub and shows the mounting concept. The USB monitor has host tests. The complete firmware, cloud service, PCB layout, mechanical fit and bench validation are still ahead.
+**Electrical design · Rev A5 · December 2026.** One printed enclosure can sit on a shelf or bolt to removable metal ears for a 19-inch rack. The illustration predates the internal hub and shows the mounting concept. The USB monitor has host tests. The complete firmware, cloud service, PCB layout, mechanical fit and bench validation are still ahead.
 
 [US Letter PDF · 8½ × 11](hardware/BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
 
 ## One Walter image for both assemblies
 
-Leave the DevKit sockets empty and omit the hub for a four-port serial unit. Fit the ESP32-S3 DevKit and hub to add USB consoles. Both assemblies use the same Rev A4 carrier and Walter firmware design.
+One 12 V adapter powers the entire enclosure. For four serial ports, leave the Pico sockets and U15 empty. For USB consoles, add a **Raspberry Pi Pico 2**, a **Waveshare USB-HUB-4U** and the [USB power option](hardware/README.md#shared-usb-power). Both builds use the same carrier and Walter firmware design.
 
-The [USB monitor](firmware/README.md) checks the module’s 3.3 V rail and asks the USB application to identify itself over UART0. An empty serial-only unit reports **USB not detected** without raising an alarm. A unit commissioned with USB or previously seen with a working host raises an alert if it disappears. USB faults leave all four AVR consoles and LTE available when those subsystems are healthy.
+The Pico’s Micro-USB port connects straight to the hub through an OTG adapter and a short USB cable. The carrier carries power, UART and programming signals. **USB data stays off the carrier.** Walter can reset the Pico alone or remove power from the Pico and hub together, with LTE and AVR capture still running.
+
+The [USB monitor](firmware/README.md) requests shared power, checks the module’s 3.3 V rail and asks the USB application to identify itself over UART0. An empty serial-only unit reports **USB not detected** without raising an alarm. A unit commissioned with USB or previously seen with a working host raises an alert if it disappears. USB faults leave all four AVR consoles and LTE available when those subsystems are healthy.
 
 ## Prototype budget
 
 | One unit | Estimated USD |
 | --- | ---: |
-| Serial-only electronics including Walter, antenna, OLED and SRAM | $167.66 |
-| Electronics with optional USB DevKit and powered hub | $211.56 |
-| Shelf unit with bare PCB and printed case, reusing a suitable 12 V supply | $230.56 |
-| Shelf unit including a new adapter and cord | $248.86 |
-| Rack unit including new power supply, cord and long metal ears | $268.86 |
+| Serial-only electronics including Walter, antenna, OLED and SRAM | $164.87 |
+| Electronics with Pico 2, hub, converter and cables | $226.71 |
+| Shelf unit with bare PCB and printed case, reusing a suitable 12 V supply | $245.71 |
+| Shelf unit including a new adapter and cord | $269.11 |
+| Rack unit including new power supply, cord and long metal ears | $289.11 |
 
-Shelf and rack totals include USB. Subtract $43.90 for the serial-only assembly. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier pricing from allowances. The complete shelf build exceeds the original $150 bench target, so start by validating a single port with borrowed hardware.
+Shelf and rack totals include USB. Subtract $61.84 for the serial-only assembly. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier pricing from allowances. The complete shelf build exceeds the original $150 bench target, so start by validating a single port with borrowed hardware.
 
 ## What should happen during an outage?
 
@@ -38,13 +40,20 @@ flowchart LR
   radio -->|UPDI programming| avr
   avr <-->|4 UARTs| drivers[2 dual RS-232 transceivers]
   drivers <-->|4 fixed RS-232 ports| rack[Managed equipment]
-  radio <-->|UART0 data and ROM download| host[Optional ESP32-S3 DevKit]
+  radio <-->|UART0 data and switched SWD| host[Optional Pico 2]
   radio <-->|I2C| gpio[TCA9534]
-  gpio <-->|Upstream VBUS and fault| power[USB power switch]
-  power -->|VBUS| hub
-  gpio -->|Boot and reset| host
+  supply[12 V input] --> main[5 V main]
+  main -->|Watchdog switch| radio
+  main -->|3.3 V always on| avr
+  supply --> power[5 V USB converter]
+  gpio -->|P4 enable| power
+  power -->|F2 and J13 pigtail| hub[Waveshare USB-HUB-4U]
+  power --> limiter[U16]
+  limiter -->|VBUS pin 40| host
+  limiter -->|P5 fault| gpio
+  gpio -->|P2 SWD gate and P3 RUN| host
   host -->|3.3 V sense on P0| gpio
-  host <-->|USB| hub[Self-powered hub]
+  host <-->|Direct USB cable| hub
   hub <-->|USB serial| rack
   avr <-->|SPI| ram[512 KiB serial SRAM]
   radio --> screen[Status display and LEDs]
@@ -57,15 +66,15 @@ The AVR handles the four serial ports and their buffers only. Walter drives the 
 
 Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
 
-## Schematics · Rev A4
+## Schematics · Rev A5
 
-Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. All nine sheets print in landscape. Use the [US Letter PDF](hardware/BaudGuard-Letter.pdf) for 8½ × 11 inch paper or the [full-size ANSI B PDF](hardware/BaudGuard.pdf) for 11 × 17 inch paper. Select actual size in the print dialog. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
+Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. All ten sheets print in landscape. Use the [US Letter PDF](hardware/BaudGuard-Letter.pdf) for 8½ × 11 inch paper or the [full-size ANSI B PDF](hardware/BaudGuard.pdf) for 11 × 17 inch paper. Select actual size in the print dialog. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
 
 ![01 — BaudGuard sheet hierarchy and signal paths](docs/images/sheet-1.png)
 
 ### 02 · [DC input and watchdog](hardware/Power.kicad_sch)
 
-The watchdog cycles Walter while the AVR and serial drivers stay powered. [Six hardware LEDs](hardware/README.md#power-indicators) show the protected input, the two always-on supplies and the three switched rails. Disconnect service USB cables for a cold restart.
+The watchdog cycles Walter while the AVR and serial drivers stay powered. [Six LEDs on this sheet](hardware/README.md#power-indicators) show the protected input, the two always-on supplies and the three switched rails. Disconnect service USB cables for a cold restart.
 
 ![DC input and watchdog schematic](docs/images/sheet-2.png)
 
@@ -99,17 +108,23 @@ Walter drives the OLED, heartbeat, locator and activity LEDs. It reads the page 
 
 ![Display and sensors schematic](docs/images/sheet-7.png)
 
-### 08 · [Expander and boot controls](hardware/Control.kicad_sch)
+### 08 · [Expander and recovery controls](hardware/Control.kicad_sch)
 
-Walter controls U12 at 0x20. Its [output latch](hardware/README.md#usb-control-expander) stays powered during a watchdog restart. Walter uses P2 through P5 to control USB boot, reset and hub VBUS and to read the VBUS fault signal. P0 senses DevKit power. P1, P6 and P7 are spare inputs.
+U12 at 0x20 retains the USB enable through a Walter reset. P0 senses Pico power, P2 permits SWD, P3 asserts RUN low, P4 powers both USB branches and P5 reads the Pico branch fault.
 
-![Expander, I²C power boundary and open-drain controls](docs/images/sheet-8.png)
+![Pico detection, reset, SWD request and shared power controls](docs/images/sheet-8.png)
 
-### 09 · [Optional USB host and recovery UART](hardware/USB.kicad_sch)
+### 09 · [Pico 2 host and recovery link](hardware/USB.kicad_sch)
 
-Walter uses UART0 for normal traffic and [remote ROM flashing](docs/recovery.md#usb-controller-recovery). [Prepare the DevKit bridge connection](hardware/README.md#usb-host-and-recovery-link) before installation. The hub needs its own adapter. Four physical USB sockets are planned. Simultaneous sessions depend on the S3 host channel budget and device drivers.
+UART0 carries framed data. For [Pico recovery](docs/recovery.md#usb-controller-recovery), U13 routes Walter IO17 and IO18 to the Pico debug pads while AVR programming is disabled. The SWD programmer and USB host application still need implementation. Test four simultaneous captures with the actual console chips before advertising concurrency.
 
-![Socketed DevKit, buffered UART, dedicated converter and hub interface](docs/images/sheet-9.png)
+![Socketed Pico 2, debug contacts and UART and SWD isolation](docs/images/sheet-9.png)
+
+### 10 · [Shared USB power](hardware/USBPower.kicad_sch)
+
+U15 feeds a protected Pico VBUS branch and a separately fused 5 V pigtail to the hub. D24 shows hub DC. The hub wall adapter stays unplugged.
+
+![Switched USB converter, fault sensing, Pico VBUS and Waveshare power terminal](docs/images/sheet-10.png)
 
 ## Design notebook
 

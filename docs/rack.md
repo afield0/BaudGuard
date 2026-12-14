@@ -31,7 +31,7 @@ Walter drives every front-panel status and activity LED, renders the OLED and re
 
 The six [power indicators](../hardware/README.md#power-indicators) on the carrier operate directly from their rails. They remain useful when both processors are blank.
 
-During a Walter reboot or hang, the display may freeze and LEDs may retain their last state. Use a blinking Walter heartbeat and clear the panel early at startup. Show unknown until fresh samples arrive. Re-establish counter baselines after either processor restarts so buffered history does not look like live traffic. If the AVR is offline, keep network and temperature status visible and flag the four RS-232 consoles as unavailable. Use the [USB status](../firmware/README.md) on a detail page. Show “USB not detected” for an empty socket and flag it only when USB was expected. Distinguish a silent host, an empty hub and a VBUS fault. Do not infer USB availability from AVR health.
+During a Walter reboot or hang, the display may freeze and LEDs may retain their last state. Use a blinking Walter heartbeat and clear the panel early at startup. Show unknown until fresh samples arrive. Re-establish counter baselines after either processor restarts so buffered history does not look like live traffic. If the AVR is offline, keep network and temperature status visible and flag the four RS-232 consoles as unavailable. Use the [USB status](../firmware/README.md) on a detail page. Show “USB not detected” for an empty socket and flag it only when USB was expected. Distinguish a silent Pico, a shared power cycle, an empty hub and a Pico branch fault. Do not infer USB availability from AVR health.
 
 ## Hardware priorities
 
@@ -39,7 +39,7 @@ During a Walter reboot or hang, the display may freeze and LEDs may retain their
 | --- | --- | --- |
 | First carrier | Input-voltage monitor and brownout/reset counters | Separate an undersized supply or damaged USB cable from a modem fault. Use a divided ADC input and a suitable reference. A supervisor latch can capture dips missed by sampling. |
 | First carrier | Bright locator LED, visible at the rear as well as front if practical | Let an operator identify the unit for remote hands. Auto-clear after a short timeout. |
-| First carrier | Recessed service button, independent watchdog and accessible USB/UPDI test points | Recover locally without dismantling the rack. Verify [automatic power restoration](watchdog.md) with the ESP32 completely unpowered. |
+| First carrier | Recessed service button, independent watchdog and accessible SWD/UPDI and USB rail test points | Recover locally without dismantling the rack. Verify [automatic power restoration](watchdog.md) with the ESP32 completely unpowered. |
 | Reserve pads | External temperature probe or dry-contact input | Monitor rack exhaust, door opening or a UPS alarm without installing another network device. Protect wiring leaving the enclosure. |
 | Later | Dual protected DC inputs with source indication | Keep management alive through loss of one UPS feed. Test reverse-current blocking. |
 | Later | Isolated dry-contact outputs for approved low-voltage controls | Require separate authorization, bounded pulses and safe defaults on reset. Keep mains switching outside the enclosure. |

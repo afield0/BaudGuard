@@ -1,7 +1,9 @@
 Group,References,Schematic values,Qty,Part or specification,Footprint or connection,Unit USD,Extended USD,Basis,Source,Notes
 Carrier,J1,PJ-102AH,1,PJ-102AH,Connector_BarrelJack:BarrelJack_CUI_PJ-102AH_Horizontal,0.77,0.77,DigiKey,https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/PJ-102AH/408448,5.5 x 2.1 mm center positive. Check sleeve and break contacts.
-Carrier,F1,1.5A PTC,1,MF-MSMF150/24X-2,Fuse:Fuse_1812_4532Metric,0.64,0.64,DigiKey,https://www.digikey.com/en/products/detail/bourns-inc/MF-MSMF150-24X-2/2045649,1.5 A hold at room temperature. Check hot derating.
-Carrier,D1 D3,B340A-13-F,2,B340A-13-F,Diode_SMD:D_SMA,0.54,1.08,DigiKey,https://www.digikey.com/en/products/detail/diodes-incorporated/B340A-13-F/725015,D1 and D3 block reverse current.
+Carrier,F1,4A PTC,1,MF-LSMF400/16X-2,Fuse:Fuse_2920_7451Metric,1.96,1.96,DigiKey,https://www.digikey.com/en/products/detail/bourns-inc/MF-LSMF400-16X-2/16053065,4 A hold at room temperature. Derate with enclosure heat.
+Carrier,F2,3A PTC,1,MF-LSMF300/16X-2,Fuse:Fuse_2920_7451Metric,1.20,1.20,DigiKey,https://www.digikey.com/en/products/detail/bourns-inc/MF-LSMF300-16X-2/16053089,Hub DC branch only. Budget 2 A. Check hot derating.
+Carrier,D1,B540C-13-F,1,B540C-13-F,Diode_SMD:D_SMC,0.96,0.96,Estimate,https://www.digikey.com/en/products/detail/diodes-incorporated/B540C-13-F/768814,5 A input Schottky. Provide heat spreading copper.
+Carrier,D3,B340A-13-F,1,B340A-13-F,Diode_SMD:D_SMA,0.54,0.54,DigiKey,https://www.digikey.com/en/products/detail/diodes-incorporated/B340A-13-F/725015,Isolate Walter VIN from U2.
 Carrier,D2,SMBJ15A,1,SMBJ15A-13-F,Diode_SMD:D_SMB,0.55,0.55,Estimate,https://www.digikey.com/en/products/detail/diodes-incorporated/SMBJ15A-13-F/1837931,Unidirectional 15 V standoff. Only for the 12 V input.
 Carrier,U3,TSR 2-2450N,1,TSR 2-2450N,Converter_DCDC:Converter_DCDC_TRACO_TSR2-24xxN_TSR2-24xxxN_THT,6.89,6.89,DigiKey,https://www.digikey.com/en/products/detail/traco-power/TSR-2-2450N/25903121,SIP-3 12 V to 5 V 2 A. Use the N variant.
 Carrier,U4 U5,MCP1700-3302E/TO,2,MCP1700-3302E/TO,Package_TO_SOT_THT:TO-92_Inline,0.50,1.00,DigiKey,https://www.digikey.com/en/products/detail/microchip-technology/MCP1700-3302E-TO/652680,250 mA per rail subject to thermal limits. TO-92 pin order.
@@ -12,7 +14,7 @@ Carrier,SW1 SW2,CYCLE / PAGE,2,B3F-1000,Button_Switch_THT:SW_PUSH_6mm_H4.3mm,0.3
 Carrier,J2 J3,Walter A / Walter B,2,SSW-114-01-G-S,Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical,3.41,6.82,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/SSW-114-01-G-S/1112093,Walter socket strips. Verify mating pin length and full insertion.
 Carrier,J4,UPDI / 3V3,1,TSW-103-07-G-S,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,0.30,0.30,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/TSW-103-07-G-S/1101324,UPDI. Reference sense only.
 Carrier,U6,SN74LVC244ADWR,1,SN74LVC244ADWR,Package_SO:SOP-20_7.5x12.8mm_P1.27mm,0.80,0.80,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC244ADWR/276872,3.3 V tri-state buffer with Ioff. Check DW stock.
-Carrier,Q1 Q2 Q3 Q4 Q5,BSS138-7-F,5,BSS138-7-F,Package_TO_SOT_SMD:SOT-23,0.20,1.00,Estimate,https://www.digikey.com/en/products/detail/diodes-incorporated/BSS138-7-F/717723,"G S D. AVR ready, I2C bus separation and open-drain boot and reset."
+Carrier,Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8,BSS138-7-F,8,BSS138-7-F,Package_TO_SOT_SMD:SOT-23,0.20,1.60,Estimate,https://www.digikey.com/en/products/detail/diodes-incorporated/BSS138-7-F/717723,"G S D. IRQ, I2C, link gates, RUN and shared converter enable."
 Carrier,U7,AVR128DA48-I/PT,1,AVR128DA48-I/PT,Package_QFP:TQFP-48_7x7mm_P0.5mm,2.07,2.07,DigiKey,https://www.digikey.com/en/products/detail/microchip-technology/AVR128DA48-I-PT/12081888,48-pin TQFP. SPI0 client plus SPI1 controller.
 Carrier,U8,23AA04M-I/SN,1,23AA04M-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,4.04,4.04,DigiKey,https://www.digikey.com/en/products/detail/microchip-technology/23AA04M-I-SN/22611650,512 KiB SPI SRAM fitted for outage capture.
 Carrier,U9 U10,TRS3232ECDR,2,TRS3232ECDR,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,1.65,3.30,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TRS3232ECDR/1669077,Two dual transceivers. Fixed wiring on J5 through J8.
@@ -21,42 +23,46 @@ Carrier,D4 D5 D6 D7 D8 D9 D10 D11,ESD3B15WS-A,8,ESD3B15WS-A,Diode_SMD:D_SOD-323,
 Carrier,U11,TMP75BIDR,1,TMP75BIDR,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,1.24,1.24,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TMP75BIDR/4842203,SOIC-8 sensor at 0x48.
 Carrier,J9,OLED / 3V3,1,SSW-104-01-G-S,Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical,1.11,1.11,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/SSW-104-01-G-S/1112103,4-way socket. Check module orientation and harness length.
 Carrier,U12,TCA9534PWR,1,TCA9534PWR,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,1.53,1.53,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TCA9534PWR/5178451,0x20. No A suffix. Push-pull outputs with input defaults on V33_AO.
-Carrier,J10 J11,DevKit J1 / DevKit J3,2,SSW-122-01-G-S,Connector_PinSocket_2.54mm:PinSocket_1x22_P2.54mm_Vertical,5.16,10.32,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/SSW-122-01-G-S/1112085,Two sockets. 22.86 mm centers. Both pad 1 marks at antenna end.
-Carrier,U13 U14,SN74LVC1G125DBVR,2,SN74LVC1G125DBVR,Package_TO_SOT_SMD:SOT-23-5,0.17,0.34,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC1G125DBVR/385720,Partial power-down support. IO4 high disables both directions.
-Carrier,U15,TSR 1-2450,1,TSR 1-2450,Converter_DCDC:Converter_DCDC_TRACO_TSR-1_THT,6.28,6.28,DigiKey,https://www.digikey.com/en/products/detail/traco-power/TSR-1-2450/9383780,Dedicated DevKit and upstream VBUS supply. 5 V at 1 A.
-Carrier,U16,TPS2553DBVR,1,TPS2553DBVR,Package_TO_SOT_SMD:SOT-23-6,1.16,1.16,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TPS2553DBVR/3505582,DBV active-high version. Fault output goes to P5. Verify limit with R61.
-Carrier,D26,USBLC6-2SC6,1,USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,0.54,0.54,DigiKey,https://www.digikey.com/en/products/detail/stmicroelectronics/USBLC6-2SC6/1040559,SOT-23-6 feed-through. Fit beside J12.
-Carrier,J12,0480372200,1,0480372200,Connector_USB:USB_A_Molex_48037-2200_Horizontal,1.43,1.43,DigiKey,https://www.digikey.com/en/products/detail/molex/0480372200/2421361,USB-A host receptacle to the internal hub upstream cable. Shield to GND.
+Carrier,J10 J11,Pico 1-20 / Pico 40-21,2,SSW-120-01-G-S,Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical,4.75,9.50,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/SSW-120-01-G-S/1112087,17.78 mm centers. Pad 1 at USB end on both strips.
+Carrier,J14,Pico DEBUG,1,SSW-103-01-G-S,Connector_PinSocket_2.54mm:PinSocket_1x03_P2.54mm_Vertical,1.10,1.10,Estimate,,Three debug contacts. Match height of J10 and J11. Confirm alignment by name.
+Carrier,J13,TB007-508-02BE,1,TB007-508-02BE,TerminalBlock_CUI:TerminalBlock_CUI_TB007-508-02_1x02_P5.08mm_Horizontal,1.16,1.16,Estimate,https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/TB007-508-02BE/10064127,Pin 1 fused hub +5 V. Pin 2 return. Verify plug polarity.
+Carrier,U13,SN74CBTLV3125DR,1,SN74CBTLV3125DR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,0.61,0.61,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/SN74CBTLV3125DR/378073,SOIC-14 bus switch for UART and SWD. Partial power down.
+Carrier,U16,TPS2553DBVR,1,TPS2553DBVR,Package_TO_SOT_SMD:SOT-23-6,1.16,1.16,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TPS2553DBVR/3505582,Pico and cable VBUS only. IN and EN on USB_5V. P5 monitors fault.
 Carrier,D12 D13 D14 D15 D16 D18 D19 D20,Green,8,Green LED 0805,LED_SMD:LED_0805_2012Metric,0.12,0.96,Estimate,,Panel and always-on rail indicators. Verify visibility at 0.6 mA.
-Carrier,D17 D21 D22 D23,Amber,4,Amber LED 0805,LED_SMD:LED_0805_2012Metric,0.15,0.60,Estimate,,D17 locator and switched rail indicators D21-D23. Check visibility at 0.5 mA.
-Carrier,R59 R60,22R,2,22R 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.06,Estimate,,By DevKit USB pins. Confirm series value on the bench.
+Carrier,D17 D21 D22 D23 D24,Amber,5,Amber LED 0805,LED_SMD:LED_0805_2012Metric,0.15,0.75,Estimate,,"Locator, switched Walter domain and hub DC."
+Carrier,R59 R60,100R,2,100R 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.06,Estimate,,SWD series damping. Tune on bench.
+Carrier,R61,49k9,1,49.9 kOhm 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.03,Estimate,,Pico branch current limit. 520 mA nominal.
 Carrier,R37,680R,1,680R 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.03,Estimate,,Thick film 0.125 W or better.
-Carrier,R4 R32 R33 R34 R35 R36 R41 R44 R57 R58 R62 R69,1k,12,1k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.36,Estimate,,Thick film 0.125 W or better.
-Carrier,R19 R30 R31 R40 R42 R43 R45 R46,4k7,8,4k7 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.24,Estimate,,Thick film 0.125 W or better.
-Carrier,R1 R2 R7 R8 R9 R13 R14 R20 R22 R23 R24 R25 R26 R27 R28 R29 R38 R39 R47 R48 R49 R50 R51 R52 R53 R54 R55 R56 R67 R68 R70,10k,31,10k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.93,Estimate,,Thick film 0.125 W or better.
+Carrier,R4 R32 R33 R34 R35 R36 R41 R44 R57 R58 R62 R69 R74,1k,13,1k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.39,Estimate,,Thick film 0.125 W or better.
+Carrier,R19 R30 R31 R40 R42 R43 R45 R46 R66,4k7,9,4k7 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.27,Estimate,,Thick film 0.125 W or better.
+Carrier,R1 R2 R7 R8 R9 R13 R14 R20 R22 R23 R24 R25 R26 R27 R28 R29 R38 R39 R47 R48 R49 R50 R51 R52 R53 R54 R55 R56 R67 R68 R70 R71 R72,10k,33,10k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.99,Estimate,,Thick film 0.125 W or better.
 Carrier,R10 R11 R12 R15 R16 R17 R18,47k,7,47k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.21,Estimate,,Thick film 0.125 W or better.
 Carrier,R6,82k,1,82k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.03,Estimate,,Thick film 0.125 W or better.
-Carrier,R3 R5 R21 R61,100k,4,100k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.12,Estimate,,R61 sets U16 current limit. 1% tolerance required.
+Carrier,R3 R5 R21,100k,3,100k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.09,Estimate,,Thick film 0.125 W or better.
 Carrier,C1 C41,10u 35V,2,10 uF 35 V X7R,Capacitor_SMD:C_1210_3225Metric,0.65,1.30,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C2 C11 C14 C15 C35 C42 C44,10u 16V,7,10 uF 16 V X7R,Capacitor_SMD:C_1206_3216Metric,0.32,2.24,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C3 C4 C5 C6 C13,1u,5,1 uF 16 V X7R,Capacitor_SMD:C_0805_2012Metric,0.11,0.55,Estimate,,10% or better. Check effective capacitance at bias and temperature.
-Carrier,C7 C16 C17 C18 C19 C20 C21 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C36 C37 C38 C39 C40 C43 C45,100n,25,100 nF 25 V X7R,Capacitor_SMD:C_0805_2012Metric,0.06,1.50,Estimate,,10% or better. Check effective capacitance at bias and temperature.
+Carrier,C7 C16 C17 C18 C19 C20 C21 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C36 C37 C38 C39 C43 C45,100n,24,100 nF 25 V X7R,Capacitor_SMD:C_0805_2012Metric,0.06,1.44,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C8,680n,1,680 nF 25 V X7R,Capacitor_SMD:C_1206_3216Metric,0.32,0.32,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C9,68n,1,68 nF 25 V X7R,Capacitor_SMD:C_0805_2012Metric,0.12,0.12,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C10,1u,1,1 uF 25 V X7R,Capacitor_SMD:C_1206_3216Metric,0.32,0.32,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C12,1n,1,1 nF 50 V C0G,Capacitor_SMD:C_0805_2012Metric,0.12,0.12,Estimate,,10% or better. Check effective capacitance at bias and temperature.
-Carrier,C46,220u 10V,1,220 uF 10 V low-ESR radial,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,0.45,0.45,Estimate,,Positive pad 1 to HUB_VBUS. Check inrush and hub discharge.
-PCB features,TP1 TP2 TP3 TP4 TP5 TP6 TP7 TP8 TP9 TP10 TP11,PAD,11,Bare copper test pad,TestPoint:TestPoint_Pad_D1.5mm,0.00,0.00,Included,,No purchased part. Leave mask open.
+Carrier,C46,220u 10V,1,220 uF 10 V low-ESR radial,Capacitor_THT:CP_Radial_D6.3mm_P2.50mm,0.45,0.45,Estimate,,"Positive pad 1 to PICO_5V. Check attach, inrush and discharge."
+PCB features,TP1 TP2 TP3 TP4 TP5 TP6 TP7 TP8 TP9 TP10 TP11 TP12,PAD,12,Bare copper test pad,TestPoint:TestPoint_Pad_D1.5mm,0.00,0.00,Included,,No purchased part. Leave mask open.
 DNP,Y1,32.768k,1,C26-LF 32.768 kHz,Crystal:Crystal_C26-LF_D2.1mm_L6.5mm_Horizontal,0.65,0.65,Estimate,,Reserve only. Verify ESR and load before fitting.
 DNP,C22 C23,18p,2,18 pF C0G 0805,Capacitor_SMD:C_0805_2012Metric,0.08,0.16,Estimate,,Reserve only. Tune after crystal selection.
 Modules,,,1,P000000100,J2 + J3,77.00,77.00,Crowd Supply,https://www.crowdsupply.com/dptechnics/walter/,Standard Walter with header pins. Confirm 2 MiB variant before ordering.
 Modules,,,1,FXUB63.07.0150C,Walter LTE U.FL,7.67,7.67,DigiKey,https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532,LTE antenna budget candidate. Verify approved bands and gain before use.
 Modules,,,1,MC096GW,J9 / 4 pin,6.00,6.00,Estimate,https://electropeak.com/0-96-inch-i2c-oled-display-module-ssd1306,0.96 inch SSD1306. Confirm operation at 3.3 V and 0x3C.
-USB option,,,1,ESP32-S3-DevKitC-1-N32R16V,J10 + J11,19.95,19.95,Adafruit,https://www.adafruit.com/product/5364,Omit for serial-only assembly. Verify v1.1. Open DevKit R7 to isolate CP2102N TX before installing. Leave both onboard USB ports empty.
-USB option,,,1,USB2-HUB4BC,J12 / upstream cable,23.95,23.95,Plugable,https://plugable.com/products/usb2-hub4bc/,"Omit for serial-only assembly. 4-port USB 2.0 hub including separate 5 V adapter. Budget candidate. Check upstream current, backfeed, fit and ESP host channels."
+USB hardware,U15,D24V50F5,1,Pololu 2851 D24V50F5,Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical,32.95,32.95,Pololu,https://www.pololu.com/product/2851,5 V 5 A module. Solder supplied strip directly. EN at pin 1. Fit only for USB.
+USB option,,,1,Raspberry Pi Pico 2,J10 + J11 + J14,5.00,5.00,Raspberry Pi,https://www.raspberrypi.com/products/raspberry-pi-pico-2/,Plain RP2350 board without factory headers.
+USB option,,,1,2 x 20 and 1 x 3 male header strips,2.54 mm,0.90,0.90,Estimate,,Fit downward to Pico including DEBUG. Verify stack.
+USB option,,,1,Waveshare USB-HUB-4U,USB-B and 5 V DC,16.99,16.99,Waveshare,https://www.waveshare.com/usb-hub-4u.htm,High end of listed range. No hub wall adapter in service.
+USB option,,,1,Micro-B OTG adapter and short USB-A to B lead,Pico USB to hub,4.00,4.00,Estimate,,Direct data and VBUS. Confirm fit and cable direction.
+USB option,,,1,5.5 x 2.1 mm DC plug pigtail,J13 to hub,2.00,2.00,Estimate,,Short pair rated at least 3 A. Check actual polarity before fitting.
 Fabrication,,,1,Bare carrier PCB,,10.00,10.00,Estimate,,Provisional allocation for one board from a small run. No layout or quote yet.
 Shelf case,,,1,PETG and print consumables,,5.00,5.00,Estimate,,Shell and removable panels printed in-house. No machine hours.
 Shelf case,,,1,"M3 inserts, feet, screws and short OLED harness",,4.00,4.00,Estimate,,One hardware set including a service shunt.
-Supply,,,1,GST25A12-P1J,J1,14.30,14.30,DigiKey,https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST25A12-P1J/7703648,12 V 2.08 A desktop supply if needed. Verify center positive.
+Supply,,,1,GST60A12-P1J,J1,19.40,19.40,DigiKey,https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST60A12-P1J/7703712,Single regulated 12 V 5 A center-positive desktop supply.
 Supply,,,1,IEC C13 cord,,4.00,4.00,Estimate,,US cord if no spare is available.
 Rack option,,,1,Long metal ears and fasteners,,20.00,20.00,Estimate,,One pair. Provisional fabrication allowance. Shelf and rails excluded.
