@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { EMPTY = 0x20, POWERED = 0x31, OVERCURRENT = 0x01 };
+enum { EMPTY = 0xa0, POWERED = 0xb1, OVERCURRENT = 0x81, HUB_FAULT = 0x31 };
 static bg_usb_monitor_t monitor;
 
 static bg_usb_action_t tick(uint64_t ms, uint8_t inputs)
@@ -184,15 +184,15 @@ static void shared_cycle(void)
     assert(!bg_usb_request_cycle(&monitor));
     // A late first usable I2C sample must still get a full startup window.
     waiting(tick(5000, EMPTY), BG_USB_CHECKING);
-    waiting(tick(5100, 0x21), BG_USB_CHECKING); // P0 high with P4 off
-    waiting(tick(5200, 0x30), BG_USB_CHECKING); // P4 high before P0
+    waiting(tick(5100, 0xa1), BG_USB_CHECKING); // P0 high with P4 off
+    waiting(tick(5200, 0xb0), BG_USB_CHECKING); // P4 high before P0
     waiting(tick(5300, POWERED), BG_USB_CHECKING);
     bg_usb_action_t old = tick(5400, POWERED);
     assert(bg_usb_request_cycle(&monitor));
     assert(!bg_usb_request_cycle(&monitor));
     isolated(tick(5450, POWERED), BG_USB_CYCLING);
     isolated(tick(5500, EMPTY), BG_USB_CYCLING);
-    isolated(tick(7499, 0x21), BG_USB_CYCLING);
+    isolated(tick(7499, 0xa1), BG_USB_CYCLING);
     isolated(tick(7500, EMPTY), BG_USB_CYCLING);
     isolated(tick(9499, EMPTY), BG_USB_CYCLING);
     isolated(tick(9500, EMPTY), BG_USB_CYCLING);
@@ -218,8 +218,8 @@ static void interrupted_discharge(void)
     assert(!bg_usb_request_cycle(&monitor));
     isolated(tick(2200, EMPTY), BG_USB_CYCLING);
     isolated(tick(2250, EMPTY), BG_USB_CYCLING);
-    isolated(tick(2300, 0x21), BG_USB_CYCLING);
-    bg_usb_action_t a = tick(12200, 0x21);
+    isolated(tick(2300, 0xa1), BG_USB_CYCLING);
+    bg_usb_action_t a = tick(12200, 0xa1);
     isolated(a, BG_USB_DISCHARGE_FAULT);
     assert(a.report.alert && !bg_usb_request_cycle(&monitor));
     isolated(tick(20000, EMPTY), BG_USB_DISCHARGE_FAULT);
@@ -246,8 +246,54 @@ static void independent_ethernet_control(void)
     isolated(tick(200, OVERCURRENT | enable), BG_USB_VBUS_FAULT);
 }
 
+static void hub_faults(void)
+{
+    char json[128];
+    bg_usb_init(&monitor, true, 42, 0);
+    waiting(tick(0, POWERED), BG_USB_CHECKING);
+    bg_usb_action_t probe = tick(100, POWERED);
+    assert(answer(150, &probe, BG_USB_PROTOCOL).report.status == BG_USB_ONLINE);
+
+    // P7 alone, even with Ethernet outputs high. P5 stays healthy.
+    bg_usb_action_t a = tick(200, HUB_FAULT | 0x42);
+    isolated(a, BG_USB_HUB_FAULT);
+    assert(a.changed && a.report.alert && a.report.faults == 1);
+    assert(bg_usb_json(&a.report, json, sizeof json));
+    assert(strstr(json, "\"usb_status\":\"hub_fault\""));
+    a = tick(250, EMPTY);
+    isolated(a, BG_USB_HUB_FAULT);
+    assert(!a.changed && !bg_usb_request_cycle(&monitor));
+
+    // Never treat the placeholder byte from a failed or skipped read as a fault.
+    isolated(bg_usb_poll(&monitor, 300, BG_CONTROL_UNAVAILABLE, 0, NULL, 0),
+             BG_USB_CONTROL_ERROR);
+    a = bg_usb_poll(&monitor, 350, BG_CONTROL_UPDATER, 0, NULL, 0);
+    isolated(a, BG_USB_UPDATING);
+    assert(a.report.alert);
+    isolated(tick(400, EMPTY), BG_USB_HUB_FAULT);
+    a = tick(450, OVERCURRENT);
+    isolated(a, BG_USB_BOTH_FAULTS);
+    assert(a.changed && a.report.faults == 1);
+    assert(bg_usb_json(&a.report, json, sizeof json));
+    assert(strstr(json, "\"usb_status\":\"hub_vbus_fault\""));
+    isolated(tick(500, EMPTY), BG_USB_BOTH_FAULTS);
+
+    bg_usb_clear_fault(&monitor);
+    isolated(tick(550, HUB_FAULT), BG_USB_HUB_FAULT);
+    bg_usb_clear_fault(&monitor);
+    isolated(tick(600, EMPTY), BG_USB_CYCLING);
+    isolated(tick(2600, EMPTY), BG_USB_CYCLING);
+    waiting(tick(2650, EMPTY), BG_USB_CHECKING);
+
+    bg_usb_init(&monitor, false, 42, 0);
+    a = tick(0, 0x11); // Both faults on the same read.
+    isolated(a, BG_USB_BOTH_FAULTS);
+    assert(a.report.alert && !a.report.expected);
+}
+
 int main(void)
 {
+    hub_faults();
     independent_ethernet_control();
     interrupted_discharge();
     shared_cycle();

@@ -299,19 +299,15 @@
       },
       {
         "netclass": "DC input",
-        "pattern": "Net-(D1-Pad2)"
+        "pattern": "/02  Power/DC_FUSED"
       },
       {
         "netclass": "Main power",
-        "pattern": "V12_SAFE"
+        "pattern": "/02  Power/MID"
       },
       {
         "netclass": "Main power",
-        "pattern": "/10  USBPower/USB_VIN"
-      },
-      {
-        "netclass": "Main power",
-        "pattern": "/02  Power/V5_AO"
+        "pattern": "V5_AO"
       },
       {
         "netclass": "Main power",
@@ -320,10 +316,6 @@
       {
         "netclass": "Main power",
         "pattern": "W_VIN"
-      },
-      {
-        "netclass": "Main power",
-        "pattern": "USB_5V"
       },
       {
         "netclass": "Main power",

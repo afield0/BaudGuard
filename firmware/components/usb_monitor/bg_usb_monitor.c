@@ -8,7 +8,8 @@ enum {
     USB_ON = 1u << 4,
     DISCHARGE_MS = 2000,
     CUT_TIMEOUT_MS = 10000,
-    FAULT_N = 1u << 5,
+    VBUS_FAULT_N = 1u << 5,
+    HUB_FAULT_N = 1u << 7,
     STARTUP_MS = 1000,
     SETTLE_MS = 100,
     REPLY_MS = 1000,
@@ -78,7 +79,7 @@ void bg_usb_init(bg_usb_monitor_t *m, bool expected, uint32_t seed, uint64_t now
 void bg_usb_clear_fault(bg_usb_monitor_t *m)
 {
     if (m->fault_latched || m->power == BG_POWER_LOCKOUT) {
-        m->fault_latched = false;
+        m->fault_latched = 0;
         m->power = BG_POWER_CUT; // Verify discharge before rearming.
     }
 }
@@ -146,8 +147,10 @@ bg_usb_action_t bg_usb_poll(bg_usb_monitor_t *m, uint64_t now_ms,
 {
     bg_usb_action_t action = {0};
     bg_usb_report_t prev = m->report;
-    if (control == BG_CONTROL_READY && !(u12_inputs & FAULT_N))
-        m->fault_latched = true;
+    // Both open-drain outputs can release when we cut their shared enable.
+    // Preserve the branch identity until an explicit service clear.
+    if (control == BG_CONTROL_READY)
+        m->fault_latched |= (uint8_t)(~u12_inputs & (VBUS_FAULT_N | HUB_FAULT_N));
 
     if (control != BG_CONTROL_READY || m->fault_latched) {
         if (m->power == BG_POWER_DWELL)
@@ -158,8 +161,12 @@ bg_usb_action_t bg_usb_poll(bg_usb_monitor_t *m, uint64_t now_ms,
             m->report.status = BG_USB_UPDATING;
         else if (control != BG_CONTROL_READY)
             m->report.status = BG_USB_CONTROL_ERROR;
-        else
+        else if (m->fault_latched == VBUS_FAULT_N)
             m->report.status = BG_USB_VBUS_FAULT;
+        else if (m->fault_latched == HUB_FAULT_N)
+            m->report.status = BG_USB_HUB_FAULT;
+        else
+            m->report.status = BG_USB_BOTH_FAULTS;
     } else if (m->power == BG_POWER_CUT || m->power == BG_POWER_DWELL) {
         discharge(m, now_ms, u12_inputs);
     } else if (m->power == BG_POWER_LOCKOUT) {
@@ -197,6 +204,8 @@ bg_usb_action_t bg_usb_poll(bg_usb_monitor_t *m, uint64_t now_ms,
         m->report.alert = prev.alert;
         break;
     case BG_USB_UPDATING:
+        m->report.alert = m->fault_latched != 0;
+        break;
     case BG_USB_ONLINE:
         m->report.alert = false;
         break;
@@ -225,6 +234,8 @@ bool bg_usb_json(const bg_usb_report_t *report, char *out, size_t capacity)
         [BG_USB_ONLINE] = "online",
         [BG_USB_CONTROL_ERROR] = "control_error",
         [BG_USB_VBUS_FAULT] = "vbus_fault",
+        [BG_USB_HUB_FAULT] = "hub_fault",
+        [BG_USB_BOTH_FAULTS] = "hub_vbus_fault",
         [BG_USB_UPDATING] = "updating",
         [BG_USB_CYCLING] = "cycling",
         [BG_USB_DISCHARGE_FAULT] = "discharge_fault",

@@ -18,6 +18,8 @@ typedef enum {
     BG_USB_UPDATING,
     BG_USB_CYCLING,
     BG_USB_DISCHARGE_FAULT,
+    BG_USB_HUB_FAULT,
+    BG_USB_BOTH_FAULTS,
 } bg_usb_status_t;
 
 typedef enum {
@@ -60,7 +62,7 @@ typedef struct {
     uint32_t sequence;
     unsigned attempts;
     bool powered;
-    bool fault_latched;
+    uint8_t fault_latched;   // U12 fault bits observed low since service clear
     bool first_poll;
 } bg_usb_monitor_t;
 

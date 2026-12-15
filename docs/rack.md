@@ -15,7 +15,7 @@ TX      .  .  *  .
 Drops   0  0  2  0  ▶
 ```
 
-The [front panel](BaudGuard-A10-fit.pdf) has a 128 × 64 OLED and an optional LTE connector. The example uses a 6 × 8 font. The [panel component](../firmware/README.md#oled-panel) rotates through four screens at five-second intervals. The overview is followed by network details, serial counters and a combined USB and Ethernet screen. Dim the display at idle while keeping status readable. Keep credentials, SIM identifiers and console text off the screen.
+The [front panel](BaudGuard-A11-fit.pdf) has a 128 × 64 OLED and an optional LTE connector. The example uses a 6 × 8 font. The [panel component](../firmware/README.md#oled-panel) rotates through four screens at five-second intervals. The overview is followed by network details, serial counters and a combined USB and Ethernet screen. Dim the display at idle while keeping status readable. Keep credentials, SIM identifiers and console text off the screen.
 
 **Run icon.** The triangle alternates between solid and outline with each new Walter health check. If the display task still runs, the icon disappears after three seconds without progress. A frozen screen can retain an old frame. Look for movement to check local activity and use the cloud acknowledgement age to assess connectivity.
 
@@ -35,7 +35,7 @@ Place the TMP75B beside an intake vent away from the modem, power regulator and 
 
 Use the rear jack numbering for the S1–S4 RX and TX marks. Use a details page for ETH power, module response and link status. A live Ethernet link says nothing about LTE or cloud health. Run panel updates separately from SPI service. Bound I²C transactions so a missing sensor or stuck display cannot block console draining. Read the AVR’s per-port RX/TX counter deltas to show short bursts, including output sent after a TX request. No per-byte messages are needed.
 
-The seven [power indicators](../hardware/README.md#power-indicators) on the carrier operate directly from their rails. They remain useful when both processors are blank.
+The six [power indicators](../hardware/README.md#power-indicators) on the carrier operate directly from their rails. They remain useful when both processors are blank.
 
 Clear the OLED early at startup. Show unknown until fresh samples arrive. Re-establish counter baselines after either processor restarts so buffered history does not look like live traffic. If the AVR is offline, keep network and temperature status visible and flag the four RS-232 consoles as unavailable. Use the [USB status](../firmware/README.md) on a detail page. Show “USB not detected” for an empty socket and flag it only when USB was expected. Distinguish a silent Pico, a shared power cycle, an empty hub and a Pico branch fault. Do not infer USB availability from AVR health.
 

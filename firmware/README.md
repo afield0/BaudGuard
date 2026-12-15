@@ -2,7 +2,9 @@
 
 ## Optional USB controller
 
-The same Walter firmware design covers Rev A10 assemblies with or without USB and Ethernet. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
+The same Walter firmware design covers Rev A11 assemblies with or without USB and Ethernet. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, U12 polling driver, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
+
+A11 expects both fault inputs high when healthy, even on a serial-only board. Fit R48 and R50 on every assembly. Earlier boards pulled the spare P7 low and would trigger a false hub fault with this monitor.
 
 ### Startup and field failures
 
@@ -17,6 +19,8 @@ Start watchdog supervision, AVR/SPI draining and LTE independently of USB. Start
 | `online` | A compatible controller answered. Keep both branches powered. Report the hub and each attached console separately. Zero attached consoles is valid. |
 | `control_error` | Cannot trust the expander. Disable UART, attempt shared power off when possible and report power state as unknown. |
 | `vbus_fault` | P5 reported a Pico branch fault. Latch the fault, request both branches off and require service clearance before retry. |
+| `hub_fault` | P7 reported a fault on the J13 DC feed. Latch off both branches until service clearance. |
+| `hub_vbus_fault` | Both P7 and P5 have asserted since clearance, together or on different samples. Keep both branches off. |
 | `cycling` | Isolate UART and keep P4 low for a requested restart. Both USB loads lose power. |
 | `discharge_fault` | P4 or P0 failed to stay low for the required dwell within 10 s. Latch off and inspect for stuck control or backfeed before clearing. |
 | `updating` | An authorized updater owns SWD, UART and U12. Suppress normal probes until it releases them. |
@@ -28,8 +32,16 @@ On loss of controller health, close only USB writers and discard pending USB inp
 1. Restore `usb_expected` from commissioning or a previous successful exchange. Call `bg_usb_init` with that flag, a new random sequence seed and the monotonic time in milliseconds. Set the flag at commissioning for USB-equipped units so a first-boot failure is visible. Persist the first transition to true once. Clear only through deliberate reprovisioning. The cloud should retain its own inventory across Walter replacement or local storage loss.
 2. Serialize access to U12 and [reconcile any interrupted update](../docs/recovery.md#usb-controller-recovery). Verify direction register 3 is 0xA1 and polarity register 2 is zero. On cold start write zero to output register 1 before enabling outputs. Ethernet uses P1 for power and P6 for reset. Preserve both through masked USB writes to the output latch (P2–P4 only, mask 0x1C). Preserve the retained P4 setting on Walter-only resets. Verify P2 and P3 are low for normal monitoring. Use bounded I²C operations. A failed read, stale sample or failed output verification goes to `BG_CONTROL_UNAVAILABLE`. Never substitute a zero input byte for a failed read.
 3. From a separate task, call `bg_usb_poll` at least every 50 ms with the current time, control ownership, fresh register 0 and a complete reply if available. Use `BG_CONTROL_UPDATER` during service and leave all hardware to the updater. The poll performs no I/O, sleeps or dynamic allocation.
-4. The action `power_enable` drives **P4 for both loads**. Apply it before looking for a Pico. Verify the output latch and return a fresh input register sample including P4, P5 and P0. On `uart_enable`, disable UART0 logging, park TX high and pull Walter IO4 low. On `send_probe`, queue one request. Isolate IO4 high before powering down. Service P5 immediately. Persist any fault lockout and restore it before any restart. Call `bg_usb_clear_fault` only after service clearance.
+4. The action `power_enable` drives **P4 for both loads**. Apply it before looking for a Pico. Verify the output latch and return a fresh input register sample including P4, P5, P7 and P0. On `uart_enable`, disable UART0 logging, park TX high and pull Walter IO4 low. On `send_probe`, queue one request. Isolate IO4 high before powering down. On either sampled fault, isolate UART, clear P2 and P4, verify the latch and persist the affected branches. Restore lockout before any restart. The updater assumes the same responsibility during service. Call `bg_usb_clear_fault` only after service clearance.
 5. Queue `bg_usb_json` on `changed`, include the latest report on each authenticated heartbeat and resend on reconnect. Use the existing device identity and boot identifier in the outer envelope. Coalesce duplicate statuses, preserve the latest during an outage and send no console bytes. Keep local probes off LTE. Track actual AVR, hub and downstream port availability separately.
+
+Read the unmodified U12 input byte. P5 (0x20) and P7 (0x80) are active low. A fault can release when P4 falls. The monitor retains the union of sampled faults until service clearance and counts one alert per continuous outage. A hub fault while the Pico stays healthy produces the following report.
+
+```json
+{"usb_status":"hub_fault","usb_expected":true,"usb_alert":true,"usb_faults":1}
+```
+
+U12 INT is unconnected. The switch limits current locally. Polling can miss short fault pulses and any fault that ends while Walter is down. Neither fault pin confirms the hub is plugged in. Check USB enumeration separately.
 
 An equipped unit that loses the Pico rail reports the following object.
 
@@ -55,7 +67,7 @@ Call `bg_usb_respond` on the Pico only when its application and USB service are 
 
 The startup grace is 1 s from the first trusted opportunity to switch on. After 100 ms of stable power, allow three 1 s response windows and check health every 5 s. A silent or incompatible powered Pico stays powered for 30 s retry intervals. A lost rail drops the link and parks P4 off until a deliberate retry or a new boot. A missed response alone never initiates a reset.
 
-For an authorized cold restart or a retry after absence, call `bg_usb_request_cycle` from the monitor owner. Stop USB writers first. The next poll isolates the link and requests power off. Both P4 and P0 must read low for 2 s continuously before restart. A high sample or loss of readback restarts the dwell. Fault clearance also requires this discharge sequence. P0 cannot prove that hub DC is off. Validate this interval against [TP9, TP10 and TP12](../hardware/README.md#shared-usb-power). Require a fresh challenge and report actual hub recovery separately.
+For an authorized cold restart or a retry after absence, call `bg_usb_request_cycle` from the monitor owner. Stop USB writers first. The next poll isolates the link and requests power off. Both P4 and P0 must read low for 2 s continuously before restart. A high sample or loss of readback restarts the dwell. Fault clearance also requires this discharge sequence. P0 cannot prove that hub DC is off. Validate this interval against [TP10 and TP12](../hardware/README.md#shared-usb-power). Require a fresh challenge and report actual hub recovery separately.
 
 ## OLED panel
 
