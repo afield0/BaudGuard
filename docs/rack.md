@@ -27,7 +27,7 @@ The [front panel](BaudGuard-A13-fit.pdf) has a 16 × 2 transflective LCD and an 
 
 Place the TMP75B beside an intake vent away from the modem, power regulator and LCD. Compare it with a reference probe under LTE load. Label it enclosure temperature until inlet accuracy is demonstrated. Use configurable warning thresholds with hysteresis and a dwell time. Avoid automatic power cycling on a temperature reading alone.
 
-Use the rear jack numbering for the S1–S4 RX and TX marks. Use a details page for ETH power, module response and link status. A live Ethernet link says nothing about LTE or cloud health. Run panel updates separately from SPI service. Bound I²C transactions so a missing sensor or stuck display cannot block console draining. Read the AVR’s per-port RX/TX counter deltas to show short bursts, including output sent after a TX request. No per-byte messages are needed.
+Use the rear jack numbering for the S1–S4 RX and TX marks. Show ETH power, module response, link and [port role](recovery.md#network-boundary) on the details page. Distinguish active from suspended gateway service. A live Ethernet link says nothing about LTE or cloud health. Run panel updates separately from SPI service. Bound I²C transactions so a missing sensor or stuck display cannot block console draining. Read the AVR’s per-port RX/TX counter deltas to show short bursts, including output sent after a TX request. No per-byte messages are needed.
 
 The six [power indicators](../hardware/README.md#power-indicators) on the carrier operate directly from their rails. They remain useful when both processors are blank.
 

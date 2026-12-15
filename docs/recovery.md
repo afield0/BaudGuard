@@ -4,9 +4,37 @@
 
 LTE is the only uplink for enrollment, time sync, DNS, relay sessions, telemetry and updates. Provision credentials over a physical service connection. Leave Wi-Fi and USB networking disabled. The serial console must work without the Ethernet option.
 
-The [rear ETH port](../hardware/README.md#management-ethernet) starts powered down on a cold boot. The proposed use is an authorized session to an explicitly configured management target, such as a switch SSH service. Keep the interface inactive until commissioned. Scope access by operator, target and port, verify the target host key and keep credentials out of relay storage. Bind these connections to Ethernet. Reject unsolicited inbound connections. No default route on ETH, packet forwarding, NAT, bridging, general-purpose proxy or site LAN fallback. This is a firmware design constraint. The hardware provides no such filtering by itself.
+The [rear ETH port](../hardware/README.md#management-ethernet) has three mutually exclusive roles. Walter enforces these rules in firmware. Keep the default route and BaudGuard’s DNS on LTE in every role. Never bridge interfaces, run a general proxy or fall back to the site LAN.
+
+| ETH role | Permitted traffic |
+| --- | --- |
+| Off (default) | Keep ETH powered down. Block forwarding before initializing any interface, even if U12 retained Ethernet power through a restart. |
+| Management | After commissioning, allow only authorized sessions to configured targets such as a switch SSH service. Bind connections to ETH, scope access by operator, target and port, verify host keys and keep credentials out of relay storage. Reject unsolicited inbound traffic. No forwarding or NAT. |
+| Emergency gateway | Allow limited outbound IPv4 traffic from the site firewall through LTE and matching replies under the temporary grant below. No management sessions over ETH. |
 
 When LTE is down, terminate remote management sessions, indicate loss of connectivity, keep recording locally within the buffer budget and retry LTE with backoff. Resume remote access only after reauthentication. An interrupted console session must not replay input.
+
+### Emergency Internet gateway
+
+**Disabled by default.** This proposed mode uses the optional WIZ850io and Walter’s modem. The serial console must remain reachable over LTE even when the site firewall is down.
+
+```text
+Selected site traffic → firewall WAN2 → BaudGuard ETH → Walter IPv4 NAT → LTE-M → Internet
+Remote console        ↔ cloud relay  ↔ LTE-M         ↔ Walter         ↔ AVR or Pico
+```
+
+1. **Commission the link.** Confirm the SIM plan permits sharing. Connect ETH directly to a dedicated firewall WAN port. Configure a private static subnet with Walter as the next hop and one firewall peer. The firewall translates selected clients to its WAN address and controls site failover, DNS and traffic selection. BaudGuard supplies no DHCP or DNS service.
+2. **Start explicitly.** Require a separate, authenticated operator grant for this device with a finite duration and traffic limits. Check LTE, relay health and console readiness first. Close any ETH management sessions and clear their routes before enabling forwarding. A cable, a site WAN failure or a stored configuration alone can never enable it.
+3. **Restrict traffic.** Admit only the commissioned peer’s outbound flows to permitted Internet destinations and ports. Translate them on Walter and accept only matching replies. Block access to BaudGuard services, unsolicited inbound connections, port forwards and IPv6 transit. Keep the console relay independent of the forwarding rules.
+4. **Return to off.** On operator stop, expiry, loss of authorization, relay or link loss, update or restart, block transit first. Discard queued transit packets, clear NAT state and temporary routes, then [shut down ETH](../hardware/README.md#management-ethernet). Use a local monotonic deadline. Never restore a grant on reboot or reconnect. Record the operator, start, stop reason, byte counts and drops without payloads.
+
+### Console priority
+
+**Console work always wins.** Service capture, live RS-232 and USB input and output, and the control traffic that keeps sessions reachable before history replay. All of these take precedence over gateway traffic. Reserve CPU time, buffers and queue space for the console even when no operator is connected.
+
+Use the [Walter scheduling rules](../firmware/README.md#gateway-scheduling) to admit transit only from spare capacity. Report active or suspended status, reason and remaining time to the operator. If the console needs the whole link, gateway throughput may fall to zero.
+
+Walter cannot preempt a packet already in the modem or reorder traffic at the carrier. Restrict downloads at the source where possible. If inbound traffic degrades console service, stop forwarding and clear the mappings. Require a fresh grant after shutdown. Verify [both directions under load](validation.md#emergency-gateway-tests) before offering this mode.
 
 ## Console sessions
 

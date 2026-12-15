@@ -161,7 +161,7 @@ Use a straight-through cable when the target transmits on 3, receives on 6 and h
 
 ### Management Ethernet
 
-Solder the [WIZ850io](https://docs.wiznet.io/Product/ioModule/WIZ850io) pins directly to **J15 and J16** without sockets for a separate rear ETH port. The module supplies the W5500, magnetics and 10/100 jack. Keep the paired Ethernet traces on the module. No PoE. This option is independent of the USB host and hub. The [network boundary](../docs/recovery.md#network-boundary) describes the proposed management role.
+Solder the [WIZ850io](https://docs.wiznet.io/Product/ioModule/WIZ850io) pins directly to **J15 and J16** without sockets for a separate rear ETH port. The module supplies the W5500, magnetics and 10/100 jack. Keep the paired Ethernet traces on the module. No PoE. This option is independent of the USB host and hub. The [network boundary](../docs/recovery.md#network-boundary) defines when firmware may use ETH for management or as an emergency Internet gateway. Both roles use the same wiring.
 
 | Carrier lands | Module connector | Pins in ascending order |
 | --- | --- | --- |

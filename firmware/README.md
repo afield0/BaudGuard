@@ -78,6 +78,15 @@ The [panel component](components/panel/include/bg_panel.h) selects [status pages
 3. Compose two rows of 16 characters. Use custom glyphs for the two run states. On `BG_PANEL_IDENTIFY` show the local ID and use `view.border` to alternate bright and dim PWM on IO5. Restore idle brightness on exit. Keep contrast fixed at RV1. Skip `bg_panel_overlay` on A13.
 4. Bound I²C writes and report U22 failures. An ACK confirms only the expander. The write-only LCD provides no readback or flex presence signal. Keep USB control, serial collection and watchdog supervision independent.
 
+## Gateway scheduling
+
+The [emergency Internet gateway](../docs/recovery.md#emergency-internet-gateway) is a design for the Walter application. The network drivers, forwarding policy and scheduler are still to be built.
+
+- Keep LTE PPP as the uplink. Use the [W5500 in polling mode](../hardware/README.md#management-ethernet) on its own SPI bus. Bound frames and time per poll so a busy jack cannot starve AVR draining, Pico UART service, relay processing or watchdog checks.
+- Start with transit blocked in both directions. Apply the same gate to new and established flows. Limit NAT entries, packet buffers, queue depth and bytes per second in each direction. Drop excess traffic before it can consume console reserves. Deny activation if limits or reserves are missing.
+- Use separate queues. At each transmit opportunity, serve pending console work first. Admit at most one transit packet before checking again. Enforce this at the last shared queue before the modem. Keep driver buffering bounded so a FIFO below the scheduler cannot build a backlog of transit packets. Classify console traffic by local session ownership, never by markings from ETH.
+- Suspend transit in both directions and flush its queues on console backlog, low free memory or a missed service deadline. Continue servicing the console. Resume only within the same valid grant after queues drain and measured headroom recovers. If pressure persists, health measurements go stale or the grant ends, follow the [shutdown sequence](../docs/recovery.md#emergency-internet-gateway). Never reset Walter to recover gateway capacity.
+
 ## Run the host tests
 
 From the repository root, run the same C code used by both ESP-IDF components.

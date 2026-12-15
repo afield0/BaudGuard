@@ -57,7 +57,7 @@ A firewall restarts while the site is offline. BaudGuard captures the boot outpu
 flowchart LR
   browser[Operator browser] <-->|Encrypted session| relay[Cloud relay]
   radio[Walter ESP32-S3 + LTE-M] -->|Outbound via LTE| relay
-  radio <-->|Second SPI bus| eth[WIZ850io management port]
+  radio <-->|Second SPI bus| eth[Optional WIZ850io Ethernet]
   gpio -->|P1 power and P6 reset| eth
   radio <-->|SPI + interrupt| avr[AVR128DA48]
   radio -->|UPDI programming| avr
@@ -91,7 +91,13 @@ flowchart LR
 
 The AVR handles the four serial ports and their buffers only. Walter drives the display, reads temperature and manages the LTE connection. During a Walter reboot the panel stops updating, but an AVR that stays powered can continue collecting bytes until its buffers fill.
 
-**LTE remains the cloud uplink.** The separate rear ETH jack defaults off. Its proposed use is to reach specific management targets on site. No forwarding, bridging, Wi-Fi, USB networking or automatic failover. J5–J8 stay RS-232 only. If LTE drops, local capture continues within buffer capacity. See the [network boundary](docs/recovery.md#network-boundary).
+**LTE remains the cloud uplink.** The optional rear ETH jack defaults off. An operator can use it for [management access](docs/recovery.md#network-boundary) to specific site equipment. J5–J8 stay RS-232 only. If LTE drops, local capture continues within buffer capacity.
+
+### Optional emergency Internet gateway
+
+**Disabled by default.** During an outage, an authorized operator could use the same ETH jack to supply a firewall’s backup WAN with limited IPv4 Internet access over LTE-M. The firewall selects essential traffic. Walter always serves console traffic first and can suspend forwarding entirely. Management access over ETH and gateway mode are mutually exclusive.
+
+This is a [firmware design](docs/recovery.md#emergency-internet-gateway) for the existing A13 Ethernet option. Routing and [console priority under load](docs/validation.md#emergency-gateway-tests) still need implementation and bench verification.
 
 Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
 
