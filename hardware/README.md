@@ -1,8 +1,8 @@
-# BaudGuard carrier · Rev A8
+# BaudGuard carrier · Rev A9
 
 [US Letter PDF · 8½ × 11](BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](BaudGuard.pdf) · [KiCad project](BaudGuard.kicad_pro) · [Priced parts list](BOM.csv)
 
-Revision A8 uses four identically wired RS-232 jacks and independently optional Ethernet and USB hardware. The [host-tested monitor](../firmware/README.md) is the first firmware component. The [board](BaudGuard.kicad_pcb) has an initial placement. Routing, complete applications and bench validation are pending. All eleven editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. The title block records the original drawing size and board revision. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries plus [BaudGuard.pretty](BaudGuard.pretty) and [fp-lib-table](fp-lib-table). The local RJ45 and barrel-jack variants trim KiCad silkscreen at the rear edge while preserving the original lands. The other local footprints define Hammond mounting holes and direct-solder WIZ850io rows.
+Revision A9 uses four identically wired RS-232 jacks and independently optional Ethernet and USB hardware. The [USB monitor and display logic](../firmware/README.md) have host tests. The [board](BaudGuard.kicad_pcb) has an initial placement. Routing, complete applications and bench validation are pending. All eleven editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. The title block records the original drawing size and board revision. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries plus [BaudGuard.pretty](BaudGuard.pretty) and [fp-lib-table](fp-lib-table). The local RJ45 and barrel-jack variants trim KiCad silkscreen at the rear edge while preserving the original lands. The other local footprints define Hammond mounting holes and direct-solder WIZ850io rows.
 
 ## One-unit cost model
 
@@ -10,21 +10,21 @@ USD planning snapshot, 14 December 2026. The [CSV](BOM.csv) includes order codes
 
 | Add in order | Increment | Running total |
 | --- | ---: | ---: |
-| Carrier with sockets, switches and protection, before U15 | $73.60 | $73.60 |
-| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $150.60 |
-| [LTE antenna](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $158.27 |
-| OLED module, completing serial-only electronics | $6.00 | **$164.27** |
-| [Pololu D24V50F5](https://www.pololu.com/product/2851) shared USB converter U15 | $32.95 | $197.22 |
-| [Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/) and three header strips | $5.90 | $203.12 |
-| [USB-HUB-4U](https://www.waveshare.com/usb-hub-4u.htm), short OTG and USB cables, DC pigtail | $22.99 | **$226.11** |
-| Ethernet switched supply, buffers, reset and passives | $2.72 | $228.83 |
-| [WIZ850io](https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619) | $24.52 | **$253.35** |
-| Bare PCB allowance for one board in a small batch | $10.00 | $263.35 |
-| [1598BBBK](https://www.newark.com/hammond/1598bbbk/case-black-36x154x179mm/dp/24B7989) ($17.89), fasteners, cable grips, printed panel and harness ($5 allowance) | $22.89 | **$286.24** |
-| [12 V adapter](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST60A12-P1J/7703712) and cord | $23.40 | **$309.64** |
-| Optional no-lip 1U shelf, restraints and bezel materials | $55.19 | **$364.83** |
+| Carrier with sockets, service switch and protection, before U15 | $72.83 | $72.83 |
+| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $149.83 |
+| [LTE antenna](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $157.50 |
+| OLED module, completing serial-only electronics | $6.00 | **$163.50** |
+| [Pololu D24V50F5](https://www.pololu.com/product/2851) shared USB converter U15 | $32.95 | $196.45 |
+| [Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/) and three header strips | $5.90 | $202.35 |
+| [USB-HUB-4U](https://www.waveshare.com/usb-hub-4u.htm), short OTG and USB cables, DC pigtail | $22.99 | **$225.34** |
+| Ethernet switched supply, buffers, reset and passives | $2.72 | $228.06 |
+| [WIZ850io](https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619) | $24.52 | **$252.58** |
+| Bare PCB allowance for one board in a small batch | $10.00 | $262.58 |
+| [1598BBBK](https://www.newark.com/hammond/1598bbbk/case-black-36x154x179mm/dp/24B7989) ($17.89), fasteners, cable grips, printed panel and harness ($5 allowance) | $22.89 | **$285.47** |
+| [12 V adapter](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST60A12-P1J/7703712) and cord | $23.40 | **$308.87** |
+| Optional no-lip 1U shelf, restraints and bezel materials | $55.19 | **$364.06** |
 
-The electronics subtotal includes $222.29 in catalogue pricing and $31.06 in estimates. To omit Ethernet, skip both **Ethernet hardware** and **Ethernet option** ($27.24). To omit USB, skip **USB hardware** (U15) and **USB option** (plug-in parts and cables), saving $61.84. Fit U15 before installing the USB option on an existing serial carrier. Y1, C22 and C23 remain DNP. TP1–TP13 are copper pads. Recheck fit, prices and thermal limits before ordering. Excludes tax, shipping, equipment console leads, adapters at the target, SIM and service, labor, tools and compliance work.
+The electronics subtotal includes $221.94 in catalogue pricing and $30.64 in estimates. To omit Ethernet, skip both **Ethernet hardware** and **Ethernet option** ($27.24). To omit USB, skip **USB hardware** (U15) and **USB option** (plug-in parts and cables), saving $61.84. Fit U15 before installing the USB option on an existing serial carrier. Y1, C22 and C23 remain DNP. TP1–TP13 are copper pads. Recheck fit, prices and thermal limits before ordering. Excludes tax, shipping, equipment console leads, adapters at the target, SIM and service, labor, tools and compliance work.
 
 ## Electrical review
 
@@ -83,7 +83,7 @@ Looking down at the [Walter module](https://quickspot.io/datasheet/walter_datash
 | SDA, SCL | 8, 9 | J9 OLED, TMP75B and U12 through Q2 and Q3 |
 | Walter TX, RX to USB host | 43, 44 | J2.3 and J2.2 via U13. Framed Pico data only |
 | UART_N | 4 | J3.14 low allows UART when Pico power is present. P2 additionally gates SWD |
-| Page, locator, application heartbeat | 6, 5, 2 | SW2, D17, D16 |
+| Spare | 2, 5, 6 | Leave J2.13, J3.13 and J3.12 open |
 | Ethernet SCK, MOSI, MISO, CS_N | 39, 40, 41, 42 | J2.9–12, dedicated SPI via U18. Keep external pin JTAG disabled |
 
 Both U6 buffer groups default disabled. Initialize SPI mode and deassert select before bringing LINK_N low. For remote UPDI, clear U12 P2, verify SWD isolated, release the SPI group, set UART TX idle high, then enable the programming group. Check echo and bus contention at the desired rate. For local programming, keep PROG_N high and use J4 in order of 3.3 V reference, data and ground. Supply the target from J1. Do not inject programmer power or high-voltage UPDI.
@@ -177,7 +177,7 @@ Prototype with [TinyUSB serial host drivers](https://github.com/hathach/tinyusb/
 
 ### Panel and mechanical fit
 
-J9 expects ground, 3.3 V, SCL and SDA. Verify the [display module](https://electropeak.com/0-96-inch-i2c-oled-display-module-ssd1306) before plugging it in. Account for parallel pull-ups. Use a short harness if needed for the front panel. Mount the [TMP75B](https://www.ti.com/lit/ds/symlink/tmp75b.pdf) near a vent, address 0x48. Check the button actuators and light pipes against the panel. Only RUN and FIND need light pipes. The [panel drawing](../docs/BaudGuard-A8-fit.pdf) and [placement print](BaudGuard-placement.pdf) are fit studies. Check [clearances and antenna placement](../docs/hardware.md#mechanical-constraints) before routing or cutting the replaceable panels. Secure the hub beside the case and fit the [split rear grip](../docs/hardware.md#rear-hub-leads) around the two leads after installing the H2 screw.
+J9 expects ground, 3.3 V, SCL and SDA. Verify the [display module](https://electropeak.com/0-96-inch-i2c-oled-display-module-ssd1306) before plugging it in. Account for parallel pull-ups. Use a short harness if needed for the front panel. Mount the [TMP75B](https://www.ti.com/lit/ds/symlink/tmp75b.pdf) near a vent, address 0x48. Check the OLED window and optional LTE opening against the loose front panel. The [display](../docs/rack.md) handles status and identification over I²C. SW1 and all seven power indicators stay inside the case. The [panel drawing](../docs/BaudGuard-A9-fit.pdf) and [placement print](BaudGuard-placement.pdf) are fit studies. Check [clearances and antenna placement](../docs/hardware.md#mechanical-constraints) before routing or cutting the replaceable panels. Secure the hub beside the case and fit the [split rear grip](../docs/hardware.md#rear-hub-leads) around the two leads after installing the H2 screw.
 
 ## Check and render
 

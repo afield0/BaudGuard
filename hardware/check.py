@@ -1,4 +1,4 @@
-"""Check the A8 KiCad design and price sheet. Optionally plot the README images."""
+"""Check the A9 KiCad design and price sheet. Optionally plot the README images."""
 
 import argparse
 import csv
@@ -72,6 +72,8 @@ def check_connections(design):
     require(not refs.intersection({"J12", "D26", "U14"}), "Legacy USB carrier parts found")
     removed = {"D12", "D13", "D14", "D15", "R32", "R33", "R34", "R35"}
     require(not refs.intersection(removed), "Serial activity indicator returned")
+    panel_parts = {"SW2", "D16", "D17", "R36", "R37", "R38", "C37"}
+    require(not refs.intersection(panel_parts), "Unexpected front-panel switch or indicator circuit")
     pins = {}
     nets = set()
     for net in design.findall("nets/net"):
@@ -104,7 +106,7 @@ def check_connections(design):
         "J10.3 J10.8 J10.13 J10.18 J11.3 J11.13 J11.18 J13.2 J14.2 "
         "U9.15 U10.15 U12.1 U12.2 U12.3 U12.8 U13.7 U15.3 U15.4 U16.2 "
         "Q5.2 Q7.2 Q8.2 R47.2 R49.2 R50.2 R51.2 R52.2 R61.2 R62.2 R67.2 R68.2 R72.2 R74.2 D24.1 "
-        "C33.2 C38.2 C39.2 C41.2 C42.2 C43.2 C44.2 C45.2 C46.2 D16.1 D17.1 "
+        "C33.2 C38.2 C39.2 C41.2 C42.2 C43.2 C44.2 C45.2 C46.2 SW1.2 "
         "J15.1 J15.2 J16.1 Q9.2 U17.2 U18.1 U18.4 U18.7 U18.10 U18.13 U19.1 U19.3 "
         "R75.2 R76.2 R77.2 R79.2 C47.2 C48.2 C49.2 C50.2 C51.2 C52.2",
         "U3.3 U2.1 U4.2 TP8.1", "U4.3 U1.8 U1.5 U7.14 U7.28 U7.42 U8.8 U9.16 U10.16 J4.1 TP5.1 "
@@ -124,7 +126,7 @@ def check_connections(design):
         # Charge pumps for the two identical TRS3232E transceivers.
         "U9.1 C24.1", "U9.3 C24.2", "U9.4 C25.1", "U9.5 C25.2", "U9.2 C26.1", "U9.6 C27.1",
         "U10.1 C29.1", "U10.3 C29.2", "U10.4 C30.1", "U10.5 C30.2", "U10.2 C31.1", "U10.6 C32.1",
-        "J3.12 SW2.1", "J2.14 R5.2 R6.1",
+        "J2.14 R5.2 R6.1",
     ):
         path(contacts)
     # Verify all branches of each shared signal, especially the SWD/UPDI handoff.
@@ -137,8 +139,6 @@ def check_connections(design):
         "J2.3 R56.2 U13.5", "U13.6 R58.1", "R58.2 J10.2",
         "J3.8 U6.11 R12.2 U13.9", "U13.8 R59.1", "R59.2 J14.1",
         "J3.7 U6.7 U13.12", "U13.11 R60.1", "R60.2 J14.3",
-        # Only the heartbeat and locator remain on the front panel.
-        "J2.13 R36.1", "R36.2 D16.2", "J3.13 R37.1", "R37.2 D17.2",
         # WIZ850io dedicated bus. Only MISO travels back to Walter.
         "J2.9 R77.1 U18.5", "U18.6 R81.1", "R81.2 J15.4",
         "J2.10 R76.1 U18.2", "U18.3 R80.1", "R80.2 J15.3",
@@ -179,7 +179,8 @@ def check_connections(design):
         require(pins[f"{resistor}.1"] == pins[supply], f"Wrong rail on {resistor}")
         path(f"{resistor}.2 {led}.2")
         require(pins[f"{led}.1"] == pins["J1.2"], f"Check polarity or return on {led}")
-    for pad in ("J2.4", "J3.3", "J1.3", "U12.13", "J15.6", "J16.4", "U17.4"):
+    # The OLED uses I2C only. Leave Walter IO2, IO6 and IO5 open.
+    for pad in ("J2.13", "J3.12", "J3.13", "J2.4", "J3.3", "J1.3", "U12.13", "J15.6", "J16.4", "U17.4"):
         require(pad not in pins, f"Reserved pad {pad} connected")
     print(f"{len(nets)} connected nets, {len(checked)} distinct paths checked")
 
@@ -204,7 +205,7 @@ def check_paper(pdf, sheets, width, height):
 
 
 def check_placement(temp):
-    # Check the A8 placement separately from routing, which has not started yet.
+    # Check the A9 placement separately from routing, which has not started yet.
     board = "BaudGuard.kicad_pcb"
     report = temp / "drc.json"
     run("kicad-cli", "pcb", "drc", "--schematic-parity", "--format", "json",
@@ -246,9 +247,7 @@ def check_placement(temp):
             and anchor("J14", 90) == (113.21, 143.63), "Check rear-facing Pico 2 and DEBUG")
     require(anchor("J13", 180) == (133.54, 70) and anchor("U15", 90) == (91.73, 92),
             "Check J13 cable direction and converter position beside the OTG plug")
-    require(anchor("J9", 90) == (40.19, 150) and anchor("SW2") == (63.75, 159.75)
-            and anchor("D16") == (80, 162) and anchor("D17") == (89, 162),
-            "Check OLED recess, PAGE actuator and RUN / FIND light pipes")
+    require(anchor("J9", 90) == (40.19, 150), "Check OLED socket position above recess")
     pico_x = (anchor("J10")[0] + anchor("J11")[0]) / 2
     check_case(board, temp, pico_x)
 
@@ -333,7 +332,7 @@ def main():
         check_connections(design)
         check_bom(design)
         check_placement(Path(temp))
-        check_paper(HERE.parent / "docs/BaudGuard-A8-fit.pdf", 2, 792, 612)
+        check_paper(HERE.parent / "docs/BaudGuard-A9-fit.pdf", 2, 792, 612)
         if args.render:
             placement = HERE / "BaudGuard-placement.pdf"
             run("kicad-cli", "pcb", "export", "pdf", "--black-and-white", "--exclude-value",

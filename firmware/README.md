@@ -1,8 +1,10 @@
-# Optional USB controller
+# Walter firmware components
 
-The same Walter firmware design covers Rev A8 assemblies with or without USB and Ethernet. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
+## Optional USB controller
 
-## Startup and field failures
+The same Walter firmware design covers Rev A9 assemblies with or without USB and Ethernet. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
+
+### Startup and field failures
 
 Start watchdog supervision, AVR/SPI draining and LTE independently of USB. Start each RS-232 console as soon as the AVR is ready. Keep those sessions, buffering and LTE alive through every USB transition. Never wait for USB discovery as a condition of Walter boot, OTA acceptance or watchdog progress.
 
@@ -21,7 +23,7 @@ Start watchdog supervision, AVR/SPI draining and LTE independently of USB. Start
 
 On loss of controller health, close only USB writers and discard pending USB input. Resume enumeration and require a new session after recovery. Do not reset Walter, cycle the AVR or automatically flash a silent controller.
 
-## Integration contract
+### Integration contract
 
 1. Restore `usb_expected` from commissioning or a previous successful exchange. Call `bg_usb_init` with that flag, a new random sequence seed and the monotonic time in milliseconds. Set the flag at commissioning for USB-equipped units so a first-boot failure is visible. Persist the first transition to true once. Clear only through deliberate reprovisioning. The cloud should retain its own inventory across Walter replacement or local storage loss.
 2. Serialize access to U12 and [reconcile any interrupted update](../docs/recovery.md#usb-controller-recovery). Verify direction register 3 is 0xA1 and polarity register 2 is zero. On cold start write zero to output register 1 before enabling outputs. Ethernet uses P1 for power and P6 for reset. Preserve both through masked USB writes to the output latch (P2–P4 only, mask 0x1C). Preserve the retained P4 setting on Walter-only resets. Verify P2 and P3 are low for normal monitoring. Use bounded I²C operations. A failed read, stale sample or failed output verification goes to `BG_CONTROL_UNAVAILABLE`. Never substitute a zero input byte for a failed read.
@@ -37,7 +39,7 @@ An equipped unit that loses the Pico rail reports the following object.
 
 The same status on a fresh serial-only unit has both flags false and zero faults. The dashboard should keep its four RS-232 controls when the AVR is online, hide unusable USB ports, show **USB not detected** and alert only on a fault or a mismatch with expected inventory. Count one alert per outage. The per-boot rising-edge counter also exposes an outage that cleared while LTE was offline. A stale device heartbeat means the appliance is unreachable, so the dashboard cannot infer a new USB failure.
 
-## Local control frames
+### Local control frames
 
 Pass these ten-byte payloads only through the UART control channel. Never scan terminal data for a matching pattern. Start link tests at 115200 8N1. Four 115200 streams need 460800 baud in one direction before framing. Test a 1 Mbaud link, bounded queues and per-port loss reporting before promising concurrent capture. Queue control traffic ahead of bulk console data.
 
@@ -55,9 +57,17 @@ The startup grace is 1 s from the first trusted opportunity to switch on. After 
 
 For an authorized cold restart or a retry after absence, call `bg_usb_request_cycle` from the monitor owner. Stop USB writers first. The next poll isolates the link and requests power off. Both P4 and P0 must read low for 2 s continuously before restart. A high sample or loss of readback restarts the dwell. Fault clearance also requires this discharge sequence. P0 cannot prove that hub DC is off. Validate this interval against [TP9, TP10 and TP12](../hardware/README.md#shared-usb-power). Require a fresh challenge and report actual hub recovery separately.
 
+## OLED panel
+
+The [panel component](components/panel/include/bg_panel.h) selects the [status pages](../docs/rack.md) and draws the run icon and locator border. Walter still needs the text renderer, SSD1306 driver, health task and authenticated command transport.
+
+1. Zero-initialize `bg_panel_t` at each boot. From one display task, call `bg_panel_view` several times a second with monotonic uptime and the timestamp of the last successful [Walter health check](../docs/watchdog.md#recovery-policy). Use zero until the first check. The display never feeds the watchdog. A stale timestamp stops the icon even if screen refresh continues.
+2. On an authorized, deduplicated **Identify** or **Cancel** request, call `bg_panel_identify` once with the requested state and current uptime. Leave identification state in RAM. A lost connection must not extend the timeout.
+3. Compose a fresh frame for the returned page. For `BG_PANEL_IDENTIFY`, brighten the display and center the locally stored unit ID. Otherwise restore normal contrast. Call `bg_panel_overlay` last, then send the frame over I²C with a bounded deadline. Report an unavailable display if writes fail. Keep USB control, serial collection and watchdog supervision independent.
+
 ## Run the host tests
 
-From the repository root, run the same C code used by the ESP-IDF component.
+From the repository root, run the same C code used by both ESP-IDF components.
 
 ```sh
 mkdir -p build
@@ -66,4 +76,9 @@ cc -std=c11 -Wall -Wextra -Werror -pedantic \
   firmware/components/usb_monitor/bg_usb_monitor.c \
   firmware/tests/test_usb_monitor.c -o build/test_usb_monitor
 ./build/test_usb_monitor
+cc -std=c11 -Wall -Wextra -Werror -pedantic \
+  -Ifirmware/components/panel/include \
+  firmware/components/panel/bg_panel.c \
+  firmware/tests/test_panel.c -o build/test_panel
+./build/test_panel
 ```

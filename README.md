@@ -2,13 +2,13 @@
 
 A cellular console with four RS-232 jacks and an optional USB host for recovering remote network equipment when the site’s firewall, switch or Internet connection is down.
 
-![1598BBBK front and rear panels with an external Waveshare hub on a common rack shelf](docs/images/panel-1.png)
+![BaudGuard A9 concept on a 1U shelf with a printed bezel and a separate Waveshare hub](docs/images/baudguard-1u-a9.png)
 
-**Rev A8 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 12 V face the rear. Both leads for the external Waveshare hub exit between 12 V and ETH through a split rear grip. All builds share the same front panel with OLED, PAGE, RUN, FIND and an optional LTE antenna.
+**Rev A9 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 12 V face the rear. Both leads for the external Waveshare hub exit between 12 V and ETH through a split rear grip. The only front openings are the OLED window and an optional LTE antenna connection. The display cycles through status screens and doubles as a remote locator.
 
-[Panel and top view · US Letter at 100%](docs/BaudGuard-A8-fit.pdf) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf)
+[Panel and top view · US Letter at 100%](docs/BaudGuard-A9-fit.pdf) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf)
 
-**Placement only.** The 140.5 × 167 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and an OLED recess. Routing and physical fit tests are pending. The USB monitor has host tests. Ethernet, display and cloud behavior are design targets.
+**Placement only.** The 140.5 × 167 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and an OLED recess. Routing and physical fit tests are pending. Host tests cover USB monitoring, OLED page rotation, the run icon and the locator border. Ethernet, the OLED driver and cloud control still need integration.
 
 [US Letter PDF · 8½ × 11](hardware/BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
 
@@ -24,12 +24,12 @@ The [USB monitor](firmware/README.md) requests shared power, checks the module�
 
 | One unit | Estimated USD |
 | --- | ---: |
-| Serial-only electronics including Walter, antenna, OLED and SRAM | $164.27 |
-| Electronics with Pico 2, hub, converter and cables | $226.11 |
-| Electronics with both USB and Ethernet | $253.35 |
-| Desktop unit with bare PCB, Hammond case and panel hardware, reusing a suitable 12 V supply | $286.24 |
-| Desktop unit including a new adapter and cord | $309.64 |
-| Rack unit including new power supply, cord, 1U shelf and restraints | $364.83 |
+| Serial-only electronics including Walter, antenna, OLED and SRAM | $163.50 |
+| Electronics with Pico 2, hub, converter and cables | $225.34 |
+| Electronics with both USB and Ethernet | $252.58 |
+| Desktop unit with bare PCB, Hammond case and panel hardware, reusing a suitable 12 V supply | $285.47 |
+| Desktop unit including a new adapter and cord | $308.87 |
+| Rack unit including new power supply, cord, 1U shelf and restraints | $364.06 |
 
 Desktop and rack totals include both options. Subtract $61.84 to omit USB or $27.24 to omit Ethernet. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier pricing from allowances. The complete build exceeds the original $150 bench target, so start by validating a single port with borrowed hardware.
 
@@ -63,17 +63,17 @@ flowchart LR
   host <-->|Direct USB cable| hub
   hub <-->|USB serial| rack
   avr <-->|SPI| ram[512 KiB serial SRAM]
-  radio --> screen[OLED, RUN and FIND]
+  radio --> screen[OLED status and locator]
   temp[Temperature sensor] --> radio
 ```
 
-The AVR handles the four serial ports and their buffers only. Walter drives the panel LEDs and display, reads temperature and manages the LTE connection. During a Walter reboot the panel stops updating, but an AVR that stays powered can continue collecting bytes until its buffers fill.
+The AVR handles the four serial ports and their buffers only. Walter drives the display, reads temperature and manages the LTE connection. During a Walter reboot the panel stops updating, but an AVR that stays powered can continue collecting bytes until its buffers fill.
 
 **LTE remains the cloud uplink.** The separate rear ETH jack defaults off. Its proposed use is to reach specific management targets on site. No forwarding, bridging, Wi-Fi, USB networking or automatic failover. J5–J8 stay RS-232 only. If LTE drops, local capture continues within buffer capacity. See the [network boundary](docs/recovery.md#network-boundary).
 
 Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
 
-## Schematics · Rev A8
+## Schematics · Rev A9
 
 Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. All eleven sheets print in landscape. Use the [US Letter PDF](hardware/BaudGuard-Letter.pdf) for 8½ × 11 inch paper or the [full-size ANSI B PDF](hardware/BaudGuard.pdf) for 11 × 17 inch paper. Select actual size in the print dialog. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
 
@@ -111,7 +111,7 @@ J5 through J8 all receive on pin 3, transmit on pin 6 and use pins 4 and 5 for g
 
 ### 07 · [Display and sensors](hardware/Panel.kicad_sch)
 
-Walter drives the OLED, RUN heartbeat and FIND locator. Walter reads the page button and TMP75B sensor and uses the AVR byte counters for the OLED activity page.
+The [OLED](docs/rack.md) shows a small triangle that alternates between solid and outline as Walter makes progress. An **Identify** request highlights the unit with a pulsing border for up to 60 seconds. The display shares I²C with the TMP75B. Walter reads the AVR byte counters for serial activity.
 
 ![Display and sensors schematic](docs/images/sheet-7.png)
 
@@ -140,6 +140,8 @@ Solder the WIZ850io pins directly to J15 and J16 to clear the lid. It uses Walte
 ![WIZ850io power, SPI and reset](docs/images/sheet-11.png)
 
 ## Placement and enclosure
+
+![Front and rear panel fit study with an external Waveshare hub](docs/images/panel-1.png)
 
 ![Top view of the 1598BBBK, mounting holes, SIM cutout and cable lanes to the external hub](docs/images/panel-2.png)
 
