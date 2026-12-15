@@ -9,7 +9,7 @@ BG-0042  LTE -97
 ACK 12s  28.4C >
 ```
 
-The [front panel](BaudGuard-A13-fit.pdf) has a 16 × 2 transflective LCD and an optional LTE connector. The [panel state machine](../firmware/README.md#character-lcd) rotates through four screens at five-second intervals. The overview is followed by network details, serial counters and a combined USB and Ethernet screen. Reserve the last cell for a custom run glyph. Dim the backlight at idle. Keep credentials, SIM identifiers and console text off the screen.
+The [front panel](BaudGuard-A14-fit.pdf) has a 16 × 2 transflective LCD and an optional LTE connector. The [panel state machine](../firmware/README.md#character-lcd) rotates through four screens at five-second intervals. The overview is followed by network details, serial counters and a combined USB and Ethernet screen. Reserve the last cell for a custom run glyph. Dim the backlight at idle. Keep credentials, SIM identifiers and console text off the screen.
 
 **Run icon.** The triangle alternates between solid and outline with each new Walter health check. If the display task still runs, the icon disappears after three seconds without progress. A frozen screen can retain an old frame. Look for movement to check local activity and use the cloud acknowledgement age to assess connectivity.
 

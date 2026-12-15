@@ -1,5 +1,5 @@
 (kicad_sch (version 20231120) (generator "eeschema") (uuid 203aa4c5-7553-5a2e-a0ec-0adfc011de9d) (paper "B")
-(title_block (title "Walter module and socket orientation") (date "2026-12-15") (rev "A13") (company "BaudGuard   /   LTE serial console") (comment 1 "ENGINEERING REVIEW     /     UNBUILT"))
+(title_block (title "Walter module and socket orientation") (date "2026-12-15") (rev "A14") (company "BaudGuard   /   LTE serial console") (comment 1 "ENGINEERING REVIEW     /     UNBUILT"))
 (lib_symbols (symbol "BG:C_V" (pin_numbers hide) (pin_names hide (offset 1.27))
  (in_bom yes) (on_board yes) (property "Reference" "C" (at 0.0000 6.3500 0) (effects (font (size 1.27 1.27) (bold yes))  )) (property "Value" "C_V" (at 0.0000 -6.3500 0) (effects (font (size 1.27 1.27) )  ))
  (symbol "C_V_0_1" (polyline (pts (xy 2.4130 0.6096)(xy -2.4130 0.6096)) (stroke (width 0.254) (type default)) (fill (type none)))(polyline (pts (xy 2.4130 -0.6096)(xy -2.4130 -0.6096)) (stroke (width 0.254) (type default)) (fill (type none))))

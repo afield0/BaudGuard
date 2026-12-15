@@ -1,6 +1,6 @@
 # Carrier and enclosure
 
-The [A13 electrical design](../hardware/README.md) records the current wiring, [priced BOM](../hardware/BOM.csv) and revision-specific checks.
+The [A14 electrical design](../hardware/README.md) records the current wiring, [priced BOM](../hardware/BOM.csv) and revision-specific checks.
 
 ## Candidate parts
 
@@ -9,7 +9,7 @@ The [A13 electrical design](../hardware/README.md) records the current wiring, [
 | Cellular and application CPU | Socketed [DPTechnics Walter](https://quickspot.io/datasheet/walter_datasheet.pdf), ESP32-S3 and Sequans GM02SP LTE-M | Start with P000000100, 16 MiB flash and 2 MiB PSRAM. Request a quote for P000000118 with 8 MiB PSRAM. Verify GPIO availability on both memory variants and test the intended SIM at a rack site. |
 | Serial processor | [AVR128DA48-I/PT](https://www.microchip.com/en-us/product/AVR128DA48), TQFP-48, 16 KiB SRAM | Check PORTMUX assignments for four TX/RX pairs, SPI client to Walter, SPI controller for SRAM, interrupt, UPDI, clock and spare pins together. |
 | Line drivers | Two TI [TRS3232E](https://www.ti.com/product/TRS3232E) dual transceivers | Four TX/RX pairs at 3.3 V logic. Use the selected part’s charge-pump capacitor values. Add connector-side protection and check grounding across rack equipment. |
-| [Optional USB host](../hardware/README.md#optional-usb-assembly) | Socketed Pico 2, external Waveshare USB-HUB-4U and direct OTG cable | Check [UART isolation, socket dimensions, power and host capacity](../hardware/README.md#usb-host-and-recovery-link). |
+| [Optional USB host](../hardware/README.md#optional-usb-assembly) | Socketed Pico 2, external Waveshare USB-HUB-4U and panel-mounted OTG socket | Check [UART isolation, socket dimensions, power and host capacity](../hardware/README.md#usb-host-and-recovery-link). |
 | [Management Ethernet](../hardware/README.md#management-ethernet) | Direct-solder WIZ850io on J15/J16, switched 3.3 V, second Walter SPI bus | Check the header stack, plug clearance, TP13 and polling under simultaneous serial load. |
 | Walter I²C | TCA9534 at 0x20, TCA6408A at 0x21 and [TMP75B](https://www.ti.com/product/TMP75B) at 0x48 | Check both 3.3 V bus segments. U22 drives the 5 V LCD in four-bit mode. |
 | Power | One regulated 9 V, 3.33 A adapter, protected input, separate system and USB buck converters and [two USB switches](../hardware/README.md#shared-usb-power), independent 3.3 V regulators | Walter alone specifies a 1 A peak at 5 V. Measure LTE transients with display and all ports active. Do not assume Walter’s auxiliary rail powers the whole carrier. Prevent USB backfeed. |
@@ -23,8 +23,8 @@ Prefer readily available, hand-solderable devices and avoid MAX-family dependenc
 - Keep ETH off by default. The same WIZ850io supports two proposed roles, management access or a temporary emergency Internet gateway. Use LTE for the cloud connection. No PoE. Walter’s integrated Wi-Fi stays disabled, including during provisioning and recovery. USB exposes no network interface. See the [network boundary](recovery.md#network-boundary).
 - Walter manages the [LCD status and locator](rack.md), temperature sampling, network sessions, extended history and updates. The [power LEDs](../hardware/README.md#power-indicators) and manual cycle button operate independently. Use a display module with onboard reset and 3.3 V I²C. Walter UART0 is dedicated to the USB host. Keep the LTE UART dedicated. IO17 and IO18 serve either AVR UPDI through U6 or Pico SWD through U13. Keep both gates closed until firmware selects the target. Avoid sharing boot messages with customer ports.
 - AVR firmware is limited to UART configuration, RX/TX, buffering and the host interface for these functions. Return per-port byte, overrun and drop counters to Walter. Use SPI with Walter as controller, AVR as client and a data-ready line. Define port, length, sequence, error flags and integrity check per frame. Limit burst sizes so one busy port cannot starve another.
-- Reserve USART0–3 for consoles and USART4 as a spare. A 1 Mbaud interprocessor link is an alternative to SPI if pin routing or AVR SPI service latency proves difficult. The [A13 port table](../hardware/README.md#capture-and-consoles) records the selected routes for testing.
-- Target 3-wire RS-232 TX, RX and ground, 9600 through 115200 baud, 8N1, independent speeds and explicit break support. No RTS/CTS, galvanic isolation or Ethernet on these connectors. Mark them **SERIAL**. Verify the A13 pinout against actual switch and firewall cables before publishing an adapter table. Check for unintended break or output during reset.
+- Reserve USART0–3 for consoles and USART4 as a spare. A 1 Mbaud interprocessor link is an alternative to SPI if pin routing or AVR SPI service latency proves difficult. The [A14 port table](../hardware/README.md#capture-and-consoles) records the selected routes for testing.
+- Target 3-wire RS-232 TX, RX and ground, 9600 through 115200 baud, 8N1, independent speeds and explicit break support. No RTS/CTS, galvanic isolation or Ethernet on these connectors. Mark them **SERIAL**. Verify the A14 pinout against actual switch and firewall cables before publishing an adapter table. Check for unintended break or output during reset.
 - Start with the internal 24 MHz clock. Reserve space for a 32.768 kHz tuning reference and appropriate load parts. Verify error over supply and rack temperatures before deciding whether to populate it.
 
 ## Buffer budget
@@ -44,21 +44,21 @@ Measure stack headroom under full duplex load. Walter formats both rows of LCD t
 
 Reserve capacity per port so that a noisy neighbor cannot erase another port’s history. Prioritize live input and current output over bulk history replay. Keep recent data on overflow and flag the gap with dropped-byte counts. For an armed reboot capture, preserve the beginning in Walter memory and explicitly mark any truncation. Avoid retaining console text in flash by default.
 
-A13 fits a [23AA04M](https://www.microchip.com/en-us/product/23aa04m) on the AVR’s second SPI bus. One 512 KiB chip gives four 128 KiB RX rings, about 11.4 seconds per port at 115200 8N1 before metadata. Revisit population after measuring the capture workload. Record usable payload after framing and bookkeeping. Keep AVR and SRAM powered across Walter resets. Neither RAM tier preserves data through power loss. Budget LTE uplink separately from local capture.
+A14 fits a [23AA04M](https://www.microchip.com/en-us/product/23aa04m) on the AVR’s second SPI bus. One 512 KiB chip gives four 128 KiB RX rings, about 11.4 seconds per port at 115200 8N1 before metadata. Revisit population after measuring the capture workload. Record usable payload after framing and bookkeeping. Keep AVR and SRAM powered across Walter resets. Neither RAM tier preserves data through power loss. Budget LTE uplink separately from local capture.
 
 A [MAX14830](https://www.analog.com/en/products/max14830.html) has four UARTs but a leadless package. Two [SC16IS752IPW](https://www.nxp.com/docs/en/data-sheet/SC16IS752_SC16IS762.pdf) chips in TSSOP are the fallback if maintaining AVR firmware costs too much. Their 64-byte RX FIFOs fill in about 5.6 ms at line rate. A 74HC4052 analog mux only captures the selected port.
 
 ## Mechanical constraints
 
-The enclosure is the **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**, black ABS with two removable aluminum end panels. The optional [Waveshare USB-HUB-4U](https://www.waveshare.com/wiki/USB-HUB-4U) mounts separately beside it. The carrier takes 9 V from the 3.33 A adapter and supplies regulated USB power to the hub through J13. A split grip between the rear 9 V input and ETH holds both hub leads. The same front insert accommodates every build.
+The enclosure is the **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**, black ABS with two removable aluminum end panels. The optional [Waveshare USB-HUB-4U](https://www.waveshare.com/wiki/USB-HUB-4U) mounts separately beside it. The carrier takes 9 V from the 3.33 A adapter and supplies regulated USB power to the hub through J13. A gland between the rear 9 V input and ETH holds the DC lead. USB-A sits above J1. The same front insert accommodates every build.
 
-[Panel and case study](BaudGuard-A13-fit.pdf) · [KiCad board](../hardware/BaudGuard.kicad_pcb) · [Placement print](../hardware/BaudGuard-placement.pdf) · [Copper layers](../hardware/BaudGuard-routing.pdf) · [Hammond drawing](https://www.hammfg.com/files/parts/pdf/1598BBBK.pdf?v=1697661944)
+[Panel and case study](BaudGuard-A14-fit.pdf) · [KiCad board](../hardware/BaudGuard.kicad_pcb) · [Placement print](../hardware/BaudGuard-placement.pdf) · [Copper layers](../hardware/BaudGuard-routing.pdf) · [Hammond drawing](https://www.hammfg.com/files/parts/pdf/1598BBBK.pdf?v=1697661944)
 
 ### Carrier and screws
 
-Print the two US Letter drawings at actual size. Compare the 50 mm scale with a ruler. Look down at the component side with the cable jacks at the top. All dimensions are in mm. Use the rear left PCB corner as (0, 0), corresponding to (70, 30) in KiCad. X runs right and Y runs toward the front.
+Print all three US Letter sheets at 100%. Sheet 3 includes enlarged details. Compare the 50 mm scale with a ruler. Look down at the component side with the cable jacks at the top. All dimensions are in mm. Use the rear left PCB corner as (0, 0), corresponding to (70, 30) in KiCad. X runs right and Y runs toward the front.
 
-| Feature | A13 nominal geometry |
+| Feature | A14 nominal geometry |
 | --- | --- |
 | Shell | 154.50 wide × 179 deep × 35 high. Internal space 145.21 × 168.80 × 30 |
 | Carrier | 140.50 × 160.50 × 1.60, centered across the 141.05 maximum width. Leave 0.90 at the rear and 7.40 at the front, measured to the inner panel faces |
@@ -76,15 +76,15 @@ Measure the loose 146 × 29 panel from its own left edge when looking at the out
 | Rear label | Carrier X | Panel X | Nominal center height | Footprint datum |
 | --- | ---: | ---: | ---: | --- |
 | 9 V DC, 3.33 A | 130.50 | 12.75 | 12.85 | J1 pin 1 at Y = 11.15 |
-| HUB 5V | 121.75 | 21.50 | 18.75 | J13 lead limited by U15, nearest the DC input |
-| HUB USB | 115.75 | 27.50 | 18.75 | Pico OTG lead, nearest ETH |
+| 5 V OUT | 118.75 | 24.50 | 14.25 | M8 gland for J13 lead limited by U15 |
+| USB HOST | 132.90 | 10.35 | 23.05 | USB-A socket in cradle above J1 |
 | ETH | 100.50 | 42.75 | 17.30 | J15/J16 pin 1 at Y = 6.40 |
 | S1 | 78.00 | 65.25 | 13.08 | J5 pin 1 at Y = 5.06 |
 | S2 | 57.75 | 85.50 | 13.08 | J6 |
 | S3 | 37.50 | 105.75 | 13.08 | J7 |
 | S4 | 10.10 | 133.15 | 13.08 | J8 |
 
-[Amphenol's panel drawing, page 3](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2089/PCN-C1298-Generic-RJHSE-538X.pdf#page=3) places the inside panel face 2.04 behind the nose of each serial jack. Check that the springs compress, latches release and plug boots clear the panel. The [PJ-102AH](https://www.sameskydevices.com/product/resource/pj-102ah.pdf#page=2) front is nominally flush with the outside. Fit a trial rear plate before cutting the aluminum. Distinguish ETH clearly from S1–S4 and blank ETH when omitted.
+[Amphenol's panel drawing, page 3](https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/2089/PCN-C1298-Generic-RJHSE-538X.pdf#page=3) places the inside panel face 2.04 behind the nose of each serial jack. Check that the springs compress, latches release and plug boots clear the panel. The [PJ-102AH](https://www.sameskydevices.com/product/resource/pj-102ah.pdf#page=2) front is nominally flush with the outside. Use the [printed rear plate](../hardware/panel/README.md) in place of the aluminum blank. Distinguish ETH clearly from S1–S4 and blank ETH when omitted.
 
 Solder the [WIZ850io](https://media.soselectronic.com/KatList/Wiznet/WIZ850io.pdf#page=10) directly through J15 and J16, with the jack toward the rear. The 23 × 25 board starts at X = 89, Y = 0. Its jack projects 2.70 beyond the board. Module J1 pin 1 lands at (90.34, 6.40) and J2 pin 1 at (110.66, 6.40). Check the module revision against [WIZnet CAD](https://docs.wiznet.io/assets/files/wiz850io_sch_v110-ec1c257b62d9727b8fb2f0489c17c87e.zip).
 
@@ -105,12 +105,12 @@ With power disconnected, fold the attached 52 ± 2 long, 17 wide flex toward the
 
 ### Rear hub leads
 
-The [fit drawing](BaudGuard-A13-fit.pdf) shows a **12 × 8 mm split grip** centered at X = 24.50 on the rear panel. Its two cable centers are 6 mm apart. Treat these as trial dimensions. Measure the jackets, boots and retention hardware before making the panel. The WIZ850io board ends at carrier X = 112 and the DC jack body begins at 126. Within that 14 mm gap the grip spans 112.75–124.75. Limit its inward projection to 5 mm from the inside face so it ends at Y = 4.10 ahead of H2.
+The [panel detail on sheet 3](BaudGuard-A14-fit.pdf#page=3) shows the **captive 5 V output and removable USB connection**. Use the [test print and assembly guide](../hardware/panel/README.md) to check the parts before printing the full insert. Omit both openings on builds without USB.
 
-1. Use a removable top key in the rear insert so the terminated cables can drop in from the edge. Restore the panel lip with the key and secure both jackets independently. Keep the grip edges smooth. Omit the opening when USB is absent.
-2. Install the carrier screws before fitting the leads. At H2 the jacket centers are 12.40 above the PCB. With Ø4 jackets and a 3 mm screw head, nominal gaps are 7.40 above the head and 3.50 below the lid boss. Check sag, compression and screw access with the actual parts. Release and lift the leads before servicing H2.
-3. The [Pico 2](https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf#page=8) faces the rear. J10 is on the left, J11 on the right and DEBUG at the front end of the module. Its USB end is 94.90 from the panel's inner face. The OTG overmold has a 13.5 × 34 reserve at X = 109–122.50, Y = 59–93. Use a flexible pigtail long enough to keep the USB-A connection outside the case.
-4. J13 faces the rear with pin 1 (+5 V) on the right in top view. Dress the pair from X = 131 toward X = 121.75 alongside the OTG cable. Keep it clear of U3 and the hot input parts. The [U15 hub switch](../hardware/README.md#shared-usb-power) sits at X = 105, Y = 78.50. Check the OTG plug against C54 and the routed cable against C53. On Ethernet builds check underside capacitor clearance beneath J16. Allow for the underside parts near U20 and U21. Check the height of the upright Murata module above its soldered leads and the lateral clearance between U21 and the OTG plug.
+1. The WIZ850io ends at carrier X = 112 and the DC jack starts at 126. Keep the nut flats vertical. The PCB reserves X = 112.30–125.20 to Y = 4.20 for the nut, then X = 114.25–123.25 to Y = 5.10 for the thread. Check the actual locknut, washer compression and Ethernet socket.
+2. Install H2 before routing the 4 mm jacket over it. The lead center is 7.90 above the board. A 3 mm screw head leaves 2.90 below the jacket and the lid boss leaves 8.00 above it. Dress the lead toward X = 121.75, then to J13 at X = 131. Keep it clear of U3, Q10/Q11 and D2. Lift the cable before servicing H2.
+3. The rear-facing [Pico 2](https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf#page=8) USB end is 94.90 from the panel’s inner face. Reserve X = 109–122.50, Y = 59–93 for its plug. Route the USB cable above the DC lead toward the socket, 17.15 mm to the side of the Pico centerline. Clear the lid boss and avoid tension at the Micro-B plug. Check C53, C54 and the height of U21. On Ethernet builds check underneath J16 as well.
+4. J13 faces the rear. Pin 1 on the right in top view supplies switched +5 V from [U15](../hardware/README.md#shared-usb-power). Pin 2 is ground. Label the cable **5 V HUB ONLY** at the plug. The plug can also fit the 9 V input.
 
 Secure the 86 × 47.8 × 27.6 hub beside the case with its four ports accessible. Attach the A-to-B lead to its upstream USB-B socket and the switched J13 pigtail to the DC jack. Leave the hub adapter unplugged. Verify the [USB power budget and discharge tests](../hardware/README.md#shared-usb-power). For a rack installation, use a low-profile no-lip 1U shelf without feet. Check the shelf and retention hardware within 44.45 mm. Allow a service loop at the rear and measure voltage at the hub with the final cable length. The shelf supports both units. Leave the SIM accessible by sliding the case out.
 

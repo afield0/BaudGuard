@@ -1,4 +1,4 @@
-"""Render the A13 carrier with KiCad 9. Never save over the layout."""
+"""Render the A14 carrier with KiCad 9. Never save over the layout."""
 
 import argparse
 import math
@@ -132,7 +132,7 @@ def main():
             width, height = (1960, 1500) if angle else (2100, 2460)
             if args.preview:
                 width, height = width * 2 // 5, height * 2 // 5
-            image = (Path.cwd() if args.preview else OUT) / f"pcb-a13-{view}.png"
+            image = (Path.cwd() if args.preview else OUT) / f"pcb-a14-{view}.png"
             source = temp / ("carrier.kicad_pcb" if angle else "bare.kicad_pcb")
             subprocess.run(["kicad-cli", "pcb", "render", "--background", "opaque",
                             "--quality", "basic",

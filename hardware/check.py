@@ -1,4 +1,4 @@
-"""Check the A13 KiCad design and price sheet. Optionally plot the README images."""
+"""Check the A14 KiCad design and price sheet. Optionally plot the README images."""
 
 import argparse
 import csv
@@ -60,6 +60,12 @@ def check_bom(design):
     seen = set()
     costs = Counter()
     lcd_count = 0
+    hub_wiring = {
+        "Adafruit 1099": "Pico Micro-B to captive USB-A",
+        "Tensility 10-02222": "J13 to hub",
+        "Adam Tech CG-P-M8-1.25": "Rear panel / J13",
+    }
+    wiring_count = Counter()
     with (HERE / "BOM.csv").open(newline="", encoding="utf-8") as source:
         for row in csv.DictReader(source):
             refs = row["References"].split()
@@ -73,6 +79,10 @@ def check_bom(design):
             if group == "Modules" and part == "NHD-02161Z-FSY-YBW-C":
                 require(row["Footprint or connection"].startswith("J9 /"), "Check LCD attachment")
                 lcd_count += qty
+            if part in hub_wiring:
+                require(group == "USB option" and row["Footprint or connection"] == hub_wiring[part],
+                        f"Check USB harness connection for {part}")
+                wiring_count[part] += qty
             if group == "Supply":
                 require(row["Footprint or connection"] == "J1"
                         and part == "MEAN WELL NGE30U09-P1J 9 V 3.33 A",
@@ -105,6 +115,7 @@ def check_bom(design):
                 dnp = component.find("property[@name='dnp']") is not None
                 require(dnp == (group == "DNP"), f"Population changed on {ref}")
             require(" / ".join(values) == row["Schematic values"], f"Check values for {refs}")
+    require(wiring_count == Counter(hub_wiring.keys()), "Check rear USB harness quantities")
     require(lcd_count == 1, "Include one Newhaven LCD")
     require(seen == parts.keys(), f"Missing references {parts.keys() - seen}")
     print(f"{len(seen)} schematic references accounted for")
@@ -453,9 +464,9 @@ def check_case(board, temp, pico_x):
                 f"Missing copper keepout for {name}")
 
     for name, extent in {
-        "Rear split hub insert": (112.75, 0, 124.75, 5),
-        "Rear OTG cable and plug": (109, 15.7, 122.5, 93),
-        "Rear hub 5V lead": (119, 15.7, 136, 63),
+        "M8 hub gland": (112.3, 0, 125.2, 5.1),
+        "Pico OTG plug and bending space": (109, 15.7, 122.5, 93),
+        "Rear hub 5V lead": (116, 15.7, 136, 63),
     }.items():
         zone = next((z for z in zones if f'(name "{name}")' in z), "")
         require("(footprints not_allowed)" in zone, f"Missing footprint keepout for {name}")
@@ -463,11 +474,16 @@ def check_case(board, temp, pico_x):
         require(coords, f"Missing boundary for {name}")
         xs, ys = zip(*[(round(float(x) - 70, 3), round(float(y) - 30, 3)) for x, y in coords])
         require((min(xs), min(ys), max(xs), max(ys)) == extent, f"Check keepout for {name}")
-        if name == "Rear split hub insert":
-            # The two channels are on 6 mm centers. Rear view mirrors carrier X.
+        if name == "M8 hub gland":
+            # The wide nut ends at Y 3.4. Only the M8 thread projects past 4.2.
+            require(set(zip(xs, ys)) == {(x, y) for y, ends in (
+                (0, (112.3, 125.2)), (4.2, (112.3, 114.25, 123.25, 125.2)),
+                (5.1, (114.25, 123.25))) for x in ends}, "Check M8 nut and thread clearance")
             center = (min(xs) + max(xs)) / 2
-            require(center - 3 == pico_x and 143.25 - center == 24.5,
-                    "Align the rear split grip with the Pico and rear panel")
+            require(143.25 - center == 24.50 and min(xs) > 112 and max(xs) < 126,
+                    "Gland must fit between WIZ850io and J1")
+        if name == "Pico OTG plug and bending space":
+            require((min(xs) + max(xs)) / 2 == pico_x, "Align boot with Pico USB")
 
     # Sample the KiCad 9 profile. DRC checks closed contours and copper clearance.
     points = set()
@@ -519,9 +535,9 @@ def plot_layout(temp):
     subprocess.run(["kicad-cli", "pcb", "export", "pdf", "--mode-single", "--theme", "baudguard",
                     "-l", "B.Cu,F.Cu,F.Silkscreen,Edge.Cuts", "-o", pdf, "BaudGuard.kicad_pcb"],
                    check=True, cwd=HERE, env={**os.environ, "KICAD_CONFIG_HOME": str(temp)})
-    # A13 starts at (70, 30) mm. Include a 6 mm margin at 15 pixels per mm.
+    # A14 starts at (70, 30) mm. Include a 6 mm margin at 15 pixels per mm.
     run("pdftocairo", "-png", "-singlefile", "-r", "381", "-x", "960", "-y", "360",
-        "-W", "2288", "-H", "2588", pdf, HERE.parent / "docs/images/pcb-a13-layout")
+        "-W", "2288", "-H", "2588", pdf, HERE.parent / "docs/images/pcb-a14-layout")
 
 
 def main():
@@ -545,7 +561,7 @@ def main():
         check_connections(design)
         check_bom(design)
         check_board(Path(temp))
-        check_paper(HERE.parent / "docs/BaudGuard-A13-fit.pdf", 2, 792, 612)
+        check_paper(HERE.parent / "docs/BaudGuard-A14-fit.pdf", 3, 792, 612)
         if args.render:
             placement = HERE / "BaudGuard-placement.pdf"
             views = []

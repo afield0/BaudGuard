@@ -1,10 +1,11 @@
-# BaudGuard A13 assembly and bench checklist
+# BaudGuard A14 assembly and bench checklist
 
 **All physical tests are pending. Use 9 V, 3.33 A regulated, center positive.** Label J1 and the plug. Never apply this adapter to the 5 V A11. Keep the old 12 V adapter away. Record board lot, adapter, cable lengths, loads, ambient temperature and scope captures.
 
 ## Before ordering
 
-- [ ] Print the [fit study](BaudGuard-A13-fit.pdf) and [placement views](../hardware/BaudGuard-placement.pdf) at actual size. Verify the scale bars on the [copper plots](../hardware/BaudGuard-routing.pdf). Check screw access, H2 cable routing, J13 polarity, Pico plug, SIM travel, LCD window and both sides of J16.
+- [ ] Print the [fit study](BaudGuard-A14-fit.pdf) and [placement views](../hardware/BaudGuard-placement.pdf) at actual size. Verify the scale bars on the [copper plots](../hardware/BaudGuard-routing.pdf). Check screw access, H2 cable routing, J13 polarity, Pico plug, SIM travel, LCD window and both sides of J16.
+- [ ] Print the [rear test section and shim](../hardware/panel/README.md). Check the nut recess, 4 mm jacket retention and USB-A molding. Fit both plugs, test socket retention and verify the adapter reaches the Pico with the lid closed. Confirm that the 5 V lead reaches the hub before shortening it.
 - [ ] Review the [input and switch paths](../hardware/README.md#electrical-review) against the actual part drawings and first-pin marks. Confirm copper weight, layer order, mask registration and via tenting. Check current capacity at the jack, fuse, MOSFET pins, switch necks and ground returns.
 - [ ] Confirm F1 is a 1206 0466005.NR, U3 is the standard LM74502 and R71/R72 are 86.6 kΩ and 10 kΩ at 0.1%. Check U20 is the N version. Verify the pin 1 marks on both modules against the manufacturer drawings.
 - [ ] For USB, check U21 C72 lead fit on a coupon. Verify 1.70 mm pitch and 0.94 mm finished holes within Murata’s tolerance, pad annular rings, body clearance to C53 and the OTG lead, and height with the lid closed. Check the standard module with pin 1 open and both 523 Ω resistors fitted. Confirm the parallel 261.5 Ω value before installing U21.

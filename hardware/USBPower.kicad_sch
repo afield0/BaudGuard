@@ -1,5 +1,5 @@
 (kicad_sch (version 20231120) (generator "eeschema") (uuid 52b65795-9628-5f76-95cf-09bff60f8ea4) (paper "B")
-(title_block (title "Switched power for the Pico and hub") (date "2026-12-15") (rev "A13") (company "BaudGuard   /   LTE serial console") (comment 1 "ENGINEERING REVIEW     /     UNBUILT"))
+(title_block (title "Switched power for the Pico and hub") (date "2026-12-15") (rev "A14") (company "BaudGuard   /   LTE serial console") (comment 1 "ENGINEERING REVIEW     /     UNBUILT"))
 (lib_symbols (symbol "BG:OKR_T3_W12_C"  (pin_names  (offset 1.27))
  (in_bom yes) (on_board yes) (property "Reference" "U" (at 0.0000 6.3500 0) (effects (font (size 1.27 1.27) (bold yes))  )) (property "Value" "OKR_T3_W12_C" (at 0.0000 -6.3500 0) (effects (font (size 1.27 1.27) )  ))
  (symbol "OKR_T3_W12_C_0_1" (rectangle (start -15.2400 24.1300) (end 15.2400 -24.1300) (stroke (width 0.254) (type default)) (fill (type background))))
@@ -322,7 +322,7 @@
 (text "U21 stays live at TP9 while P4 is low. P4 gates the two outputs." (at 19.0500 144.7800 0) (effects (font (size 1.52 1.52)) (justify left)) (uuid 912dfdb4-8791-5bbd-9dec-7a8930f37025))
 (text "R47 holds both enables low at cold start. The TCA9534 retains P4 while Walter restarts." (at 19.0500 152.4000 0) (effects (font (size 1.52 1.52)) (justify left)) (uuid 749efc97-94a2-527c-bddc-112771c19736))
 (text "DC lead    /    5 V only" (at 265.4300 113.0300 0) (effects (font (size 1.93 1.93) (bold yes)) (justify left)) (uuid 8bf89e45-55c8-5d33-82a9-a8b6c326b52d))
-(text "J13 pin 1 positive. Verify the pigtail before connecting it." (at 265.4300 121.9200 0) (effects (font (size 1.52 1.52)) (justify left)) (uuid 161dd080-c49b-583f-9e99-f47bdc1211a9))
+(text "Pin 1 to center. Route round lead through M8 gland." (at 265.4300 121.9200 0) (effects (font (size 1.52 1.52)) (justify left)) (uuid 161dd080-c49b-583f-9e99-f47bdc1211a9))
 (text "Leave the hub wall adapter disconnected. Check backfeed." (at 265.4300 129.5400 0) (effects (font (size 1.52 1.52)) (justify left)) (uuid 05d10621-4885-560f-931a-0fa7fca9526f))
 (text "D24 indicates voltage at the jack. R74 bleeds the rail." (at 265.4300 137.1600 0) (effects (font (size 1.52 1.52)) (justify left)) (uuid db3ed7d9-85d3-50b2-bc7c-6110ecef4d6e))
 

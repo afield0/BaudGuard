@@ -9,7 +9,7 @@
 	(paper "A")
 	(title_block
 		(date "2026-12-15")
-		(rev "A13")
+		(rev "A14")
 	)
 	(layers
 		(0 "F.Cu" signal)
@@ -63461,16 +63461,6 @@
 		(uuid "08017b03-66f6-4951-b264-35fe4555565e")
 	)
 	(gr_line
-		(start 191.75 45.65)
-		(end 191.75 52)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "Dwgs.User")
-		(uuid "0bf609d5-4454-4330-8119-206a7507839a")
-	)
-	(gr_line
 		(start 192.5 89)
 		(end 192.5 123)
 		(stroke
@@ -63541,16 +63531,6 @@
 		(uuid "36f94473-0b87-4b04-94f5-de70c8c32804")
 	)
 	(gr_line
-		(start 185.75 45.65)
-		(end 185.75 52)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "Dwgs.User")
-		(uuid "38823f43-da29-45ca-9418-e7e51b8400ae")
-	)
-	(gr_line
 		(start 175.25 175)
 		(end 175.25 124)
 		(stroke
@@ -63559,26 +63539,6 @@
 		)
 		(layer "Dwgs.User")
 		(uuid "4a500c7e-6caa-489f-8127-924430b0ea95")
-	)
-	(gr_line
-		(start 194.75 30)
-		(end 194.75 34.1)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "Dwgs.User")
-		(uuid "5ad55e67-7279-42cf-a2e2-23b9fc35af19")
-	)
-	(gr_line
-		(start 190.75 49)
-		(end 191.75 47)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "Dwgs.User")
-		(uuid "8205a4d7-22d9-48ae-a860-e83949a65a2e")
 	)
 	(gr_circle
 		(center 93.05 41.18)
@@ -63612,16 +63572,6 @@
 		(uuid "915678d0-09b8-4560-a695-8863394104ff")
 	)
 	(gr_line
-		(start 194.75 34.1)
-		(end 182.75 34.1)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "Dwgs.User")
-		(uuid "9371323c-b973-4820-9c74-ff76c5393926")
-	)
-	(gr_line
 		(start 113.1 118)
 		(end 137.9 118)
 		(stroke
@@ -63640,16 +63590,6 @@
 		)
 		(layer "Dwgs.User")
 		(uuid "983026db-0ff9-4e31-a37d-ec1cd32c19ea")
-	)
-	(gr_line
-		(start 184.75 49)
-		(end 185.75 47)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "Dwgs.User")
-		(uuid "99726098-e8d8-4c1d-b58e-6ed9a2cb94df")
 	)
 	(gr_line
 		(start 159 55)
@@ -63745,36 +63685,6 @@
 		(uuid "c0978d16-ed59-4606-8db9-ae71a5a9ac6d")
 	)
 	(gr_line
-		(start 192.75 49)
-		(end 191.75 47)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "Dwgs.User")
-		(uuid "c721d63d-3f07-4e07-80eb-b7567d06b290")
-	)
-	(gr_line
-		(start 186.75 49)
-		(end 185.75 47)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "Dwgs.User")
-		(uuid "ca6e1b7b-3753-46ee-b265-c5927a48fb45")
-	)
-	(gr_line
-		(start 185.75 34.1)
-		(end 185.75 36.6)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "Dwgs.User")
-		(uuid "cc59956a-e267-4a35-bad5-f74fee2979d4")
-	)
-	(gr_line
 		(start 137.9 124)
 		(end 113.1 124)
 		(stroke
@@ -63783,26 +63693,6 @@
 		)
 		(layer "Dwgs.User")
 		(uuid "cf2963e0-98c3-4b3c-9032-29a0c6e8fc53")
-	)
-	(gr_line
-		(start 182.75 34.1)
-		(end 182.75 30)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "Dwgs.User")
-		(uuid "d29f3ac2-584f-4101-b7fd-7ad30e22c113")
-	)
-	(gr_line
-		(start 182.75 30)
-		(end 194.75 30)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "Dwgs.User")
-		(uuid "d4f78d6b-3f1c-4482-af58-e2d727e8f3f9")
 	)
 	(gr_line
 		(start 113.1 69)
@@ -63833,16 +63723,6 @@
 		)
 		(layer "Dwgs.User")
 		(uuid "de039fd1-abd5-47e2-ba42-4c5e17f15fe4")
-	)
-	(gr_line
-		(start 191.75 34.1)
-		(end 191.75 36.6)
-		(stroke
-			(width 0.15)
-			(type default)
-		)
-		(layer "Dwgs.User")
-		(uuid "de9ec31b-698c-4b23-80e1-8f580ebefc47")
 	)
 	(gr_line
 		(start 182 55)
@@ -64161,6 +64041,121 @@
 		)
 		(layer "Edge.Cuts")
 		(uuid "fbbd66b5-b33b-4180-b90d-3c36b97a46ca")
+	)
+	(gr_text "5 V OUT"
+		(at 188.75 23 0)
+		(effects (font (size 1.15 1.15) (thickness 0.17)))
+		(layer "Dwgs.User")
+		(uuid "6bbadf79-c94e-5dd9-bb6c-7bdb282a17ef")
+	)
+	(gr_text "M8"
+		(at 188.75 26.5 0)
+		(effects (font (size 1.15 1.15) (thickness 0.17)))
+		(layer "Dwgs.User")
+		(uuid "5837c728-6d9f-5b22-a6aa-762f7c909edc")
+	)
+	(gr_text "USB-A"
+		(at 202.9 23 0)
+		(effects (font (size 1.15 1.15) (thickness 0.17)))
+		(layer "Dwgs.User")
+		(uuid "1d99092f-2e31-56b2-8a07-d7e7cd0cf120")
+	)
+	(gr_text "OVER 9 V"
+		(at 202.9 26.5 0)
+		(effects (font (size 1.15 1.15) (thickness 0.17)))
+		(layer "Dwgs.User")
+		(uuid "04fe2ad0-f5ee-529d-a04a-d431899a4217")
+	)
+	(gr_line
+		(start 182.3 30)
+		(end 195.2 30)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "83e98a30-7259-5e51-ac0e-e1f0f22fb7f0")
+	)
+	(gr_line
+		(start 182.3 30)
+		(end 182.3 35.1)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "2b69e7d2-de56-5757-8b27-f2ef28b99cc2")
+	)
+	(gr_line
+		(start 195.2 30)
+		(end 195.2 35.1)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "0a9508f5-27f3-5a93-8f82-8671b0be80ce")
+	)
+	(gr_line
+		(start 182.3 35.1)
+		(end 195.2 35.1)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "d5db9217-156d-57e9-9fca-ea8f7a7c75d7")
+	)
+	(gr_line
+		(start 194.5 30)
+		(end 211.3 30)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "8d7d482a-602a-5c8a-af3c-3c62367b34f6")
+	)
+	(gr_line
+		(start 194.5 30)
+		(end 194.5 53.3)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "08f2d9d1-532b-5cec-b588-60777f3d9ccf")
+	)
+	(gr_line
+		(start 211.3 30)
+		(end 211.3 53.3)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "6b04deb8-a6ce-59c2-9ef9-655abdcadb8c")
+	)
+	(gr_line
+		(start 194.5 53.3)
+		(end 211.3 53.3)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "2e63d1d2-5c16-5aab-b1ca-ce44072bb5a3")
+	)
+	(gr_line
+		(start 188.75 35.1)
+		(end 188.75 36.65)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "d23f2c73-1bf0-570b-b280-5f0c9b7d3047")
+	)
+	(gr_line
+		(start 188.75 45.7)
+		(end 191.75 52)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "81437ab5-8070-5128-b0d2-463bc67f479e")
+	)
+	(gr_line
+		(start 202.9 53.3)
+		(end 202.9 58)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "e543c217-a3c4-5f46-9341-6dfc573849ff")
+	)
+	(gr_line
+		(start 202.9 58)
+		(end 185.75 83)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "dd1e21da-84c3-5888-b416-467ea75b6af3")
+	)
+	(gr_line
+		(start 185.75 83)
+		(end 185.75 89)
+		(stroke (width 0.15) (type dash))
+		(layer "Dwgs.User")
+		(uuid "d5c309ff-d9df-5d1c-a463-97b7b9a1d15b")
 	)
 	(gr_text "S3"
 		(at 107.5 43.64 0)
@@ -64503,7 +64498,7 @@
 			)
 		)
 	)
-	(gr_text "REV A13   /   PROTOTYPE"
+	(gr_text "REV A14   /   PROTOTYPE"
 		(at 111 187.3 0)
 		(layer "F.SilkS")
 		(uuid "f8463f2b-123e-407b-a8d5-2bf3578e8cff")
@@ -65133,17 +65128,6 @@
 			)
 		)
 	)
-	(gr_text "USB   5V"
-		(at 188.75 26.85 0)
-		(layer "Dwgs.User")
-		(uuid "52a90cf7-db2f-4a37-a72a-986052e533ce")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
-	)
 	(gr_text "28 x 32   R2"
 		(at 125.5 135 0)
 		(layer "Dwgs.User")
@@ -65210,17 +65194,6 @@
 			)
 		)
 	)
-	(gr_text "USB"
-		(at 185.75 54 0)
-		(layer "Dwgs.User")
-		(uuid "6e191445-f74f-49b5-ae51-1359fb185819")
-		(effects
-			(font
-				(size 1.05 1.05)
-				(thickness 0.1575)
-			)
-		)
-	)
 	(gr_text "ANTENNA"
 		(at 125.5 121 0)
 		(layer "Dwgs.User")
@@ -65265,18 +65238,7 @@
 			)
 		)
 	)
-	(gr_text "HUB"
-		(at 188.75 23 0)
-		(layer "Dwgs.User")
-		(uuid "a59cffd9-4a1c-4597-a61a-bdf829e91e26")
-		(effects
-			(font
-				(size 1.65 1.65)
-				(thickness 0.247499)
-			)
-		)
-	)
-	(gr_text "BAUDGUARD   /   A13   /   HAMMOND 1598BBBK   /   140.5 x 160.5 mm"
+	(gr_text "BAUDGUARD   /   A14   /   HAMMOND 1598BBBK   /   140.5 x 160.5 mm"
 		(at 140.25 16 0)
 		(layer "Dwgs.User")
 		(uuid "abe030a5-a7d9-4e6b-b2d0-000564af634d")
@@ -65284,17 +65246,6 @@
 			(font
 				(size 2.12 2.12)
 				(thickness 0.318)
-			)
-		)
-	)
-	(gr_text "9 V DC"
-		(at 200.5 23 0)
-		(layer "Dwgs.User")
-		(uuid "b5350c67-ac8e-4b7a-8f7a-5cadf054e344")
-		(effects
-			(font
-				(size 1.65 1.65)
-				(thickness 0.247499)
 			)
 		)
 	)
@@ -84431,7 +84382,7 @@
 		(net_name "")
 		(layers "F.Cu" "B.Cu" "In1.Cu" "In2.Cu")
 		(uuid "404fea1d-b382-468a-bf90-f309a8699152")
-		(name "Rear OTG cable and plug")
+		(name "Pico OTG plug and bending space")
 		(hatch edge 0.5)
 		(connect_pads
 			(clearance 0)
@@ -84531,7 +84482,7 @@
 		)
 		(polygon
 			(pts
-				(xy 189 45.7) (xy 194.5 45.7) (xy 194.5 65) (xy 198 76) (xy 206 93) (xy 194.75 93) (xy 189 77)
+				(xy 186 45.7) (xy 194.5 45.7) (xy 194.5 65) (xy 198 76) (xy 206 93) (xy 194.75 93) (xy 189 77)
 			)
 		)
 	)
@@ -84584,7 +84535,7 @@
 		(net_name "")
 		(layers "F.Cu" "B.Cu" "In1.Cu" "In2.Cu")
 		(uuid "825f2d05-77ba-484d-b6d2-0dcc99cfed29")
-		(name "Rear split hub insert")
+		(name "M8 hub gland")
 		(hatch edge 0.5)
 		(connect_pads
 			(clearance 0)
@@ -84608,7 +84559,7 @@
 		)
 		(polygon
 			(pts
-				(xy 182.75 30) (xy 194.75 30) (xy 194.75 35) (xy 182.75 35)
+				(xy 182.3 30) (xy 195.2 30) (xy 195.2 34.2) (xy 193.25 34.2) (xy 193.25 35.1) (xy 184.25 35.1) (xy 184.25 34.2) (xy 182.3 34.2)
 			)
 		)
 	)
