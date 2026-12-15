@@ -2,7 +2,7 @@
 
 ## Optional USB controller
 
-The same Walter firmware design covers Rev A9 assemblies with or without USB and Ethernet. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
+The same Walter firmware design covers Rev A10 assemblies with or without USB and Ethernet. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
 
 ### Startup and field failures
 

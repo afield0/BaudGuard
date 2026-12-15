@@ -1,4 +1,4 @@
-"""Check the A9 KiCad design and price sheet. Optionally plot the README images."""
+"""Check the A10 KiCad design and price sheet. Optionally plot the README images."""
 
 import argparse
 import csv
@@ -12,6 +12,8 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
+import pcbnew
+
 HERE = Path(__file__).resolve().parent
 SCHEMATIC = "BaudGuard.kicad_sch"
 
@@ -23,6 +25,19 @@ def require(test, message):
 
 def check_bom(design):
     parts = {part.get("ref"): part for part in design.findall("components/comp")}
+    # The forced-enable Murata has the wrong open-pin behavior for Q7.
+    critical = {
+        "U15": ("OKR-T/3-W12-C", "BaudGuard:DC_DC_SIP5_P1.70"),
+        "Q7": ("BSS123-7-F", "Package_TO_SOT_SMD:SOT-23"),
+        "F3": ("3A fast", "Fuse:Fuse_1206_3216Metric"),
+        "R85": ("0R22", "Resistor_SMD:R_2512_6332Metric"),
+        **{ref: ("536R", "Resistor_SMD:R_0805_2012Metric") for ref in ("R86", "R87")},
+        **{ref: (value, "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+           for ref, value in (("C53", "150u 35V"), ("C54", "150u 35V"), ("C55", "220u 35V"))},
+    }
+    for ref, (value, footprint) in critical.items():
+        require(ref in parts and parts[ref].findtext("value") == value
+                and parts[ref].findtext("footprint") == footprint, f"Check USB supply part {ref}")
     seen = set()
     costs = Counter()
     with (HERE / "BOM.csv").open(newline="", encoding="utf-8") as source:
@@ -42,6 +57,10 @@ def check_bom(design):
             values = {}
             for ref in refs:
                 require(ref not in seen and ref in parts, f"Duplicate or unknown {ref}")
+                if ref in critical:
+                    require(group == "USB hardware", f"Check USB option population for {ref}")
+                if ref == "U15":
+                    require(part == "Murata OKR-T/3-W12-C", "Check default U15 ordering code")
                 seen.add(ref)
                 component = parts[ref]
                 values[component.findtext("value")] = None
@@ -102,10 +121,10 @@ def check_connections(design):
         checked.add(name)
 
     for contacts in (
-        "J1.1 F1.1", "F1.2 D1.2", "D1.1 D2.1 U3.1 U15.2 R71.1 C41.1 TP11.1",
+        "J1.1 F1.1", "F1.2 D1.2", "D1.1 D2.1 U3.1 F3.1 R71.1 TP11.1",
         "J1.2 U3.2 J3.2 U7.15 U7.29 U7.43 J4.3 J9.1 Q1.2 "
         "J10.3 J10.8 J10.13 J10.18 J11.3 J11.13 J11.18 J13.2 J14.2 "
-        "U9.15 U10.15 U12.1 U12.2 U12.3 U12.8 U13.7 U15.3 U15.4 U16.2 "
+        "U9.15 U10.15 U12.1 U12.2 U12.3 U12.8 U13.7 U15.3 U16.2 TP15.1 C53.2 C54.2 C55.2 R86.2 R87.2 "
         "Q5.2 Q7.2 Q8.2 R47.2 R49.2 R50.2 R51.2 R52.2 R61.2 R62.2 R67.2 R68.2 R72.2 R74.2 D24.1 "
         "C33.2 C38.2 C39.2 C41.2 C42.2 C43.2 C44.2 C45.2 C46.2 SW1.2 "
         "J15.1 J15.2 J16.1 Q9.2 U17.2 U18.1 U18.4 U18.7 U18.10 U18.13 U19.1 U19.3 "
@@ -151,7 +170,9 @@ def check_connections(design):
         "U17.5 U18.14 TP13.1 C48.1 C49.1 C50.1 C51.1 R84.1 J16.2 J16.3",
         # P4 enables one buck, never the two loads individually.
         "U12.9 Q8.1 R47.1", "Q8.3 R71.2 R72.1 Q7.1", "Q7.3 U15.1",
-        "U15.5 TP9.1 C42.1 C44.1 C45.1 F2.1 U16.1 U16.3",
+        "F3.2 TP14.1 U15.2 C41.1 C53.1 R85.1", "R85.2 C55.1",
+        "U15.5 R86.1 R87.1",
+        "U15.4 C54.1 TP9.1 C42.1 C44.1 C45.1 F2.1 U16.1 U16.3",
         "F2.2 TP12.1 R66.1 R74.1 J13.1", "R66.2 D24.2",
         "U12.10 R48.2 U16.4", "U16.5 R61.1",
         "U16.6 J11.1 C46.1 C43.1 R62.1 TP10.1",
@@ -205,6 +226,59 @@ def check_paper(pdf, sheets, width, height):
     print(f"{pdf.name} verified on {sheets} pages at {width / 72:g} x {height / 72:g} inches")
 
 
+def check_copper(path):
+    board = pcbnew.LoadBoard(str(path))
+    pads = {}
+    openings = []
+    for footprint in board.GetFootprints():
+        for pad in footprint.Pads():
+            ref = f"{footprint.GetReference()}.{pad.GetNumber()}"
+            pads[ref] = pad
+            if pad.GetAttribute() in (pcbnew.PAD_ATTRIB_SMD, pcbnew.PAD_ATTRIB_CONN):
+                box = pad.GetBoundingBox()
+                openings.append((ref, box.GetX(), box.GetRight(), box.GetY(), box.GetBottom()))
+
+    # DRC allows a via in a same-net pad. Reserve another 80 µm outside
+    # each SMD pad's bounding box for mask registration and tenting.
+    vias = 0
+    tracks = []
+    for item in board.GetTracks():
+        if isinstance(item, pcbnew.PCB_VIA):
+            vias += 1
+            x, y = item.GetPosition()
+            limit = item.GetDrillValue() / 2 + pcbnew.FromMM(0.08)
+            for ref, left, right, top, bottom in openings:
+                dx = max(left - x, x - right, 0)
+                dy = max(top - y, y - bottom, 0)
+                require(dx * dx + dy * dy >= limit * limit,
+                        f"Via drill near {ref} at {x / 1e6:g}, {y / 1e6:g} mm")
+        else:
+            tracks.append(item)
+    print(f"Checked {vias} via drills against {len(openings)} surface pads.")
+
+    # Sense and LED branches can be narrow. Require continuous wide top
+    # copper from the branch fuse through the converter to the hub jack.
+    for start, end, width in (("F3.2", "U15.2", 1.2), ("U15.4", "F2.1", 1.25),
+                              ("F2.2", "J13.1", 1.7)):
+        links = {}
+        for track in tracks:
+            if (track.GetLayer() == pcbnew.F_Cu and track.GetWidth() >= pcbnew.FromMM(width)
+                    and track.GetNetCode() == pads[start].GetNetCode()):
+                a, b = tuple(track.GetStart()), tuple(track.GetEnd())
+                links.setdefault(a, set()).add(b)
+                links.setdefault(b, set()).add(a)
+        seen = set()
+        pending = [tuple(pads[start].GetPosition())]
+        while pending:
+            point = pending.pop()
+            if point not in seen:
+                seen.add(point)
+                pending.extend(links.get(point, ()))
+        require(tuple(pads[end].GetPosition()) in seen,
+                f"Check {width} mm minimum front copper between {start} and {end}")
+    print("Verified main USB input, output and hub track widths.")
+
+
 def check_board(temp):
     board = "BaudGuard.kicad_pcb"
     report = temp / "drc.json"
@@ -217,6 +291,7 @@ def check_board(temp):
         raise SystemExit(json.dumps(issues, indent=2))
     print("PCB routing, placement and schematic parity passed.")
 
+    check_copper(HERE / board)
     positions = temp / "positions.csv"
     run("kicad-cli", "pcb", "export", "pos", "--format", "csv", "--units", "mm",
         "-o", positions, board)
@@ -245,10 +320,14 @@ def check_board(temp):
             "Check Walter socket position above SIM window")
     require(anchor("J10") == (106.86, 95.37) and anchor("J11") == (124.64, 95.37)
             and anchor("J14", 90) == (113.21, 143.63), "Check rear-facing Pico 2 and DEBUG")
-    require(anchor("J13", 180) == (133.54, 70) and anchor("U15", 90) == (91.73, 92),
+    require(anchor("J13", 180) == (133.54, 70) and anchor("U15") == (91.65, 87.5),
             "Check J13 cable direction and converter position beside the OTG plug")
     require(anchor("J9", 90) == (40.19, 150), "Check OLED socket position above recess")
     pico_x = (anchor("J10")[0] + anchor("J11")[0]) / 2
+    for ref, x, y in (("C49", 176.15, 38.25), ("C50", 176.65, 41.20)):
+        cap = locations[ref]
+        require(cap["Side"] == "bottom" and abs(float(cap["PosX"])) == x
+                and abs(float(cap["PosY"])) == y, f"Check underside bypass at {ref}")
     check_case(board, temp, pico_x)
 
 
@@ -271,7 +350,26 @@ def check_case(board, temp, pico_x):
     require(sorted(hits) == [(x, y) for x in (23.05, 117.45) for y in (11.18, 155.82)],
             f"Unexpected 1598BB mounting hole positions {hits}")
 
+    # Check actual fab drill data, not just the library name or centroid.
+    pth = (temp / "BaudGuard-PTH.drl").read_text(encoding="utf-8")
+    tool = re.search(r"^(T\d+)C1\.10*$", pth, re.M)
+    require(tool, "Missing U15 plated drill")
+    holes = set()
+    active = None
+    for line in pth.splitlines():
+        if re.fullmatch(r"T\d+", line):
+            active = line
+        hit = re.fullmatch(r"X([\d.]+)Y-([\d.]+)", line)
+        if active == tool[1] and hit:
+            holes.add((float(hit[1]), float(hit[2])))
+    expected = {(round(161.65 + pin * 1.70, 2), 117.5) for pin in range(5)}
+    require(holes.issuperset(expected), "Check U15 1.70 mm pitch and nominal 1.10 mm holes")
+
     source = (HERE / board).read_text(encoding="utf-8")
+    segments = re.findall(r"\n\t\(segment\n(.*?)\n\t\)", source, re.S)
+    require(segments and all(re.search(r'\(layer "[FB]\.Cu"\)', item) for item in segments),
+            "Signal or power track on an inner plane")
+    print(f"{len(segments)} outer-layer tracks. U15 drill pattern and rear bypass positions verified.")
     # KiCad checks components against these rule areas. Also catch a missing
     # or displaced area, which would otherwise quietly disable that check.
     zones = re.split(r"\n\s*\(zone\s+", source)[1:]
@@ -279,6 +377,10 @@ def check_case(board, temp, pico_x):
         require(any(f'(net_name "{net}")' in zone and f'(layer "{layer}")' in zone
                     and "(filled_polygon" in zone for zone in zones),
                 f"Missing filled {net} plane on {layer}")
+    for side, net in (("anode", "Net-(D1-Pad2)"), ("cathode", "V12_SAFE")):
+        require(any(f'(name "D1 {side} copper")' in zone and f'(net_name "{net}")' in zone
+                    and '(layer "F.Cu")' in zone and "(filled_polygon" in zone for zone in zones),
+                f"Check D1 {side} heat spreading pour")
     for name in ("Walter RF and SIM", *(f"H{i} screw and boss" for i in range(1, 5))):
         area = next((zone for zone in zones if f'(name "{name}")' in zone), "")
         require(all(f"({feature} not_allowed)" in area
@@ -352,9 +454,9 @@ def plot_layout(temp):
     subprocess.run(["kicad-cli", "pcb", "export", "pdf", "--mode-single", "--theme", "baudguard",
                     "-l", "B.Cu,F.Cu,F.Silkscreen,Edge.Cuts", "-o", pdf, "BaudGuard.kicad_pcb"],
                    check=True, cwd=HERE, env={**os.environ, "KICAD_CONFIG_HOME": str(temp)})
-    # A9 starts at (70, 30) mm. Include a 6 mm margin at 15 pixels per mm.
+    # A10 starts at (70, 30) mm. Include a 6 mm margin at 15 pixels per mm.
     run("pdftocairo", "-png", "-singlefile", "-r", "381", "-x", "960", "-y", "360",
-        "-W", "2288", "-H", "2685", pdf, HERE.parent / "docs/images/pcb-a9-layout")
+        "-W", "2288", "-H", "2685", pdf, HERE.parent / "docs/images/pcb-a10-layout")
 
 
 def main():
@@ -378,13 +480,20 @@ def main():
         check_connections(design)
         check_bom(design)
         check_board(Path(temp))
-        check_paper(HERE.parent / "docs/BaudGuard-A9-fit.pdf", 2, 792, 612)
+        check_paper(HERE.parent / "docs/BaudGuard-A10-fit.pdf", 2, 792, 612)
         if args.render:
             placement = HERE / "BaudGuard-placement.pdf"
-            run("kicad-cli", "pcb", "export", "pdf", "--black-and-white", "--exclude-value",
-                "-l", "F.Fab,User.Drawings,User.Comments,Edge.Cuts", "-o", placement,
-                "BaudGuard.kicad_pcb")
-            check_paper(placement, 1, 792, 612)
+            views = []
+            for side in ("F", "B"):
+                view = Path(temp) / f"placement-{side}.pdf"
+                options = ["--mirror"] if side == "B" else []
+                layers = ("B.Fab,B.Silkscreen" if side == "B" else "F.Fab,User.Drawings,User.Comments")
+                run("kicad-cli", "pcb", "export", "pdf", "--black-and-white", "--exclude-value",
+                    *options, "-l", f"{layers},Edge.Cuts", "-o", view,
+                    "BaudGuard.kicad_pcb")
+                views.append(view)
+            run("pdfunite", *views, placement)
+            check_paper(placement, 2, 792, 612)
             plot_routing(Path(temp))
             plot_layout(Path(temp))
             pdf = HERE / "BaudGuard.pdf"

@@ -2,36 +2,42 @@
 
 A cellular console with four RS-232 jacks and an optional USB host for recovering remote network equipment when the site’s firewall, switch or Internet connection is down.
 
-![BaudGuard A9 concept on a 1U shelf with a printed bezel and a separate Waveshare hub](docs/images/baudguard-1u-a9.png)
+![BaudGuard concept on a 1U shelf with a printed bezel and a separate Waveshare hub](docs/images/baudguard-1u-a9.png)
 
-**Rev A9 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 12 V face the rear. Both leads for the external Waveshare hub exit between 12 V and ETH through a split rear grip. The only front openings are the OLED window and an optional LTE antenna connection. The display cycles through status screens and doubles as a remote locator.
+**Rev A10 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 12 V face the rear. Both leads for the external Waveshare hub exit between 12 V and ETH through a split rear grip. The only front openings are the OLED window and an optional LTE antenna connection. The display cycles through status screens and doubles as a remote locator.
 
-[Panel and top view · US Letter at 100%](docs/BaudGuard-A9-fit.pdf) · [PCB layout](#pcb-layout) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf) · [Copper layers](hardware/BaudGuard-routing.pdf)
+[Panel and top view · US Letter at 100%](docs/BaudGuard-A10-fit.pdf) · [PCB layout](#pcb-layout) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf) · [Copper layers](hardware/BaudGuard-routing.pdf)
 
-**First routed prototype · review before fabrication.** The 140.5 × 167 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and an OLED recess. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring, OLED page rotation, the run icon and the locator border. Ethernet, the OLED driver and cloud control still need integration.
+**A10 prototype · pending physical validation.** The 140.5 × 167 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and an OLED recess. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring, OLED page rotation, the run icon and the locator border. Ethernet, the OLED driver and cloud control still need integration.
 
 [US Letter PDF · 8½ × 11](hardware/BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
 
 ## One carrier with independent options
 
-One 12 V adapter powers the carrier and external hub. For a serial-only unit, leave the Pico sockets and U15 empty. For USB consoles, add a **Raspberry Pi Pico 2**, a **Waveshare USB-HUB-4U** and the [USB power option](hardware/README.md#shared-usb-power). The [WIZ850io option](hardware/README.md#management-ethernet) fits independently of USB. The goal is one Walter image for all assemblies.
+One 12 V adapter powers the carrier and external hub. For a serial-only unit, omit both USB groups from the BOM. For USB consoles, add a **Raspberry Pi Pico 2**, a **Waveshare USB-HUB-4U** and the [USB power option](hardware/README.md#shared-usb-power). The [WIZ850io option](hardware/README.md#management-ethernet) fits independently of USB. The goal is one Walter image for all assemblies.
 
 A flexible Micro-USB OTG pigtail from the Pico mates with a short A-to-B cable outside the case. The [rear grip](docs/hardware.md#rear-hub-leads) also holds the switched 5 V lead from J13. The carrier supplies power and routes the UART and programming signals. **USB data stays off the carrier.** Walter can reset the Pico alone or remove power from the Pico and hub together, with LTE and AVR capture still running.
 
 The [USB monitor](firmware/README.md) requests shared power, checks the module’s 3.3 V rail and asks the USB application to identify itself over UART0. An empty serial-only unit reports **USB not detected** without raising an alarm. A unit commissioned with USB or previously seen with a working host raises an alert if it disappears. USB faults leave all four AVR consoles and LTE available when those subsystems are healthy.
 
+## Changes in A10
+
+The optional USB supply now uses a vertical Murata OKR-T/3-W12-C. The [same five holes](hardware/README.md#shared-usb-power) are laid out for a TI PTR08060WVD alternative. Fit one module only. The carrier adds a fast fuse, input damping and local probe pads. The Pico and external hub still cycle together on P4.
+
+The [routing comparison](hardware/README.md#routing-changes) shows how moving the USB and Ethernet capacitors shortened their connections. Read the [assembly and bench checklist](docs/a10-bringup.md) before ordering. Verify converter fit with the chosen board house. Fit C49 and C50 on the back when assembling Ethernet.
+
 ## Prototype budget
 
 | One unit | Estimated USD |
 | --- | ---: |
-| Serial-only electronics including Walter, antenna, OLED and SRAM | $163.50 |
-| Electronics with Pico 2, hub, converter and cables | $225.34 |
-| Electronics with both USB and Ethernet | $252.58 |
-| Desktop unit with bare PCB, Hammond case and panel hardware, reusing a suitable 12 V supply | $285.47 |
-| Desktop unit including a new adapter and cord | $308.87 |
-| Rack unit including new power supply, cord, 1U shelf and restraints | $364.06 |
+| Serial-only electronics including Walter, antenna, OLED and SRAM | $163.30 |
+| Electronics with Pico 2, hub, converter and cables | $204.59 |
+| Electronics with both USB and Ethernet | $231.83 |
+| Desktop unit with bare PCB, Hammond case and panel hardware, reusing a suitable 12 V supply | $264.72 |
+| Desktop unit including a new adapter and cord | $288.12 |
+| Rack unit including new power supply, cord, 1U shelf and restraints | $343.31 |
 
-Desktop and rack totals include both options. Subtract $61.84 to omit USB or $27.24 to omit Ethernet. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier pricing from allowances. The complete build exceeds the original $150 bench target, so start by validating a single port with borrowed hardware.
+The Murata build saves $20.75 in electronics over A9. Substituting TI brings the full electronics estimate to $237.62. Desktop and rack totals include the Murata supply, USB accessories and Ethernet. Subtract $41.29 to omit USB or $27.24 to omit Ethernet. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier pricing from allowances. The complete build exceeds the original $150 bench target, so start by validating a single port with borrowed hardware.
 
 ## What should happen during an outage?
 
@@ -77,11 +83,11 @@ Power must survive the failure being diagnosed. Use a UPS-backed supply independ
 
 Viewed from the component side, the rear connectors are at the top and the OLED recess is at the bottom. **Red** shows front copper, **blue** shows back copper, and the dark outlines and labels show the front silkscreen.
 
-[![BaudGuard A9 routing with four rear serial ports, Walter SIM opening, Pico 2 sockets and front OLED header](docs/images/pcb-a9-layout.png)](docs/images/pcb-a9-layout.png)
+[![BaudGuard A10 routing with four rear serial ports, Walter SIM opening, Pico 2 sockets and front OLED header](docs/images/pcb-a10-layout.png)](docs/images/pcb-a10-layout.png)
 
 The [four-layer PDF](hardware/BaudGuard-routing.pdf) shows each layer separately, including the ground and always-on 3.3 V planes. Open the [KiCad board](hardware/BaudGuard.kicad_pcb) to inspect individual nets.
 
-## Schematics · Rev A9
+## Schematics · Rev A10
 
 Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. All eleven sheets print in landscape. Use the [US Letter PDF](hardware/BaudGuard-Letter.pdf) for 8½ × 11 inch paper or the [full-size ANSI B PDF](hardware/BaudGuard.pdf) for 11 × 17 inch paper. Select actual size in the print dialog. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
 
@@ -149,9 +155,9 @@ Solder the WIZ850io pins directly to J15 and J16 to clear the lid. It uses Walte
 
 ## PCB and enclosure
 
-![A9 carrier viewed from the rear, with four console connectors, DC input and empty module positions](docs/images/pcb-a9-carrier.png)
+![A10 carrier viewed from the rear, with four console connectors, DC input and USB supply](docs/images/pcb-a10-carrier.png)
 
-The [front silkscreen](docs/images/pcb-a9-top.png) shows the module outlines, component positions and power indicators. The [underside](docs/images/pcb-a9-bottom.png) includes a test-point key. The KiCad preview uses [simplified models](hardware/README.md#pcb-review) for some packages.
+The [front silkscreen](docs/images/pcb-a10-top.png) shows the module outlines, component positions and power indicators. The [underside](docs/images/pcb-a10-bottom.png) includes a test-point key. The KiCad preview uses [simplified models](hardware/README.md#pcb-review) for some packages.
 
 ### Placement and enclosure
 

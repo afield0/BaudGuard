@@ -307,6 +307,10 @@
       },
       {
         "netclass": "Main power",
+        "pattern": "/10  USBPower/USB_VIN"
+      },
+      {
+        "netclass": "Main power",
         "pattern": "/02  Power/V5_AO"
       },
       {

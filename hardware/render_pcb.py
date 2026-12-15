@@ -1,4 +1,4 @@
-"""Render the A9 carrier with KiCad 9. Never save over the layout."""
+"""Render the A10 carrier with KiCad 9. Never save over the layout."""
 
 import argparse
 import math
@@ -69,7 +69,22 @@ def previews():
     fuse = solid((0, 0, .55), (7.4, 5.1, 1.05), (.85, .65, .16))
     for x in (-3.3, 3.3):
         fuse += solid((x, 0, .57), (.85, 5.1, 1.12), METAL)
-    return {"J1": jack, "J13": terminal, "F1": fuse, "F2": fuse,
+    # Upright 3 A module. Origin at the square control pin, dimensions in mm.
+    sip = solid((3.4, -1.3, 8.75), (10.4, 1.3, 16.5), (.04, .25, .17))
+    sip += solid((3.4, 1.35, 11), (8.6, 4, 8.6), (.2, .22, .24))
+    sip += solid((3.4, 3.38, 11), (6.7, .08, 6.7), (.28, .29, .3), 24, True)
+    for i in range(5):
+        sip += solid((1.7*i, 0, 1), (.75, .75, 6), METAL, 12)
+    bulk = solid((1.75, 0, 5.9), (8, 8, 11.6), (.05, .12, .16), 32)
+    bulk += solid((1.75, 0, 11.72), (7.3, 7.3, .1), METAL, 32)
+    bulk += solid((1.75, 0, 11.8), (6.2, .16, .07))
+    bulk += solid((1.75, 0, 11.8), (.16, 6.2, .07))
+    for x in (0, 3.5):
+        bulk += solid((x, 0, -.8), (.6, .6, 2.3), METAL, 10)
+    return {"U15": sip, "C53": bulk, "C54": bulk, "C55": bulk,
+            "R85": solid((0, 0, .33), (6.3, 3.2, .6)),
+            "F3": solid((0, 0, .45), (3.2, 1.6, .8), (.81, .76, .6)),
+            "J1": jack, "J13": terminal, "F1": fuse, "F2": fuse,
             "U1": ic(1.6, 2.9, .9, .65, 8), "U6": ic(7.5, 12.8, 2.3, 1.27, 20),
             "U3": solid((-2.36, -2.54, 5), (8.5, 14.9, 10))}
 
@@ -84,7 +99,10 @@ def boards(temp):
         elif ref in parts:
             path = temp / f"{ref}.wrl"
             path.write_text("#VRML V2.0 utf8\n" + parts[ref], encoding="ascii")
-            fp.Models()[0].m_Filename = str(path)
+            model = pcbnew.FP_3DMODEL()
+            model.m_Filename = str(path)
+            fp.Models().clear()
+            fp.Models().push_back(model)
         elif ref in {"J5", "J6", "J7", "J8"}:
             model = fp.Models()[0]
             model.m_Filename = str(model.m_Filename).replace("RJHSE5380", "RJHSE538X")
@@ -110,7 +128,7 @@ def main():
             width, height = (1960, 1500) if angle else (2100, 2460)
             if args.preview:
                 width, height = width * 2 // 5, height * 2 // 5
-            image = (Path.cwd() if args.preview else OUT) / f"pcb-a9-{view}.png"
+            image = (Path.cwd() if args.preview else OUT) / f"pcb-a10-{view}.png"
             source = temp / ("carrier.kicad_pcb" if angle else "bare.kicad_pcb")
             subprocess.run(["kicad-cli", "pcb", "render", "--background", "opaque",
                             "--quality", "basic",
