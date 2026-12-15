@@ -1,8 +1,8 @@
-# BaudGuard carrier · Rev A6
+# BaudGuard carrier · Rev A7
 
 [US Letter PDF · 8½ × 11](BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](BaudGuard.pdf) · [KiCad project](BaudGuard.kicad_pro) · [Priced parts list](BOM.csv)
 
-Revision A6 uses four identically wired RS-232 jacks and independently optional Ethernet and USB hardware. The [host-tested monitor](../firmware/README.md) is the first firmware component. The [board](BaudGuard.kicad_pcb) has an initial placement. Routing, complete applications and bench validation are pending. All eleven editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. The title block records the original drawing size and board revision. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries.
+Revision A7 uses four identically wired RS-232 jacks and independently optional Ethernet and USB hardware. The [host-tested monitor](../firmware/README.md) is the first firmware component. The [board](BaudGuard.kicad_pcb) has an initial placement. Routing, complete applications and bench validation are pending. All eleven editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. The title block records the original drawing size and board revision. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries plus [BaudGuard.pretty](BaudGuard.pretty) and [fp-lib-table](fp-lib-table). The local RJ45 and barrel-jack variants trim KiCad silkscreen at the rear edge while preserving the original lands. The other local footprints define Hammond mounting holes and direct-solder WIZ850io rows.
 
 ## One-unit cost model
 
@@ -17,14 +17,14 @@ USD planning snapshot, 14 December 2026. The [CSV](BOM.csv) includes order codes
 | [Pololu D24V50F5](https://www.pololu.com/product/2851) shared USB converter U15 | $32.95 | $197.22 |
 | [Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/) and three header strips | $5.90 | $203.12 |
 | [USB-HUB-4U](https://www.waveshare.com/usb-hub-4u.htm), short OTG and USB cables, DC pigtail | $22.99 | **$226.11** |
-| Ethernet sockets, switched supply, buffers, reset and passives | $4.92 | $231.03 |
-| [WIZ850io](https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619) | $24.52 | **$255.55** |
-| Bare PCB allowance for one board in a small batch | $10.00 | $265.55 |
-| Printed case, fasteners, feet and harness | $9.00 | **$274.55** |
-| [12 V adapter](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST60A12-P1J/7703712) and cord | $23.40 | **$297.95** |
-| Optional long metal ears and fasteners | $20.00 | **$317.95** |
+| Ethernet switched supply, buffers, reset and passives | $2.72 | $228.83 |
+| [WIZ850io](https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619) | $24.52 | **$253.35** |
+| Bare PCB allowance for one board in a small batch | $10.00 | $263.35 |
+| [1598BBBK](https://www.newark.com/hammond/1598bbbk/case-black-36x154x179mm/dp/24B7989) ($17.89), fasteners, cable grips, printed panel and harness ($5 allowance) | $22.89 | **$286.24** |
+| [12 V adapter](https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST60A12-P1J/7703712) and cord | $23.40 | **$309.64** |
+| Optional no-lip 1U shelf, restraints and bezel materials | $55.19 | **$364.83** |
 
-The electronics subtotal includes $222.29 in catalogue pricing and $33.26 in estimates. To omit Ethernet, skip both **Ethernet hardware** and **Ethernet option** ($29.44). To omit USB, skip **USB hardware** (U15) and **USB option** (plug-in parts and cables), saving $61.84. Fit U15 before installing the USB option on an existing serial carrier. Y1, C22 and C23 remain DNP. TP1–TP13 are copper pads. Recheck fit, prices and thermal limits before ordering. Excludes tax, shipping, shelf, equipment console leads, adapters at the target, SIM and service, labor, tools and compliance work.
+The electronics subtotal includes $222.29 in catalogue pricing and $31.06 in estimates. To omit Ethernet, skip both **Ethernet hardware** and **Ethernet option** ($27.24). To omit USB, skip **USB hardware** (U15) and **USB option** (plug-in parts and cables), saving $61.84. Fit U15 before installing the USB option on an existing serial carrier. Y1, C22 and C23 remain DNP. TP1–TP13 are copper pads. Recheck fit, prices and thermal limits before ordering. Excludes tax, shipping, equipment console leads, adapters at the target, SIM and service, labor, tools and compliance work.
 
 ## Electrical review
 
@@ -107,9 +107,9 @@ Use a straight-through cable when the target transmits on 3, receives on 6 and h
 
 ### Management Ethernet
 
-Fit the [WIZ850io](https://docs.wiznet.io/Product/ioModule/WIZ850io) on **J15 and J16** for a separate rear ETH port. The module supplies the W5500, magnetics and 10/100 jack. Keep the paired Ethernet traces on the module. No PoE. This option is independent of the USB host and hub. The [network boundary](../docs/recovery.md#network-boundary) describes the proposed management role.
+Solder the [WIZ850io](https://docs.wiznet.io/Product/ioModule/WIZ850io) pins directly to **J15 and J16** without sockets for a separate rear ETH port. The module supplies the W5500, magnetics and 10/100 jack. Keep the paired Ethernet traces on the module. No PoE. This option is independent of the USB host and hub. The [network boundary](../docs/recovery.md#network-boundary) describes the proposed management role.
 
-| Carrier socket | Module connector | Pins in ascending order |
+| Carrier lands | Module connector | Pins in ascending order |
 | --- | --- | --- |
 | J15 | J1 | GND, GND, MOSI, SCLK, active-low select, unused INTn |
 | J16 | J2 | GND, 3.3 V, 3.3 V, NC, active-low reset, MISO |
@@ -163,13 +163,13 @@ On a **Walter-only restart**, keep IO4 and PROG_N high. Read retained configurat
 
 U13 channels 1–2 pass UART via R57/R58. Channels 3–4 pass programming signals via R59/R60. P2 enables debug alongside UART. **Keep IO16 high throughout SWD** so U6 releases the shared pins, especially IO18 during direction changes. Verify P2 low before enabling UPDI. Firmware must enforce that exclusion. See [recovery](../docs/recovery.md#usb-controller-recovery).
 
-Run a short Micro-USB OTG adapter and A-to-B cable from Pico to the upstream USB-B socket on the [Waveshare hub](https://www.waveshare.com/wiki/USB-HUB-4U). No USB receptacle or D+/D− routing on the carrier. Pin 40 supplies upstream VBUS as required by [Pico 2 host mode, page 17](https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf#page=17). Remove the Pico for PC USB service. Never connect a PC to the powered Pico socket.
+Run a flexible Micro-USB OTG pigtail and A-to-B cable from Pico to the upstream USB-B socket on the external [Waveshare hub](https://www.waveshare.com/wiki/USB-HUB-4U). No USB receptacle or D+/D− routing on the carrier. Pin 40 supplies upstream VBUS as required by [Pico 2 host mode, page 17](https://datasheets.raspberrypi.com/pico/pico-2-datasheet.pdf#page=17). Remove the Pico for PC USB service. Never connect a PC to the powered Pico socket.
 
 Prototype with [TinyUSB serial host drivers](https://github.com/hathach/tinyusb/blob/master/src/class/cdc/cdc_host.c). Enable the hub and required serial drivers only. Key ports by physical hub path and interface. Test actual VID/PID pairs, boot-time detach, line coding, break and concurrent traffic. Four physical ports are planned. Four simultaneous captures remain a bench target.
 
 ### Shared USB power
 
-[U15](https://www.pololu.com/product/2851) is the 5 V Pololu D24V50F5 module on a soldered five-pin strip, with separate mounting support. Count EN, VIN, GND, GND, VOUT from the EN end and check the actual board before layout. The KiCad strip models the holes only. Reserve the full regulator outline and cooling clearance. R71/R72 bias Q7 on from V12_SAFE by default. Q7 holds EN low against its onboard 100 kΩ pull-up to protected VIN. P4 drives Q8 high to pull the Q7 gate low, enabling the converter. This uses the regulator’s internal switching and soft start. Its input remains live. Check for a power-on pulse with P4 floating.
+[U15](https://www.pololu.com/product/2851) is the 5 V Pololu D24V50F5 module on a soldered five-pin strip, with separate mounting support. Count EN, VIN, GND, GND, VOUT from the EN end and check the actual board before soldering. The drawing marks the regulator body. Verify the free-end support and cooling clearance. R71/R72 bias Q7 on from V12_SAFE by default. Q7 holds EN low against its onboard 100 kΩ pull-up to protected VIN. P4 drives Q8 high to pull the Q7 gate low, enabling the converter. This uses the regulator’s internal switching and soft start. Its input remains live. Check for a power-on pulse with P4 floating.
 
 - **J13** carries 5 V after F2 on pin 1 and GND on pin 2. Use a short pigtail rated for at least 3 A and a 5.5 × 2.1 mm plug. Confirm polarity against the supplied adapter with a meter before connection. Budget 2 A total at the jack. Leave the hub wall adapter disconnected.
 - **U16** turns on with USB_5V and protects the Pico and upstream cable together. R61 is 49.9 kΩ. The [TPS2553 table](https://www.ti.com/lit/ds/symlink/tps2553.pdf#page=7) gives 475–565 mA over temperature, 520 mA typical. Keep steady draw below 400 mA including both loads. Test C46 inrush, fault latency and P5 leakage with U15 off. A missing DC pigtail can move hub load onto VBUS.
@@ -177,7 +177,7 @@ Prototype with [TinyUSB serial host drivers](https://github.com/hathach/tinyusb/
 
 ### Panel and mechanical fit
 
-J9 expects ground, 3.3 V, SCL and SDA. Verify the [display module](https://electropeak.com/0-96-inch-i2c-oled-display-module-ssd1306) before plugging it in. Account for parallel pull-ups. Use a short harness if needed for the front panel. Mount the [TMP75B](https://www.ti.com/lit/ds/symlink/tmp75b.pdf) near a vent, address 0x48. Check the button actuators and light pipes against the panel. Only RUN and FIND need light pipes. The [panel drawing](../docs/BaudGuard-A6-fit.pdf) and [placement print](BaudGuard-placement.pdf) are fit studies. Check [clearances and antenna placement](../docs/hardware.md#mechanical-constraints) before selecting ears or printing.
+J9 expects ground, 3.3 V, SCL and SDA. Verify the [display module](https://electropeak.com/0-96-inch-i2c-oled-display-module-ssd1306) before plugging it in. Account for parallel pull-ups. Use a short harness if needed for the front panel. Mount the [TMP75B](https://www.ti.com/lit/ds/symlink/tmp75b.pdf) near a vent, address 0x48. Check the button actuators and light pipes against the panel. Only RUN and FIND need light pipes. The [panel drawing](../docs/BaudGuard-A7-fit.pdf) and [placement print](BaudGuard-placement.pdf) are fit studies. Check [clearances and antenna placement](../docs/hardware.md#mechanical-constraints) before routing or cutting the replaceable panels. Mount the hub separately on the same shelf and strain-relieve each lead at the front insert.
 
 ## Check and render
 
@@ -188,4 +188,4 @@ python3 hardware/check.py
 python3 hardware/check.py --render
 ```
 
-The first command reports the serial-only subtotal after Modules and the full electronics subtotal after Ethernet option. It runs ERC, checks critical physical pin paths in the exported XML and reconciles references, values, population, footprints and extended prices against the CSV. It also checks placement, schematic parity, connector centers and the fit PDF. It reports unfinished routing separately. The second repeats the checks, plots the placement, renders both schematic PDF sizes, verifies every page and refreshes the README previews. The editable KiCad sheets are the design source. Update the price summary when the BOM changes. These checks cannot validate symbol pinouts against silicon, mechanical fit, component tolerances or operation on a bench.
+The first command reports the serial-only subtotal after Modules and the full electronics subtotal after Ethernet option. It runs ERC, checks critical physical pin paths in the exported XML and reconciles references, values, population, footprints and extended prices against the CSV. It also checks placement, schematic parity, the panel centers, board profile, non-plated drill export and fit PDF. It reports unfinished routing separately. The second repeats the checks, plots the placement, renders both schematic PDF sizes, verifies every page and refreshes the README previews. The editable KiCad sheets are the design source. Update the price summary when the BOM changes. These checks cannot validate symbol pinouts against silicon, mechanical fit, component tolerances or operation on a bench.

@@ -2,21 +2,21 @@
 
 A cellular console with four RS-232 jacks and an optional USB host for recovering remote network equipment when the site’s firewall, switch or Internet connection is down.
 
-![Front with OLED and USB hub, rear with Ethernet, 12 V and serial jacks S1 through S4](docs/images/panel-1.png)
+![1598BBBK front and rear panels with an external Waveshare hub on a common rack shelf](docs/images/panel-1.png)
 
-**Rev A6 · December 2026.** The rear 12 V jack separates a new **10/100 Ethernet** port from the four serial consoles. The front keeps RUN and FIND. The 128 × 64 OLED can show per-port RX and TX activity. The enclosure proposal is 244 × 155 × 41 mm with a separate bay for the Waveshare hub.
+**Rev A7 · December 2026.** The carrier now targets the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 12 V face the rear. The front has an OLED, PAGE, RUN and FIND. Two leads through the removable front connect the external Waveshare hub beside the case.
 
-[Panel and top view · US Letter at 100%](docs/BaudGuard-A6-fit.pdf) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf)
+[Panel and top view · US Letter at 100%](docs/BaudGuard-A7-fit.pdf) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf)
 
-**Placement only.** The 141 × 143 mm carrier has footprints and an outline. Routing, mounting holes, the SIM cutout and physical checks are pending. The USB monitor has host tests. Ethernet, display and cloud behavior are design targets.
+**Placement only.** The 140.5 × 167 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and an OLED recess. Routing and physical fit tests are pending. The USB monitor has host tests. Ethernet, display and cloud behavior are design targets.
 
 [US Letter PDF · 8½ × 11](hardware/BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
 
 ## One carrier with independent options
 
-One 12 V adapter powers the entire enclosure. For a serial-only unit, leave the Pico sockets and U15 empty. For USB consoles, add a **Raspberry Pi Pico 2**, a **Waveshare USB-HUB-4U** and the [USB power option](hardware/README.md#shared-usb-power). The [WIZ850io option](hardware/README.md#management-ethernet) fits independently of USB. The goal is one Walter image for all assemblies.
+One 12 V adapter powers the carrier and external hub. For a serial-only unit, leave the Pico sockets and U15 empty. For USB consoles, add a **Raspberry Pi Pico 2**, a **Waveshare USB-HUB-4U** and the [USB power option](hardware/README.md#shared-usb-power). The [WIZ850io option](hardware/README.md#management-ethernet) fits independently of USB. The goal is one Walter image for all assemblies.
 
-The Pico’s Micro-USB port connects straight to the hub through an OTG adapter and a short USB cable. The carrier supplies power and routes the UART and programming signals. **USB data stays off the carrier.** Walter can reset the Pico alone or remove power from the Pico and hub together, with LTE and AVR capture still running.
+A flexible Micro-USB OTG pigtail from the Pico mates with a short A-to-B cable outside the case. A second grip holds the switched 5 V lead from J13. The carrier supplies power and routes the UART and programming signals. **USB data stays off the carrier.** Walter can reset the Pico alone or remove power from the Pico and hub together, with LTE and AVR capture still running.
 
 The [USB monitor](firmware/README.md) requests shared power, checks the module’s 3.3 V rail and asks the USB application to identify itself over UART0. An empty serial-only unit reports **USB not detected** without raising an alarm. A unit commissioned with USB or previously seen with a working host raises an alert if it disappears. USB faults leave all four AVR consoles and LTE available when those subsystems are healthy.
 
@@ -26,12 +26,12 @@ The [USB monitor](firmware/README.md) requests shared power, checks the module�
 | --- | ---: |
 | Serial-only electronics including Walter, antenna, OLED and SRAM | $164.27 |
 | Electronics with Pico 2, hub, converter and cables | $226.11 |
-| Electronics with both USB and Ethernet | $255.55 |
-| Shelf unit with bare PCB and printed case, reusing a suitable 12 V supply | $274.55 |
-| Shelf unit including a new adapter and cord | $297.95 |
-| Rack unit including new power supply, cord and long metal ears | $317.95 |
+| Electronics with both USB and Ethernet | $253.35 |
+| Desktop unit with bare PCB, Hammond case and panel hardware, reusing a suitable 12 V supply | $286.24 |
+| Desktop unit including a new adapter and cord | $309.64 |
+| Rack unit including new power supply, cord, 1U shelf and restraints | $364.83 |
 
-Shelf and rack totals include both options. Subtract $61.84 to omit USB or $29.44 to omit Ethernet. Removing four serial lights and resistors saves $0.60 per carrier. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier pricing from allowances. The complete shelf build exceeds the original $150 bench target, so start by validating a single port with borrowed hardware.
+Desktop and rack totals include both options. Subtract $61.84 to omit USB or $27.24 to omit Ethernet. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier pricing from allowances. The complete build exceeds the original $150 bench target, so start by validating a single port with borrowed hardware.
 
 ## What should happen during an outage?
 
@@ -73,7 +73,7 @@ The AVR handles the four serial ports and their buffers only. Walter drives the 
 
 Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
 
-## Schematics · Rev A6
+## Schematics · Rev A7
 
 Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. All eleven sheets print in landscape. Use the [US Letter PDF](hardware/BaudGuard-Letter.pdf) for 8½ × 11 inch paper or the [full-size ANSI B PDF](hardware/BaudGuard.pdf) for 11 × 17 inch paper. Select actual size in the print dialog. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
 
@@ -135,13 +135,13 @@ U15 feeds a protected Pico VBUS branch and a separately fused 5 V pigtail to the
 
 ### 11 · [Management Ethernet](hardware/Ethernet.kicad_sch)
 
-The WIZ850io plugs into J15 and J16. It uses Walter IO39–42 and a dedicated switched 3.3 V supply. The module includes the jack and magnetics. The Pico and AVR keep their existing links.
+Solder the WIZ850io pins directly to J15 and J16 to clear the lid. It uses Walter IO39–42 and a dedicated switched 3.3 V supply. The module includes the jack and magnetics. The Pico and AVR keep their existing links.
 
 ![WIZ850io power, SPI and reset](docs/images/sheet-11.png)
 
 ## Placement and enclosure
 
-![Top view of the proposed enclosure and PCB, including the SIM access reserve and USB bay](docs/images/panel-2.png)
+![Top view of the 1598BBBK, mounting holes, SIM cutout and cable lanes to the external hub](docs/images/panel-2.png)
 
 The top view looks down from the front. The rear panel view faces the cable ends, so S1 appears on the other side. Check [mechanical constraints](docs/hardware.md#mechanical-constraints) before cutting either panel.
 
@@ -155,4 +155,4 @@ The top view looks down from the front. The rear panel view faces the cable ends
 
 ## First decisions
 
-Start with RS-232 and one interactive operator per port. Listen on all four ports concurrently. Optimize for responsive live sessions and capturing a managed device’s reboot, including its earliest boot messages. Continuous line-rate logging on every port is outside the design target. Defer HDMI/KVM, switching power to customer equipment and custom tooling. Use socketed modules, exposed-lead packages and a printable case so the early design can be assembled and repaired by hand.
+Start with RS-232 and one interactive operator per port. Listen on all four ports concurrently. Optimize for responsive live sessions and capturing a managed device’s reboot, including its earliest boot messages. Continuous line-rate logging on every port is outside the design target. Defer HDMI/KVM, switching power to customer equipment and custom tooling. Use sockets for Walter and Pico, exposed-lead packages and replaceable end panels so the early design can be assembled and repaired by hand.

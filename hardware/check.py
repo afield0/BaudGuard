@@ -1,4 +1,4 @@
-"""Check the A6 KiCad design and price sheet. Optionally plot the README images."""
+"""Check the A7 KiCad design and price sheet. Optionally plot the README images."""
 
 import argparse
 import csv
@@ -204,7 +204,7 @@ def check_paper(pdf, sheets, width, height):
 
 
 def check_placement(temp):
-    # Check the A6 placement separately from routing, which has not started yet.
+    # Check the A7 placement separately from routing, which has not started yet.
     board = "BaudGuard.kicad_pcb"
     report = temp / "drc.json"
     run("kicad-cli", "pcb", "drc", "--schematic-parity", "--format", "json",
@@ -229,17 +229,67 @@ def check_placement(temp):
         require(row["Side"] == "top" and float(row["Rot"]) == angle, f"Check {ref} orientation")
         return round(float(row["PosX"]) - 70, 3), round(-float(row["PosY"]) - 30, 3)
 
-    require(anchor("J15") == (116.84, 6.4) and anchor("J16") == (137.16, 6.4),
-            "Check WIZ850io J1/J2 orientation, 20.32 mm spacing and panel alignment")
-    rear = [127, anchor("J1", 180)[0]]
+    require(anchor("J15") == (90.34, 6.4) and anchor("J16") == (110.66, 6.4),
+            "Check direct WIZ850io rows and rear jack alignment")
+    rear = [anchor("J1", 180)[0], 100.5]
+    require(anchor("J1", 180)[1] == 11.15, "Check DC jack projection")
     for ref in ("J5", "J6", "J7", "J8"):
         x, y = anchor(ref)
-        require(y == 8.65, f"Check {ref} setback")
+        require(y == 5.06, f"Check {ref} setback")
         rear.append(x + 3.56)  # RJHSE5380 pin 1 to jack center
-    require([round(244 - 6 - x, 2) for x in rear] == [111, 136, 162, 183, 204, 225],
-            "Rear jack centers no longer match the fit drawing")
-    require([anchor(ref) for ref in ("D16", "D17")] == [(87, 138), (107, 138)],
-            "Check RUN and FIND light pipe alignment")
+    # Measure from the left edge of the loose 146 mm end panel as viewed outside.
+    require([round(73 + 70.25 - x, 2) for x in rear] == [12.75, 42.75, 65.25, 85.5, 105.75, 133.15],
+            "Rear jack centers no longer match the 1598BB panel drawing")
+    require(anchor("J2") == (46.61, 48.72) and anchor("J3") == (64.39, 48.72),
+            "Check Walter socket position above SIM window")
+    require(anchor("J10", 180) == (110.39, 127.13) and anchor("J11", 180) == (92.61, 127.13)
+            and anchor("J14", -90) == (104.04, 78.87), "Check front-facing Pico 2 and DEBUG")
+    require(anchor("J13") == (127.96, 121) and anchor("U15") == (116, 55),
+            "Check external hub power lead and converter orientation")
+    require(anchor("J9", 90) == (40.19, 150) and anchor("SW2") == (63.75, 159.75)
+            and anchor("D16") == (80, 162) and anchor("D17") == (89, 162),
+            "Check OLED recess, PAGE actuator and RUN / FIND light pipes")
+    check_case(board, temp)
+
+
+def check_case(board, temp):
+    # The two side slots clear the shell screws. Only the four smaller PCB
+    # screws should appear as 3.51 mm hits in the non-plated drill file.
+    run("kicad-cli", "pcb", "export", "drill", "--excellon-separate-th",
+        "--excellon-units", "mm", "-o", str(temp) + "/", board)
+    drill = (temp / "BaudGuard-NPTH.drl").read_text(encoding="utf-8")
+    tool = re.search(r"^(T\d+)C3\.510*$", drill, re.M)
+    require(tool, "Missing 3.51 mm non-plated PCB mounting drill")
+    hits = []
+    active = None
+    for line in drill.splitlines():
+        if re.fullmatch(r"T\d+", line):
+            active = line
+        hit = re.fullmatch(r"X([\d.]+)Y-([\d.]+)", line)
+        if active == tool[1] and hit:
+            hits.append((round(float(hit[1]) - 70, 3), round(float(hit[2]) - 30, 3)))
+    require(sorted(hits) == [(x, y) for x in (23.05, 117.45) for y in (11.18, 155.82)],
+            f"Unexpected 1598BB mounting hole positions {hits}")
+
+    # Sample the profile from the KiCad 9 line and arc records. DRC separately
+    # checks that the contours are closed and copper clears the routed edges.
+    source = (HERE / board).read_text(encoding="utf-8")
+    points = set()
+    for item in re.findall(r"\(gr_(?:arc|line)\s+.*?\(layer [^)]*\)", source, re.S):
+        if '(layer "Edge.Cuts")' in item:
+            for x, y in re.findall(r"\((?:start|mid|end) ([\d.]+) ([\d.]+)\)", item):
+                points.add((round(float(x) - 70, 3), round(float(y) - 30, 3)))
+    profile = {
+        "corners": [(0, 0), (140.5, 0), (0, 167), (140.5, 167)],
+        "post slots": [(x, y) for x in (4.495, 136.005) for y in (77, 90)]
+                      + [(10.995, 83.5), (129.505, 83.5)],
+        "SIM": [(x, y) for x in (41.5, 69.5) for y in (86, 114)]
+               + [(x, y) for x in (43.5, 67.5) for y in (84, 116)],
+        "OLED": [(28, 162), (30, 160), (58, 160), (60, 162)],
+    }
+    for feature, expected in profile.items():
+        require(points.issuperset(expected), f"Check {feature} on Edge.Cuts")
+    print("1598BBBK profile, four non-plated mounting holes and panel alignment passed.")
 
 
 def main():
@@ -263,7 +313,7 @@ def main():
         check_connections(design)
         check_bom(design)
         check_placement(Path(temp))
-        check_paper(HERE.parent / "docs/BaudGuard-A6-fit.pdf", 2, 792, 612)
+        check_paper(HERE.parent / "docs/BaudGuard-A7-fit.pdf", 2, 792, 612)
         if args.render:
             placement = HERE / "BaudGuard-placement.pdf"
             run("kicad-cli", "pcb", "export", "pdf", "--black-and-white", "--exclude-value",

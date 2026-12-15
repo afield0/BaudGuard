@@ -1,5 +1,5 @@
 Group,References,Schematic values,Qty,Part or specification,Footprint or connection,Unit USD,Extended USD,Basis,Source,Notes
-Carrier,J1,PJ-102AH,1,PJ-102AH,Connector_BarrelJack:BarrelJack_CUI_PJ-102AH_Horizontal,0.77,0.77,DigiKey,https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/PJ-102AH/408448,5.5 x 2.1 mm center positive. Check sleeve and break contacts.
+Carrier,J1,PJ-102AH,1,PJ-102AH,BaudGuard:BarrelJack_CUI_PJ-102AH_Horizontal_Panel,0.77,0.77,DigiKey,https://www.digikey.com/en/products/detail/same-sky-formerly-cui-devices/PJ-102AH/408448,5.5 x 2.1 mm center positive. Check sleeve and break contacts.
 Carrier,F1,4A PTC,1,MF-LSMF400/16X-2,Fuse:Fuse_2920_7451Metric,1.96,1.96,DigiKey,https://www.digikey.com/en/products/detail/bourns-inc/MF-LSMF400-16X-2/16053065,4 A hold at room temperature. Derate with enclosure heat.
 Carrier,F2,3A PTC,1,MF-LSMF300/16X-2,Fuse:Fuse_2920_7451Metric,1.20,1.20,DigiKey,https://www.digikey.com/en/products/detail/bourns-inc/MF-LSMF300-16X-2/16053089,Hub DC branch only. Budget 2 A. Check hot derating.
 Carrier,D1,B540C-13-F,1,B540C-13-F,Diode_SMD:D_SMC,0.96,0.96,Estimate,https://www.digikey.com/en/products/detail/diodes-incorporated/B540C-13-F/768814,5 A input Schottky. Provide heat spreading copper.
@@ -18,7 +18,7 @@ Carrier,Q1 Q2 Q3 Q4 Q5 Q6 Q7 Q8,BSS138-7-F,8,BSS138-7-F,Package_TO_SOT_SMD:SOT-2
 Carrier,U7,AVR128DA48-I/PT,1,AVR128DA48-I/PT,Package_QFP:TQFP-48_7x7mm_P0.5mm,2.07,2.07,DigiKey,https://www.digikey.com/en/products/detail/microchip-technology/AVR128DA48-I-PT/12081888,48-pin TQFP. SPI0 client plus SPI1 controller.
 Carrier,U8,23AA04M-I/SN,1,23AA04M-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,4.04,4.04,DigiKey,https://www.digikey.com/en/products/detail/microchip-technology/23AA04M-I-SN/22611650,512 KiB SPI SRAM fitted for outage capture.
 Carrier,U9 U10,TRS3232ECDR,2,TRS3232ECDR,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,1.65,3.30,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TRS3232ECDR/1669077,Two dual transceivers. Fixed wiring on J5 through J8.
-Carrier,J5 J6 J7 J8,RJHSE5380,4,RJHSE5380,Connector_RJ:RJ45_Amphenol_RJHSE5380,1.72,6.88,DigiKey,https://www.digikey.com/en/products/detail/amphenol-cs-commercial-products/RJHSE5380/1242692,Shielded right angle. Direct RS-232 only.
+Carrier,J5 J6 J7 J8,RJHSE5380,4,RJHSE5380,BaudGuard:RJ45_Amphenol_RJHSE5380_Panel,1.72,6.88,DigiKey,https://www.digikey.com/en/products/detail/amphenol-cs-commercial-products/RJHSE5380/1242692,Shielded right angle. Direct RS-232 only.
 Carrier,D4 D5 D6 D7 D8 D9 D10 D11,ESD3B15WS-A,8,ESD3B15WS-A,Diode_SMD:D_SOD-323,0.19,1.52,DigiKey,https://www.digikey.com/en/products/detail/viitor-semiconductor-co-ltd/ESD3B15WS-A/26656328,15 V bidirectional. Marketplace pricing. Check clamping with line drivers.
 Carrier,U11,TMP75BIDR,1,TMP75BIDR,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,1.24,1.24,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TMP75BIDR/4842203,SOIC-8 sensor at 0x48.
 Carrier,J9,OLED / 3V3,1,SSW-104-01-G-S,Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical,1.11,1.11,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/SSW-104-01-G-S/1112103,4-way socket. Check module orientation and harness length.
@@ -57,10 +57,10 @@ Modules,,,1,MC096GW,J9 / 4 pin,6.00,6.00,Estimate,https://electropeak.com/0-96-i
 USB hardware,U15,D24V50F5,1,Pololu 2851 D24V50F5,Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical,32.95,32.95,Pololu,https://www.pololu.com/product/2851,5 V 5 A module. Solder supplied strip directly. EN at pin 1. Fit only for USB.
 USB option,,,1,Raspberry Pi Pico 2,J10 + J11 + J14,5.00,5.00,Raspberry Pi,https://www.raspberrypi.com/products/raspberry-pi-pico-2/,Plain RP2350 board without factory headers.
 USB option,,,1,2 x 20 and 1 x 3 male header strips,2.54 mm,0.90,0.90,Estimate,,Fit downward to Pico including DEBUG. Verify stack.
-USB option,,,1,Waveshare USB-HUB-4U,USB-B and 5 V DC,16.99,16.99,Waveshare,https://www.waveshare.com/usb-hub-4u.htm,High end of listed range. No hub wall adapter in service.
-USB option,,,1,Micro-B OTG adapter and short USB-A to B lead,Pico USB to hub,4.00,4.00,Estimate,,Direct data and VBUS. Confirm fit and cable direction.
+USB option,,,1,Waveshare USB-HUB-4U,USB-B and 5 V DC,16.99,16.99,Waveshare,https://www.waveshare.com/usb-hub-4u.htm,External beside enclosure. High end of listed range. No separate power supply.
+USB option,,,1,Micro-B OTG adapter and short USB-A to B lead,Pico USB to hub,4.00,4.00,Estimate,,Strain-relieve the OTG pigtail at the front. Mate A connectors outside. Confirm host role.
 USB option,,,1,5.5 x 2.1 mm DC plug pigtail,J13 to hub,2.00,2.00,Estimate,,Short pair rated at least 3 A. Check actual polarity before fitting.
-Ethernet hardware,J15 J16,WIZ850io J1 / WIZ850io J2,2,1x06 2.54 mm socket strip,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical,1.10,2.20,Estimate,https://docs.wiznet.io/Product/ioModule/WIZ850io,WIZ850io J1 and J2. Check mating height and panel opening. Rows on 20.32 mm centers.
+PCB features,J15 J16,WIZ850io J1 / WIZ850io J2,2,WIZ850io direct-solder row,BaudGuard:WIZ850io_Direct_1x06,0.00,0.00,PCB,https://media.soselectronic.com/KatList/Wiznet/WIZ850io.pdf#page=10,No sockets. Solder module pins directly. Check underside clearance and trim tails.
 Ethernet hardware,U17,TLV75533PDBVR,1,TLV75533PDBVR,Package_TO_SOT_SMD:SOT-23-5,0.55,0.55,Estimate,https://www.ti.com/lit/ds/symlink/tlv755p.pdf,Dedicated 3.3 V from W_VIN. Check hot dissipation.
 Ethernet hardware,U18,74LVC125AD,1,74LVC125AD,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,0.65,0.65,Estimate,https://assets.nexperia.com/documents/data-sheet/74LVC125A.pdf,SO14 quad buffer with partial power down. Supply from ETH_3V3.
 Ethernet hardware,U19,SN74LVC1G125DBVR,1,SN74LVC1G125DBVR,Package_TO_SOT_SMD:SOT-23-5,0.30,0.30,Estimate,https://www.ti.com/lit/ds/symlink/sn74lvc1g125.pdf,Isolate retained P1 when V33_SW is down.
@@ -71,10 +71,11 @@ Ethernet hardware,R80 R81 R82 R83,33R,4,33R 1% 0805,Resistor_SMD:R_0805_2012Metr
 Ethernet hardware,C47 C48,1u,2,1 uF 16 V X7R,Capacitor_SMD:C_0805_2012Metric,0.11,0.22,Estimate,,Input and output at U17. Check effective capacitance under bias.
 Ethernet hardware,C49,10u 16V,1,10 uF 16 V X7R,Capacitor_SMD:C_1206_3216Metric,0.32,0.32,Estimate,,Bulk at J16.
 Ethernet hardware,C50 C51 C52,100n,3,100 nF 25 V X7R,Capacitor_SMD:C_0805_2012Metric,0.06,0.18,Estimate,,"Local bypass for J16, U18 and U19."
-Ethernet option,,,1,WIZ850io,J15 + J16,24.52,24.52,DigiKey,https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619,"W5500, magnetics and rear jack on one plug-in module. No PoE."
-Fabrication,,,1,Bare carrier PCB,,10.00,10.00,Estimate,,Small-batch allowance. Requote the wider 141 x 143 mm trial carrier before ordering.
-Shelf case,,,1,PETG and print consumables,,5.00,5.00,Estimate,,Shell and removable panels printed in-house. No machine hours.
-Shelf case,,,1,"M3 inserts, feet, screws and short OLED harness",,4.00,4.00,Estimate,,One hardware set including a service shunt.
+Ethernet option,,,1,WIZ850io,J15 + J16,24.52,24.52,DigiKey,https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619,"Direct-solder module with W5500, magnetics and rear jack. No PoE."
+Fabrication,,,1,Bare carrier PCB,,10.00,10.00,Estimate,,"Small-batch allowance. Requote 140.5 x 167 mm with side notches, OLED recess and SIM window."
+Shelf case,,,1,Hammond 1598BBBK,154.5 x 179 x 35 mm,17.89,17.89,Newark,https://www.newark.com/hammond/1598bbbk/case-black-36x154x179mm/dp/24B7989,Black ABS with two removable aluminum end panels. External hub.
+Shelf case,,,1,"Four #6 x 1/4 inch screws, actuation parts, OLED lead, shunt and panel consumables",1598ATS100 type,5.00,5.00,Estimate,https://www.hammfg.com/electronics/small-case/plastic/1598,Allowance including two split cable grips and a printed replacement front. No machine time.
 Supply,,,1,GST60A12-P1J,J1,19.40,19.40,DigiKey,https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST60A12-P1J/7703712,Single regulated 12 V 5 A center-positive desktop supply.
 Supply,,,1,IEC C13 cord,,4.00,4.00,Estimate,,US cord if no spare is available.
-Rack option,,,1,Long metal ears and fasteners,,20.00,20.00,Estimate,,One pair. Provisional fabrication allowance. Shelf and rails excluded.
+Rack option,,,1,NavePoint 1U no-lip shelf,8 inch nominal,51.19,51.19,Walmart Business,https://business.walmart.com/ip/NavePoint-Universal-Rack-Tray-Vented-Shelves-1U-Black-8-Inches-210mm-deep-No-Lip/113219685,Optional shelf for both units. Check shelf clearance and cable bends.
+Rack option,,,1,Shelf restraints and printed bezel material,,4.00,4.00,Estimate,,Secure the hub separately. Keep cable strain off the case.
