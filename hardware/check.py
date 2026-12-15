@@ -1,4 +1,4 @@
-"""Check the A7 KiCad design and price sheet. Optionally plot the README images."""
+"""Check the A8 KiCad design and price sheet. Optionally plot the README images."""
 
 import argparse
 import csv
@@ -204,7 +204,7 @@ def check_paper(pdf, sheets, width, height):
 
 
 def check_placement(temp):
-    # Check the A7 placement separately from routing, which has not started yet.
+    # Check the A8 placement separately from routing, which has not started yet.
     board = "BaudGuard.kicad_pcb"
     report = temp / "drc.json"
     run("kicad-cli", "pcb", "drc", "--schematic-parity", "--format", "json",
@@ -242,17 +242,18 @@ def check_placement(temp):
             "Rear jack centers no longer match the 1598BB panel drawing")
     require(anchor("J2") == (46.61, 48.72) and anchor("J3") == (64.39, 48.72),
             "Check Walter socket position above SIM window")
-    require(anchor("J10", 180) == (110.39, 127.13) and anchor("J11", 180) == (92.61, 127.13)
-            and anchor("J14", -90) == (104.04, 78.87), "Check front-facing Pico 2 and DEBUG")
-    require(anchor("J13") == (127.96, 121) and anchor("U15") == (116, 55),
-            "Check external hub power lead and converter orientation")
+    require(anchor("J10") == (106.86, 95.37) and anchor("J11") == (124.64, 95.37)
+            and anchor("J14", 90) == (113.21, 143.63), "Check rear-facing Pico 2 and DEBUG")
+    require(anchor("J13", 180) == (133.54, 70) and anchor("U15", 90) == (91.73, 92),
+            "Check J13 cable direction and converter position beside the OTG plug")
     require(anchor("J9", 90) == (40.19, 150) and anchor("SW2") == (63.75, 159.75)
             and anchor("D16") == (80, 162) and anchor("D17") == (89, 162),
             "Check OLED recess, PAGE actuator and RUN / FIND light pipes")
-    check_case(board, temp)
+    pico_x = (anchor("J10")[0] + anchor("J11")[0]) / 2
+    check_case(board, temp, pico_x)
 
 
-def check_case(board, temp):
+def check_case(board, temp, pico_x):
     # The two side slots clear the shell screws. Only the four smaller PCB
     # screws should appear as 3.51 mm hits in the non-plated drill file.
     run("kicad-cli", "pcb", "export", "drill", "--excellon-separate-th",
@@ -271,9 +272,28 @@ def check_case(board, temp):
     require(sorted(hits) == [(x, y) for x in (23.05, 117.45) for y in (11.18, 155.82)],
             f"Unexpected 1598BB mounting hole positions {hits}")
 
-    # Sample the profile from the KiCad 9 line and arc records. DRC separately
-    # checks that the contours are closed and copper clears the routed edges.
     source = (HERE / board).read_text(encoding="utf-8")
+    # KiCad checks components against these rule areas. Also catch a missing
+    # or displaced area, which would otherwise quietly disable that check.
+    zones = re.split(r"\n\s*\(zone\s+", source)[1:]
+    for name, extent in {
+        "Rear split hub insert": (112.75, 0, 124.75, 5),
+        "Rear OTG cable and plug": (109, 15.7, 122.5, 93),
+        "Rear hub 5V lead": (119, 15.7, 136, 63),
+    }.items():
+        zone = next((z for z in zones if f'(name "{name}")' in z), "")
+        require("(footprints not_allowed)" in zone, f"Missing footprint keepout for {name}")
+        coords = re.findall(r"\(xy ([\d.]+) ([\d.]+)\)", zone.split("(polygon")[-1])
+        require(coords, f"Missing boundary for {name}")
+        xs, ys = zip(*[(round(float(x) - 70, 3), round(float(y) - 30, 3)) for x, y in coords])
+        require((min(xs), min(ys), max(xs), max(ys)) == extent, f"Check keepout for {name}")
+        if name == "Rear split hub insert":
+            # The two channels are on 6 mm centers. Rear view mirrors carrier X.
+            center = (min(xs) + max(xs)) / 2
+            require(center - 3 == pico_x and 143.25 - center == 24.5,
+                    "Align the rear split grip with the Pico and rear panel")
+
+    # Sample the KiCad 9 profile. DRC checks closed contours and copper clearance.
     points = set()
     for item in re.findall(r"\(gr_(?:arc|line)\s+.*?\(layer [^)]*\)", source, re.S):
         if '(layer "Edge.Cuts")' in item:
@@ -313,7 +333,7 @@ def main():
         check_connections(design)
         check_bom(design)
         check_placement(Path(temp))
-        check_paper(HERE.parent / "docs/BaudGuard-A7-fit.pdf", 2, 792, 612)
+        check_paper(HERE.parent / "docs/BaudGuard-A8-fit.pdf", 2, 792, 612)
         if args.render:
             placement = HERE / "BaudGuard-placement.pdf"
             run("kicad-cli", "pcb", "export", "pdf", "--black-and-white", "--exclude-value",

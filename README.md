@@ -4,9 +4,9 @@ A cellular console with four RS-232 jacks and an optional USB host for recoverin
 
 ![1598BBBK front and rear panels with an external Waveshare hub on a common rack shelf](docs/images/panel-1.png)
 
-**Rev A7 · December 2026.** The carrier now targets the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 12 V face the rear. The front has an OLED, PAGE, RUN and FIND. Two leads through the removable front connect the external Waveshare hub beside the case.
+**Rev A8 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 12 V face the rear. Both leads for the external Waveshare hub exit between 12 V and ETH through a split rear grip. All builds share the same front panel with OLED, PAGE, RUN, FIND and an optional LTE antenna.
 
-[Panel and top view · US Letter at 100%](docs/BaudGuard-A7-fit.pdf) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf)
+[Panel and top view · US Letter at 100%](docs/BaudGuard-A8-fit.pdf) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf)
 
 **Placement only.** The 140.5 × 167 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and an OLED recess. Routing and physical fit tests are pending. The USB monitor has host tests. Ethernet, display and cloud behavior are design targets.
 
@@ -16,7 +16,7 @@ A cellular console with four RS-232 jacks and an optional USB host for recoverin
 
 One 12 V adapter powers the carrier and external hub. For a serial-only unit, leave the Pico sockets and U15 empty. For USB consoles, add a **Raspberry Pi Pico 2**, a **Waveshare USB-HUB-4U** and the [USB power option](hardware/README.md#shared-usb-power). The [WIZ850io option](hardware/README.md#management-ethernet) fits independently of USB. The goal is one Walter image for all assemblies.
 
-A flexible Micro-USB OTG pigtail from the Pico mates with a short A-to-B cable outside the case. A second grip holds the switched 5 V lead from J13. The carrier supplies power and routes the UART and programming signals. **USB data stays off the carrier.** Walter can reset the Pico alone or remove power from the Pico and hub together, with LTE and AVR capture still running.
+A flexible Micro-USB OTG pigtail from the Pico mates with a short A-to-B cable outside the case. The [rear grip](docs/hardware.md#rear-hub-leads) also holds the switched 5 V lead from J13. The carrier supplies power and routes the UART and programming signals. **USB data stays off the carrier.** Walter can reset the Pico alone or remove power from the Pico and hub together, with LTE and AVR capture still running.
 
 The [USB monitor](firmware/README.md) requests shared power, checks the module’s 3.3 V rail and asks the USB application to identify itself over UART0. An empty serial-only unit reports **USB not detected** without raising an alarm. A unit commissioned with USB or previously seen with a working host raises an alert if it disappears. USB faults leave all four AVR consoles and LTE available when those subsystems are healthy.
 
@@ -73,7 +73,7 @@ The AVR handles the four serial ports and their buffers only. Walter drives the 
 
 Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
 
-## Schematics · Rev A7
+## Schematics · Rev A8
 
 Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. All eleven sheets print in landscape. Use the [US Letter PDF](hardware/BaudGuard-Letter.pdf) for 8½ × 11 inch paper or the [full-size ANSI B PDF](hardware/BaudGuard.pdf) for 11 × 17 inch paper. Select actual size in the print dialog. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
 

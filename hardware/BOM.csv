@@ -58,8 +58,8 @@ USB hardware,U15,D24V50F5,1,Pololu 2851 D24V50F5,Connector_PinHeader_2.54mm:PinH
 USB option,,,1,Raspberry Pi Pico 2,J10 + J11 + J14,5.00,5.00,Raspberry Pi,https://www.raspberrypi.com/products/raspberry-pi-pico-2/,Plain RP2350 board without factory headers.
 USB option,,,1,2 x 20 and 1 x 3 male header strips,2.54 mm,0.90,0.90,Estimate,,Fit downward to Pico including DEBUG. Verify stack.
 USB option,,,1,Waveshare USB-HUB-4U,USB-B and 5 V DC,16.99,16.99,Waveshare,https://www.waveshare.com/usb-hub-4u.htm,External beside enclosure. High end of listed range. No separate power supply.
-USB option,,,1,Micro-B OTG adapter and short USB-A to B lead,Pico USB to hub,4.00,4.00,Estimate,,Strain-relieve the OTG pigtail at the front. Mate A connectors outside. Confirm host role.
-USB option,,,1,5.5 x 2.1 mm DC plug pigtail,J13 to hub,2.00,2.00,Estimate,,Short pair rated at least 3 A. Check actual polarity before fitting.
+USB option,,,1,Micro-B OTG adapter and short USB-A to B lead,Pico USB to hub,4.00,4.00,Estimate,,Fit a flexible OTG lead long enough to reach the rear grip. Mate A connectors outside. Confirm host role.
+USB option,,,1,5.5 x 2.1 mm DC plug pigtail,J13 to hub,2.00,2.00,Estimate,,Rear grip to hub. Use a flexible pair rated at least 3 A. Check actual polarity before fitting.
 PCB features,J15 J16,WIZ850io J1 / WIZ850io J2,2,WIZ850io direct-solder row,BaudGuard:WIZ850io_Direct_1x06,0.00,0.00,PCB,https://media.soselectronic.com/KatList/Wiznet/WIZ850io.pdf#page=10,No sockets. Solder module pins directly. Check underside clearance and trim tails.
 Ethernet hardware,U17,TLV75533PDBVR,1,TLV75533PDBVR,Package_TO_SOT_SMD:SOT-23-5,0.55,0.55,Estimate,https://www.ti.com/lit/ds/symlink/tlv755p.pdf,Dedicated 3.3 V from W_VIN. Check hot dissipation.
 Ethernet hardware,U18,74LVC125AD,1,74LVC125AD,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,0.65,0.65,Estimate,https://assets.nexperia.com/documents/data-sheet/74LVC125A.pdf,SO14 quad buffer with partial power down. Supply from ETH_3V3.
@@ -74,7 +74,7 @@ Ethernet hardware,C50 C51 C52,100n,3,100 nF 25 V X7R,Capacitor_SMD:C_0805_2012Me
 Ethernet option,,,1,WIZ850io,J15 + J16,24.52,24.52,DigiKey,https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619,"Direct-solder module with W5500, magnetics and rear jack. No PoE."
 Fabrication,,,1,Bare carrier PCB,,10.00,10.00,Estimate,,"Small-batch allowance. Requote 140.5 x 167 mm with side notches, OLED recess and SIM window."
 Shelf case,,,1,Hammond 1598BBBK,154.5 x 179 x 35 mm,17.89,17.89,Newark,https://www.newark.com/hammond/1598bbbk/case-black-36x154x179mm/dp/24B7989,Black ABS with two removable aluminum end panels. External hub.
-Shelf case,,,1,"Four #6 x 1/4 inch screws, actuation parts, OLED lead, shunt and panel consumables",1598ATS100 type,5.00,5.00,Estimate,https://www.hammfg.com/electronics/small-case/plastic/1598,Allowance including two split cable grips and a printed replacement front. No machine time.
+Shelf case,,,1,"Four #6 x 1/4 inch screws, actuation parts, OLED lead, shunt and panel consumables",1598ATS100 type,5.00,5.00,Estimate,https://www.hammfg.com/electronics/small-case/plastic/1598,Allowance including a split two-cable grip and printed end panels. No machine time.
 Supply,,,1,GST60A12-P1J,J1,19.40,19.40,DigiKey,https://www.digikey.com/en/products/detail/mean-well-usa-inc/GST60A12-P1J/7703712,Single regulated 12 V 5 A center-positive desktop supply.
 Supply,,,1,IEC C13 cord,,4.00,4.00,Estimate,,US cord if no spare is available.
 Rack option,,,1,NavePoint 1U no-lip shelf,8 inch nominal,51.19,51.19,Walmart Business,https://business.walmart.com/ip/NavePoint-Universal-Rack-Tray-Vented-Shelves-1U-Black-8-Inches-210mm-deep-No-Lip/113219685,Optional shelf for both units. Check shelf clearance and cable bends.
