@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import os
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
@@ -337,6 +338,25 @@ def plot_routing(temp):
     check_paper(routing, 4, 792, 612)
 
 
+def plot_layout(temp):
+    # Give the front silk enough contrast on white without changing the editor theme.
+    colors = temp / "9.0/colors"
+    colors.mkdir(parents=True, exist_ok=True)
+    theme = {
+        "meta": {"name": "baudguard", "version": 5},
+        "board": {"copper": {"f": "rgb(210,57,54)", "b": "rgb(31,109,193)"},
+                  "f_silks": "rgb(22,44,67)", "edge_cuts": "rgb(17,34,60)"},
+    }
+    (colors / "baudguard.json").write_text(json.dumps(theme), encoding="utf-8")
+    pdf = temp / "layout.pdf"
+    subprocess.run(["kicad-cli", "pcb", "export", "pdf", "--mode-single", "--theme", "baudguard",
+                    "-l", "B.Cu,F.Cu,F.Silkscreen,Edge.Cuts", "-o", pdf, "BaudGuard.kicad_pcb"],
+                   check=True, cwd=HERE, env={**os.environ, "KICAD_CONFIG_HOME": str(temp)})
+    # A9 starts at (70, 30) mm. Include a 6 mm margin at 15 pixels per mm.
+    run("pdftocairo", "-png", "-singlefile", "-r", "381", "-x", "960", "-y", "360",
+        "-W", "2288", "-H", "2685", pdf, HERE.parent / "docs/images/pcb-a9-layout")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--render", action="store_true", help="refresh both US paper sizes and sheet previews")
@@ -366,6 +386,7 @@ def main():
                 "BaudGuard.kicad_pcb")
             check_paper(placement, 1, 792, 612)
             plot_routing(Path(temp))
+            plot_layout(Path(temp))
             pdf = HERE / "BaudGuard.pdf"
             run("kicad-cli", "sch", "export", "pdf", "-o", pdf, SCHEMATIC)
             check_paper(pdf, sheets, 1224, 792)  # ANSI B landscape, 72 points per inch.
