@@ -19,14 +19,17 @@ Carrier,SW1,CYCLE,1,B3F-1000,Button_Switch_THT:SW_PUSH_6mm_H4.3mm,0.35,0.35,Digi
 Carrier,J2 J3,Walter A / Walter B,2,SSW-114-01-G-S,Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical,3.41,6.82,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/SSW-114-01-G-S/1112093,Walter socket strips. Verify mating pin length and full insertion.
 Carrier,J4,UPDI / 3V3,1,TSW-103-07-G-S,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,0.30,0.30,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/TSW-103-07-G-S/1101324,UPDI. Reference sense only.
 Carrier,U6,SN74LVC244ADWR,1,SN74LVC244ADWR,Package_SO:SOP-20_7.5x12.8mm_P1.27mm,0.80,0.80,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/SN74LVC244ADWR/276872,3.3 V tri-state buffer with Ioff. Check DW stock.
-Carrier,Q1 Q2 Q3 Q4 Q5 Q6,BSS138-7-F,6,BSS138-7-F,Package_TO_SOT_SMD:SOT-23,0.20,1.20,Estimate,https://www.digikey.com/en/products/detail/diodes-incorporated/BSS138-7-F/717723,SOT-23 G S D.
+Carrier,Q1 Q2 Q3 Q4 Q5 Q6 Q12,BSS138-7-F,7,BSS138-7-F,Package_TO_SOT_SMD:SOT-23,0.20,1.40,Estimate,https://www.digikey.com/en/products/detail/diodes-incorporated/BSS138-7-F/717723,SOT-23 G S D.
 Carrier,U7,AVR128DA48-I/PT,1,AVR128DA48-I/PT,Package_QFP:TQFP-48_7x7mm_P0.5mm,2.07,2.07,DigiKey,https://www.digikey.com/en/products/detail/microchip-technology/AVR128DA48-I-PT/12081888,48-pin TQFP. SPI0 client plus SPI1 controller.
 Carrier,U8,23AA04M-I/SN,1,23AA04M-I/SN,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,4.04,4.04,DigiKey,https://www.digikey.com/en/products/detail/microchip-technology/23AA04M-I-SN/22611650,512 KiB SPI SRAM fitted for outage capture.
 Carrier,U9 U10,TRS3232ECDR,2,TRS3232ECDR,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,1.65,3.30,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TRS3232ECDR/1669077,Two dual transceivers. Fixed wiring on J5 through J8.
 Carrier,J5 J6 J7 J8,RJHSE5380,4,RJHSE5380,BaudGuard:RJ45_Amphenol_RJHSE5380_Panel,1.72,6.88,DigiKey,https://www.digikey.com/en/products/detail/amphenol-cs-commercial-products/RJHSE5380/1242692,Shielded right angle. Direct RS-232 only.
 Carrier,D4 D5 D6 D7 D8 D9 D10 D11,ESD3B15WS-A,8,ESD3B15WS-A,Diode_SMD:D_SOD-323,0.19,1.52,DigiKey,https://www.digikey.com/en/products/detail/viitor-semiconductor-co-ltd/ESD3B15WS-A/26656328,15 V bidirectional. Marketplace pricing. Check clamping with line drivers.
 Carrier,U11,TMP75BIDR,1,TMP75BIDR,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,1.24,1.24,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TMP75BIDR/4842203,SOIC-8 sensor at 0x48.
-Carrier,J9,OLED / 3V3,1,SSW-104-01-G-S,Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical,1.11,1.11,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/SSW-104-01-G-S/1112103,4-way socket. Check module orientation and harness length.
+Carrier,J9,1-84953-6,1,1-84953-6,Connector_FFC-FPC:TE_1-84953-6_1x16-1MP_P1.0mm_Horizontal,1.46,1.46,DigiKey,https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-84953-6/2135537,16-way 1 mm top contact ZIF on underside. LCD contact 1 mates with J9 pad 16.
+Carrier,U22,TCA6408APWR,1,TCA6408APWR,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,1.81,1.81,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TCA6408APWR/2044046,LCD I2C expander at 0x21. 3.3 V bus and 5 V ports.
+Carrier,RV1,10k,1,3314G-1-103E,Potentiometer_SMD:Potentiometer_Bourns_3314G_Vertical,1.67,1.67,DigiKey,https://www.digikey.com/en/products/detail/bourns-inc/3314G-1-103E/87348,Top-adjust contrast. Start near 0.5 V on wiper.
+Carrier,R92,68R,1,68R 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.03,Estimate,,LCD backlight series resistor. 0.125 W or better.
 Carrier,U12,TCA9534PWR,1,TCA9534PWR,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,1.53,1.53,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/TCA9534PWR/5178451,0x20. No A suffix. Push-pull outputs with input defaults on V33_AO.
 Carrier,J10 J11,Pico 1-20 / Pico 40-21,2,SSW-120-01-G-S,Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical,4.75,9.50,DigiKey,https://www.digikey.com/en/products/detail/samtec-inc/SSW-120-01-G-S/1112087,17.78 mm centers. Pad 1 at USB end on both strips.
 Carrier,J14,Pico DEBUG,1,SSW-103-01-G-S,Connector_PinSocket_2.54mm:PinSocket_1x03_P2.54mm_Vertical,1.10,1.10,Estimate,,Three debug contacts. Match height of J10 and J11. Confirm alignment by name.
@@ -34,17 +37,17 @@ Carrier,J13,TB007-508-02BE,1,TB007-508-02BE,TerminalBlock_CUI:TerminalBlock_CUI_
 Carrier,U13,SN74CBTLV3125DR,1,SN74CBTLV3125DR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,0.61,0.61,DigiKey,https://www.digikey.com/en/products/detail/texas-instruments/SN74CBTLV3125DR/378073,SOIC-14 bus switch for UART and SWD. Partial power down.
 Carrier,D19 D20,Green,2,Green LED 0805,LED_SMD:LED_0805_2012Metric,0.12,0.24,Estimate,,Two always-on rail indicators.
 Carrier,D21 D22 D23,Amber,3,Amber LED 0805,LED_SMD:LED_0805_2012Metric,0.15,0.45,Estimate,,Switched rail indication.
-Carrier,R59 R60,100R,2,100R 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.06,Estimate,,SWD series damping. Tune on bench.
+Carrier,R59 R60 R93,100R,3,100R 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.09,Estimate,,SWD damping and LCD backlight gate resistor.
 Carrier,R4 R41 R44 R57 R58 R69,1k,6,1k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.18,Estimate,,Thick film 0.125 W or better.
 Carrier,R19 R30 R31 R40 R42 R43 R45 R46,4k7,8,4k7 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.24,Estimate,,Thick film 0.125 W or better.
-Carrier,R1 R2 R7 R8 R9 R13 R14 R20 R22 R23 R24 R25 R26 R27 R28 R29 R47 R48 R49 R50 R51 R52 R53 R54 R55 R56 R67 R68 R70,10k,29,10k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.87,Estimate,,Thick film 0.125 W or better.
+Carrier,R1 R2 R7 R8 R9 R13 R14 R20 R22 R23 R24 R25 R26 R27 R28 R29 R47 R48 R49 R50 R51 R52 R53 R54 R55 R56 R67 R68 R70 R89 R90 R91 R94,10k,33,10k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.99,Estimate,,Thick film 0.125 W or better.
 Carrier,R10 R11 R12 R15 R16 R17 R18,47k,7,47k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.21,Estimate,,Thick film 0.125 W or better.
 Carrier,R6,82k,1,82k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.03,Estimate,,Thick film 0.125 W or better.
 Carrier,R3 R5 R21,100k,3,100k 1% 0805,Resistor_SMD:R_0805_2012Metric,0.03,0.09,Estimate,,Thick film 0.125 W or better.
 Carrier,C1,10u 35V,1,10 uF 35 V X7R,Capacitor_SMD:C_1210_3225Metric,0.65,0.65,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C2 C11 C14 C15 C35,10u 16V,5,10 uF 16 V X7R,Capacitor_SMD:C_1206_3216Metric,0.32,1.60,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C3 C4 C5 C6 C13,1u,5,1 uF 16 V X7R,Capacitor_SMD:C_0805_2012Metric,0.11,0.55,Estimate,,10% or better. Check effective capacitance at bias and temperature.
-Carrier,C7 C16 C17 C18 C19 C20 C21 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C36 C38 C39,100n,21,100 nF 25 V X7R,Capacitor_SMD:C_0805_2012Metric,0.06,1.26,Estimate,,10% or better. Check effective capacitance at bias and temperature.
+Carrier,C7 C16 C17 C18 C19 C20 C21 C24 C25 C26 C27 C28 C29 C30 C31 C32 C33 C34 C36 C38 C39 C61 C62,100n,23,100 nF 25 V X7R,Capacitor_SMD:C_0805_2012Metric,0.06,1.38,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C8,680n,1,680 nF 25 V X7R,Capacitor_SMD:C_1206_3216Metric,0.32,0.32,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C9,68n,1,68 nF 25 V X7R,Capacitor_SMD:C_0805_2012Metric,0.12,0.12,Estimate,,10% or better. Check effective capacitance at bias and temperature.
 Carrier,C10,1u,1,1 uF 25 V X7R,Capacitor_SMD:C_1206_3216Metric,0.32,0.32,Estimate,,10% or better. Check effective capacitance at bias and temperature.
@@ -54,7 +57,7 @@ DNP,Y1,32.768k,1,C26-LF 32.768 kHz,Crystal:Crystal_C26-LF_D2.1mm_L6.5mm_Horizont
 DNP,C22 C23,18p,2,18 pF C0G 0805,Capacitor_SMD:C_0805_2012Metric,0.08,0.16,Estimate,,Reserve only. Tune after crystal selection.
 Modules,,,1,P000000100,J2 + J3,77.00,77.00,Crowd Supply,https://www.crowdsupply.com/dptechnics/walter/,Standard Walter with header pins. Confirm 2 MiB variant before ordering.
 Modules,,,1,FXUB63.07.0150C,Walter LTE U.FL,7.67,7.67,DigiKey,https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532,LTE antenna budget candidate. Verify approved bands and gain before use.
-Modules,,,1,MC096GW,J9 / 4 pin,6.00,6.00,Estimate,https://electropeak.com/0-96-inch-i2c-oled-display-module-ssd1306,0.96 inch SSD1306. Confirm operation at 3.3 V and 0x3C.
+Modules,,,1,NHD-02161Z-FSY-YBW-C,J9 / integral 16-way FPC,6.76,6.76,DigiKey,https://www.digikey.com/en/products/detail/newhaven-display-intl/NHD-02161Z-FSY-YBW-C/1701165,Newhaven 16 x 2 transflective LCD. Front panel cradle. Backlight on flex.
 USB hardware,U21,OKR-T/3-W12-C,1,OKR-T/3-W12-C,BaudGuard:OKR_T3_W12_C,7.80,7.80,DigiKey,https://www.digikey.com/en/products/detail/murata-power-solutions-inc/OKR-T-3-W12-C/2095720,USB buck. Standard positive logic. Leave pin 1 open. Verify 0.94 mm finished holes and pin 1 orientation.
 USB hardware,R87 R88,523R,2,523 Ohm 0.1% 0805 metal film 100 ppm/K or better,Resistor_SMD:R_0805_2012Metric,0.15,0.30,Estimate,,Fit both. Parallel pair sets U21 to about 5.11 V.
 USB hardware,C59,22u 25V,1,22 uF 25 V X7R,Capacitor_SMD:C_1210_3225Metric,0.75,0.75,Estimate,,U21 input. Verify effective capacitance under DC bias.
@@ -90,9 +93,9 @@ Ethernet hardware,C47 C48,1u,2,1 uF 16 V X7R,Capacitor_SMD:C_0805_2012Metric,0.1
 Ethernet hardware,C49,10u 16V,1,10 uF 16 V X7R,Capacitor_SMD:C_1206_3216Metric,0.32,0.32,Estimate,,"Back, beside J16. Fit before installing the module."
 Ethernet hardware,C50 C51 C52,100n,3,100 nF 25 V X7R,Capacitor_SMD:C_0805_2012Metric,0.06,0.18,Estimate,,C50 on back under J16 next to C49. C51 and C52 on front at U18 and U19.
 Ethernet option,,,1,WIZ850io,J15 + J16,24.52,24.52,DigiKey,https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619,"Direct-solder module with W5500, magnetics and rear jack. No PoE."
-Fabrication,,,1,Bare carrier PCB,,10.00,10.00,Estimate,,"Small-batch allowance. Requote 140.5 x 167 mm with side notches, OLED recess and SIM window."
+Fabrication,,,1,Bare carrier PCB,,10.00,10.00,Estimate,,"Small-batch allowance. Requote 140.5 x 160.5 mm with side notches, LCD recess and SIM window."
 Shelf case,,,1,Hammond 1598BBBK,154.5 x 179 x 35 mm,17.89,17.89,Newark,https://www.newark.com/hammond/1598bbbk/case-black-36x154x179mm/dp/24B7989,Black ABS with two removable aluminum end panels. External hub.
-Shelf case,,,1,"Four #6 x 1/4 inch screws, OLED mount, OLED lead, shunt and panel consumables",1598ATS100 type,5.00,5.00,Estimate,https://www.hammfg.com/electronics/small-case/plastic/1598,Allowance including a split two-cable grip and printed end panels. No machine time.
+Shelf case,,,1,"Four #6 x 1/4 inch screws, printed LCD cradle, shunt and panel consumables",1598ATS100 type,5.00,5.00,Estimate,https://www.hammfg.com/electronics/small-case/plastic/1598,Allowance including a split two-cable grip and printed end panels. No machine time.
 Supply,,,1,MEAN WELL NGE30U09-P1J 9 V 3.33 A,J1,15.20,15.20,DigiKey,https://www.digikey.com/en/products/detail/mean-well-usa-inc/NGE30U09-P1J/22216899,US plug. Center positive 5.5 x 2.1 mm. Keep J1 at 8 to 10 V under load. A12 only.
 Rack option,,,1,NavePoint 1U no-lip shelf,8 inch nominal,51.19,51.19,Walmart Business,https://business.walmart.com/ip/NavePoint-Universal-Rack-Tray-Vented-Shelves-1U-Black-8-Inches-210mm-deep-No-Lip/113219685,Optional shelf for both units. Check shelf clearance and cable bends.
 Rack option,,,1,Shelf restraints and printed bezel material,,4.00,4.00,Estimate,,Secure the hub separately. Keep cable strain off the case.

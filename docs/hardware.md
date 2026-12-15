@@ -1,6 +1,6 @@
 # Carrier and enclosure
 
-The [A12 electrical design](../hardware/README.md) records the current wiring, [priced BOM](../hardware/BOM.csv) and revision-specific checks.
+The [A13 electrical design](../hardware/README.md) records the current wiring, [priced BOM](../hardware/BOM.csv) and revision-specific checks.
 
 ## Candidate parts
 
@@ -11,7 +11,7 @@ The [A12 electrical design](../hardware/README.md) records the current wiring, [
 | Line drivers | Two TI [TRS3232E](https://www.ti.com/product/TRS3232E) dual transceivers | Four TX/RX pairs at 3.3 V logic. Use the selected part’s charge-pump capacitor values. Add connector-side protection and check grounding across rack equipment. |
 | [Optional USB host](../hardware/README.md#optional-usb-assembly) | Socketed Pico 2, external Waveshare USB-HUB-4U and direct OTG cable | Check [UART isolation, socket dimensions, power and host capacity](../hardware/README.md#usb-host-and-recovery-link). |
 | [Management Ethernet](../hardware/README.md#management-ethernet) | Direct-solder WIZ850io on J15/J16, switched 3.3 V, second Walter SPI bus | Check the header stack, plug clearance, TP13 and polling under simultaneous serial load. |
-| Walter I²C | TCA9534 at 0x20, [TMP75B](https://www.ti.com/product/TMP75B) SOIC-8 and SSD1306 128 × 64 OLED | Confirm 3.3 V pull-ups and address straps. Check the display module’s onboard pull-ups. |
+| Walter I²C | TCA9534 at 0x20, TCA6408A at 0x21 and [TMP75B](https://www.ti.com/product/TMP75B) at 0x48 | Check both 3.3 V bus segments. U22 drives the 5 V LCD in four-bit mode. |
 | Power | One regulated 9 V, 3.33 A adapter, protected input, separate system and USB buck converters and [two USB switches](../hardware/README.md#shared-usb-power), independent 3.3 V regulators | Walter alone specifies a 1 A peak at 5 V. Measure LTE transients with display and all ports active. Do not assume Walter’s auxiliary rail powers the whole carrier. Prevent USB backfeed. |
 
 Use the [Walter cold-restart circuit](watchdog.md) for the power split. IO38 provides the heartbeat. Keep the AVR, serial SRAM and line drivers on the always-on side so they can capture traffic while Walter is off.
@@ -21,10 +21,10 @@ Prefer readily available, hand-solderable devices and avoid MAX-family dependenc
 ## Interfaces
 
 - Reserve ETH for optional management access. Default to power off. Use LTE for the cloud connection. No PoE. Walter’s integrated Wi-Fi stays disabled, including during provisioning and recovery. USB exposes no network interface. See the [network boundary](recovery.md#network-boundary).
-- Walter manages the [OLED status and locator](rack.md), temperature sampling, network sessions, extended history and updates. The [power LEDs](../hardware/README.md#power-indicators) and manual cycle button operate independently. Use a display module with onboard reset and 3.3 V I²C. Walter UART0 is dedicated to the USB host. Keep the LTE UART dedicated. IO17 and IO18 serve either AVR UPDI through U6 or Pico SWD through U13. Keep both gates closed until firmware selects the target. Avoid sharing boot messages with customer ports.
+- Walter manages the [LCD status and locator](rack.md), temperature sampling, network sessions, extended history and updates. The [power LEDs](../hardware/README.md#power-indicators) and manual cycle button operate independently. Use a display module with onboard reset and 3.3 V I²C. Walter UART0 is dedicated to the USB host. Keep the LTE UART dedicated. IO17 and IO18 serve either AVR UPDI through U6 or Pico SWD through U13. Keep both gates closed until firmware selects the target. Avoid sharing boot messages with customer ports.
 - AVR firmware is limited to UART configuration, RX/TX, buffering and the host interface for these functions. Return per-port byte, overrun and drop counters to Walter. Use SPI with Walter as controller, AVR as client and a data-ready line. Define port, length, sequence, error flags and integrity check per frame. Limit burst sizes so one busy port cannot starve another.
-- Reserve USART0–3 for consoles and USART4 as a spare. A 1 Mbaud interprocessor link is an alternative to SPI if pin routing or AVR SPI service latency proves difficult. The [A12 port table](../hardware/README.md#capture-and-consoles) records the selected routes for testing.
-- Target 3-wire RS-232 TX, RX and ground, 9600 through 115200 baud, 8N1, independent speeds and explicit break support. No RTS/CTS, galvanic isolation or Ethernet on these connectors. Mark them **SERIAL**. Verify the A12 pinout against actual switch and firewall cables before publishing an adapter table. Check for unintended break or output during reset.
+- Reserve USART0–3 for consoles and USART4 as a spare. A 1 Mbaud interprocessor link is an alternative to SPI if pin routing or AVR SPI service latency proves difficult. The [A13 port table](../hardware/README.md#capture-and-consoles) records the selected routes for testing.
+- Target 3-wire RS-232 TX, RX and ground, 9600 through 115200 baud, 8N1, independent speeds and explicit break support. No RTS/CTS, galvanic isolation or Ethernet on these connectors. Mark them **SERIAL**. Verify the A13 pinout against actual switch and firewall cables before publishing an adapter table. Check for unintended break or output during reset.
 - Start with the internal 24 MHz clock. Reserve space for a 32.768 kHz tuning reference and appropriate load parts. Verify error over supply and rack temperatures before deciding whether to populate it.
 
 ## Buffer budget
@@ -40,11 +40,11 @@ At 115200 8N1, each byte consumes ten bit times. A 2 KiB queue per port buys abo
 | SPI staging | 1024 |
 | Remaining for stack, globals and driver state | 5120 |
 
-Measure stack headroom under full duplex load. The OLED framebuffer lives on Walter. Keep extended history in Walter PSRAM while it is running.
+Measure stack headroom under full duplex load. Walter formats both rows of LCD text. Keep extended history in Walter PSRAM while it is running.
 
 Reserve capacity per port so that a noisy neighbor cannot erase another port’s history. Prioritize live input and current output over bulk history replay. Keep recent data on overflow and flag the gap with dropped-byte counts. For an armed reboot capture, preserve the beginning in Walter memory and explicitly mark any truncation. Avoid retaining console text in flash by default.
 
-A12 fits a [23AA04M](https://www.microchip.com/en-us/product/23aa04m) on the AVR’s second SPI bus. One 512 KiB chip gives four 128 KiB RX rings, about 11.4 seconds per port at 115200 8N1 before metadata. Revisit population after measuring the capture workload. Record usable payload after framing and bookkeeping. Keep AVR and SRAM powered across Walter resets. Neither RAM tier preserves data through power loss. Budget LTE uplink separately from local capture.
+A13 fits a [23AA04M](https://www.microchip.com/en-us/product/23aa04m) on the AVR’s second SPI bus. One 512 KiB chip gives four 128 KiB RX rings, about 11.4 seconds per port at 115200 8N1 before metadata. Revisit population after measuring the capture workload. Record usable payload after framing and bookkeeping. Keep AVR and SRAM powered across Walter resets. Neither RAM tier preserves data through power loss. Budget LTE uplink separately from local capture.
 
 A [MAX14830](https://www.analog.com/en/products/max14830.html) has four UARTs but a leadless package. Two [SC16IS752IPW](https://www.nxp.com/docs/en/data-sheet/SC16IS752_SC16IS762.pdf) chips in TSSOP are the fallback if maintaining AVR firmware costs too much. Their 64-byte RX FIFOs fill in about 5.6 ms at line rate. A 74HC4052 analog mux only captures the selected port.
 
@@ -52,20 +52,20 @@ A [MAX14830](https://www.analog.com/en/products/max14830.html) has four UARTs bu
 
 The enclosure is the **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**, black ABS with two removable aluminum end panels. The optional [Waveshare USB-HUB-4U](https://www.waveshare.com/wiki/USB-HUB-4U) mounts separately beside it. The carrier takes 9 V from the 3.33 A adapter and supplies regulated USB power to the hub through J13. A split grip between the rear 9 V input and ETH holds both hub leads. The same front insert accommodates every build.
 
-[Panel and case study](BaudGuard-A12-fit.pdf) · [KiCad board](../hardware/BaudGuard.kicad_pcb) · [Placement print](../hardware/BaudGuard-placement.pdf) · [Copper layers](../hardware/BaudGuard-routing.pdf) · [Hammond drawing](https://www.hammfg.com/files/parts/pdf/1598BBBK.pdf?v=1697661944)
+[Panel and case study](BaudGuard-A13-fit.pdf) · [KiCad board](../hardware/BaudGuard.kicad_pcb) · [Placement print](../hardware/BaudGuard-placement.pdf) · [Copper layers](../hardware/BaudGuard-routing.pdf) · [Hammond drawing](https://www.hammfg.com/files/parts/pdf/1598BBBK.pdf?v=1697661944)
 
 ### Carrier and screws
 
 Print the two US Letter drawings at actual size. Compare the 50 mm scale with a ruler. Look down at the component side with the cable jacks at the top. All dimensions are in mm. Use the rear left PCB corner as (0, 0), corresponding to (70, 30) in KiCad. X runs right and Y runs toward the front.
 
-| Feature | A12 nominal geometry |
+| Feature | A13 nominal geometry |
 | --- | --- |
 | Shell | 154.50 wide × 179 deep × 35 high. Internal space 145.21 × 168.80 × 30 |
-| Carrier | 140.50 × 167.00 × 1.60, centered in the 141.05 × 167.80 maximum board envelope. This leaves 0.90 to each inner panel face |
+| Carrier | 140.50 × 160.50 × 1.60, centered across the 141.05 maximum width. Leave 0.90 at the rear and 7.40 at the front, measured to the inner panel faces |
 | H1–H4 | Four Ø3.51 non-plated holes. X = 23.05 and 117.45, Y = 11.18 and 155.82. Fit four #6 × 1/4 inch PCB screws of the 1598ATS100 type, sold separately |
 | Shell screw reliefs | 13 wide U-slots centered at Y = 83.50, with R6.50 ends centered at X = 4.495 and 136.005. Nominal radial gap to Ø11.69 posts is 0.655 |
 | Walter opening | X = 41.50–69.50, Y = 84–116, R2. [SIM travel and optional base hatch](sim-access.md) |
-| OLED recess | X = 28–60, Y = 160–167, R2 inside corners. Up to 7.90 depth from inner panel at the middle of the recess |
+| LCD recess | X = 56–112, Y = 147–160.50, R2 inside corners. Up to 20.90 depth from the inner front panel at the center |
 
 The profile and SIM window are part of Edge.Cuts. The board has rule areas around the screws, Walter antenna, modules and hub cable paths. The Ø8 boss circles mark the **underside** supports. Check the top screw heads and driver access with J8 and Ethernet fitted. S4 is the tightest fit. Its nominal body stops 4.695 from H1's axis. Check molded ribs, guide slots and the top bosses in a real case before ordering the [routed prototype](../hardware/README.md#pcb-review).
 
@@ -92,16 +92,20 @@ The lid is 23.15 above the carrier. The 2.54 header spacer, 1.60 module PCB, 13.
 
 ### Removable front
 
-Front X = carrier X + 2.75, measured on the loose panel. The visible area is about 142.50 × 26.60. Use the panel edge thickness from the sample for a printed insert. Leave the surface beside the OLED solid. The shelf bezel must keep the full display visible.
+Front X = carrier X + 2.75, measured on the loose panel. The visible area is about 142.50 × 26.60. Use the panel edge thickness from the sample for a printed insert. Leave the surface beside the LCD solid. The shelf bezel must keep the full display visible.
 
 | Feature | Panel X | Assembly |
 | --- | ---: | --- |
 | LTE | 14.75 | Optional approved bulkhead. Omit for an adhesive antenna |
-| OLED | 46.75 | Short lead from J9. Confirm the display PCB, header and lens depth over the recess |
+| Newhaven LCD | 86.75 | Center the 36 × 10 trial window 16.50 above the bottom. Center the module at carrier X = 84 |
+
+Mount the [NHD-02161Z-FSY-YBW-C](https://newhavendisplay.com/content/specs/NHD-02161Z-FSY-YBW-C.pdf#page=4) to a printed cradle on the loose panel. Allow for a 53 ± 0.5 × 20 ± 0.5 body, 8.5 maximum depth and four Ø2.5 holes on a 48 × 15 grid. Support the module at the mounting tabs. Keep pressure off the glass. Check the opening against the active 34.1 × 7.4 area and the shelf bezel.
+
+With power disconnected, fold the attached 52 ± 2 long, 17 wide flex toward the rear through the recess. J9 is at (84, 125.90) on the underside with its mouth facing front. The nominal stack leaves 5.25 − 2.56 = 2.69 below the connector. Insert the stiffened end straight, exposed pads toward the case floor, and close the latch before seating the carrier on its bosses. Leave a smooth bend in the recess. Check the actual flex reach, side clearance, contact order and slack with the lid and panel installed. Keep the flex clear of solder joints and edges. Do a continuity check against the [J9 table](../hardware/README.md#panel-and-mechanical-fit) on a sample first.
 
 ### Rear hub leads
 
-The [fit drawing](BaudGuard-A12-fit.pdf) shows a **12 × 8 mm split grip** centered at X = 24.50 on the rear panel. Its two cable centers are 6 mm apart. Treat these as trial dimensions. Measure the jackets, boots and retention hardware before making the panel. The WIZ850io board ends at carrier X = 112 and the DC jack body begins at 126. Within that 14 mm gap the grip spans 112.75–124.75. Limit its inward projection to 5 mm from the inside face so it ends at Y = 4.10 ahead of H2.
+The [fit drawing](BaudGuard-A13-fit.pdf) shows a **12 × 8 mm split grip** centered at X = 24.50 on the rear panel. Its two cable centers are 6 mm apart. Treat these as trial dimensions. Measure the jackets, boots and retention hardware before making the panel. The WIZ850io board ends at carrier X = 112 and the DC jack body begins at 126. Within that 14 mm gap the grip spans 112.75–124.75. Limit its inward projection to 5 mm from the inside face so it ends at Y = 4.10 ahead of H2.
 
 1. Use a removable top key in the rear insert so the terminated cables can drop in from the edge. Restore the panel lip with the key and secure both jackets independently. Keep the grip edges smooth. Omit the opening when USB is absent.
 2. Install the carrier screws before fitting the leads. At H2 the jacket centers are 12.40 above the PCB. With Ø4 jackets and a 3 mm screw head, nominal gaps are 7.40 above the head and 3.50 below the lid boss. Check sag, compression and screw access with the actual parts. Release and lift the leads before servicing H2.

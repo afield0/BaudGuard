@@ -1,4 +1,4 @@
-"""Check the A12 KiCad design and price sheet. Optionally plot the README images."""
+"""Check the A13 KiCad design and price sheet. Optionally plot the README images."""
 
 import argparse
 import csv
@@ -27,6 +27,13 @@ def check_bom(design):
     parts = {part.get("ref"): part for part in design.findall("components/comp")}
     resistor = "Resistor_SMD:R_0805_2012Metric"
     critical = {
+        "J9": ("1-84953-6", "Connector_FFC-FPC:TE_1-84953-6_1x16-1MP_P1.0mm_Horizontal"),
+        "U22": ("TCA6408APWR", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"),
+        "RV1": ("10k", "Potentiometer_SMD:Potentiometer_Bourns_3314G_Vertical"),
+        "Q12": ("BSS138-7-F", "Package_TO_SOT_SMD:SOT-23"),
+        "R92": ("68R", resistor),
+        "R93": ("100R", resistor),
+        **{ref: ("10k", resistor) for ref in ("R89", "R90", "R91", "R94")},
         "U20": ("TSR 2-2450N", "Converter_DCDC:Converter_DCDC_TRACO_TSR2-24xxN_TSR2-24xxxN_THT"),
         "U21": ("OKR-T/3-W12-C", "BaudGuard:OKR_T3_W12_C"),
         "C59": ("22u 25V", "Capacitor_SMD:C_1210_3225Metric"),
@@ -42,15 +49,17 @@ def check_bom(design):
             ("R71", "86k6"), ("R72", "10k"), ("R85", "5k1"), ("R86", "26k1"))},
         **{ref: ("150u 35V", "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm") for ref in ("C53", "C54")},
         **{ref: (value, "Capacitor_SMD:C_0805_2012Metric") for ref, value in (
-            ("C55", "100n"), ("C56", "100n"), ("C57", "100n"), ("C58", "10n"))},
+            ("C55", "100n"), ("C56", "100n"), ("C57", "100n"), ("C58", "10n"),
+            ("C61", "100n"), ("C62", "100n"))},
     }
     usb_parts = {"U15", "U16", "U21", "C42", "C43", "C44", "C45", "C46", "C53", "C54", "C55",
                  "C59", "C60", "R61", "R62", "R66", "R74", "R86", "R87", "R88", "D24"}
     for ref, (value, footprint) in critical.items():
         require(ref in parts and parts[ref].findtext("value") == value
-                and parts[ref].findtext("footprint") == footprint, f"Check power part {ref}")
+                and parts[ref].findtext("footprint") == footprint, f"Check part {ref}")
     seen = set()
     costs = Counter()
+    lcd_count = 0
     with (HERE / "BOM.csv").open(newline="", encoding="utf-8") as source:
         for row in csv.DictReader(source):
             refs = row["References"].split()
@@ -61,6 +70,9 @@ def check_bom(design):
             require(price * qty == Decimal(row["Extended USD"]), f"Check cost for {part}")
             require(price >= 0 and qty > 0, f"Invalid price or quantity for {part}")
             costs[group] += price * qty
+            if group == "Modules" and part == "NHD-02161Z-FSY-YBW-C":
+                require(row["Footprint or connection"].startswith("J9 /"), "Check LCD attachment")
+                lcd_count += qty
             if group == "Supply":
                 require(row["Footprint or connection"] == "J1"
                         and part == "MEAN WELL NGE30U09-P1J 9 V 3.33 A",
@@ -74,11 +86,13 @@ def check_bom(design):
                 require(ref not in seen and ref in parts, f"Duplicate or unknown {ref}")
                 if ref in critical or ref in usb_parts:
                     expected = "USB hardware" if ref in usb_parts else "Carrier"
-                    require(group == expected, f"Check power population for {ref}")
+                    require(group == expected, f"Check population for {ref}")
                 if ref == "F1":
                     require(part == "0466005.NR", "F1 must match the 1206 land pattern")
-                if ref in ("U3", "U15", "U16", "U20", "U21"):
-                    require(part == critical[ref][0], f"Check ordering code and enable polarity for {ref}")
+                if ref == "RV1":
+                    require(part == "3314G-1-103E", "Check contrast trimmer")
+                if ref in ("U3", "U15", "U16", "U20", "U21", "J9", "U22"):
+                    require(part == critical[ref][0], f"Check ordering code for {ref}")
                 if ref in ("R71", "R72", "R87", "R88"):
                     require("0.1%" in part, f"Check divider or trim tolerance at {ref}")
                 if ref in ("R86", "R61"):
@@ -91,6 +105,7 @@ def check_bom(design):
                 dnp = component.find("property[@name='dnp']") is not None
                 require(dnp == (group == "DNP"), f"Population changed on {ref}")
             require(" / ".join(values) == row["Schematic values"], f"Check values for {refs}")
+    require(lcd_count == 1, "Include one Newhaven LCD")
     require(seen == parts.keys(), f"Missing references {parts.keys() - seen}")
     print(f"{len(seen)} schematic references accounted for")
     total = Decimal(0)
@@ -146,7 +161,8 @@ def check_connections(design):
 
     for contacts in (
         "U20.2 U21.3 C2.2 C59.2 C60.2 R87.2 R88.2 "
-        "J1.2 U3.2 J3.2 U7.15 U7.29 U7.43 J4.3 J9.1 Q1.2 "
+        "J1.2 U3.2 J3.2 U7.15 U7.29 U7.43 J4.3 J9.16 J9.12 J9.MP Q1.2 "
+        "U22.8 Q12.2 R90.2 R91.2 C61.2 C62.2 RV1.1 "
         "J10.3 J10.8 J10.13 J10.18 J11.3 J11.13 J11.18 J13.2 J14.2 "
         "U9.15 U10.15 U12.1 U12.2 U12.3 U12.8 U13.7 U15.2 U16.2 TP15.1 C53.2 C54.2 C55.2 R86.2 C57.2 C58.2 "
         "D2.2 C1.2 Q5.2 R47.2 R49.2 R51.2 R52.2 R61.2 R62.2 R67.2 R68.2 R72.2 R74.2 D24.1 "
@@ -155,9 +171,9 @@ def check_connections(design):
         "R75.2 R76.2 R77.2 R79.2 C47.2 C48.2 C49.2 C50.2 C51.2 C52.2",
         "U4.3 U1.8 U1.5 U7.14 U7.28 U7.42 U8.8 U9.16 U10.16 J4.1 TP5.1 "
         "U12.16 R45.1 R46.1 R48.1 R50.2 C38.1 C33.1",
-        "J2.8 U1.6 TP1.1", "U1.7 U2.3 TP2.1", "U2.5 U2.6 D3.2 TP3.1",
+        "J2.8 U1.6 TP1.1", "U1.7 U2.3 TP2.1", "U2.5 U2.6 D3.2 TP3.1 U22.16 U22.2 C62.1 J9.15 RV1.3 R92.1",
         "D3.1 U5.2 J3.1 R4.1 TP4.1 U17.1 C47.1",
-        "U5.3 U19.5 R78.1 C52.1 U6.20 U11.8 J9.2 TP6.1 Q2.1 Q3.1 U13.14 R53.1 R54.1 R55.1 R56.1 R70.1 C39.1",
+        "U5.3 U19.5 R78.1 C52.1 U6.20 U11.8 U22.1 C61.1 R89.1 R94.1 TP6.1 Q2.1 Q3.1 U13.14 R53.1 R54.1 R55.1 R56.1 R70.1 C39.1",
         "U1.2 C8.1 C9.1 JP1.1", "U1.3 C10.1", "U1.1 SW1.1", "U2.4 C12.1",
         "J2.5 U6.2", "J2.6 U6.4", "J2.7 U6.12", "J3.4 U6.6", "J3.10 U6.1",
         "U6.18 U7.2", "U6.16 U7.48", "U6.8 U7.1", "U6.14 U7.3",
@@ -165,7 +181,7 @@ def check_connections(design):
         "J3.9 U6.19", "U6.9 R19.1", "U6.13 R19.2 U7.41 J4.2",
         "U7.16 U8.5", "U7.17 U8.2", "U7.18 U8.6", "U7.19 U8.1",
         # Switched I2C bus, always-on expander, boot and reset.
-        "U11.1 J9.4 J3.6 R30.2 Q3.2", "U11.2 J9.3 J3.5 R31.2 Q2.2",
+        "U11.1 U22.15 J3.6 R30.2 Q3.2", "U11.2 U22.14 J3.5 R31.2 Q2.2",
         "U12.14 R45.2 Q2.3", "U12.15 R46.2 Q3.3",
         # Charge pumps for the two identical TRS3232E transceivers.
         "U9.1 C24.1", "U9.3 C24.2", "U9.4 C25.1", "U9.5 C25.2", "U9.2 C26.1", "U9.6 C27.1",
@@ -175,6 +191,11 @@ def check_connections(design):
         path(contacts)
     # Verify all branches of each shared signal, especially the SWD/UPDI handoff.
     for contacts in (
+        # LCD contacts 1 through 16 meet underside socket pads 16 through 1.
+        "U22.3 R89.2", "U22.13 R94.2", "U22.4 J9.13", "U22.5 R90.1 J9.11",
+        "U22.9 J9.6", "U22.10 J9.5", "U22.11 J9.4", "U22.12 J9.3",
+        "RV1.2 J9.14", "R92.2 J9.2", "Q12.3 J9.1",
+        "R93.1 Q12.1 R91.1", "J3.13 R93.2",
         "U12.4 R67.1 R69.2", "J11.5 R69.1 Q6.1",
         "U12.6 Q4.1 R51.1", "U12.7 Q5.1 R52.1", "Q5.3 J11.11",
         "J3.14 R53.2 Q6.2", "Q6.3 Q4.2 R54.2 U13.1 U13.4",
@@ -233,8 +254,9 @@ def check_connections(design):
         require(pins[f"{resistor}.1"] == pins[supply], f"Wrong rail on {resistor}")
         path(f"{resistor}.2 {led}.2")
         require(pins[f"{led}.1"] == pins["J1.2"], f"Check polarity or return on {led}")
-    # The OLED uses I2C only. Leave Walter IO2, IO6 and IO5 open.
-    for pad in ("J2.13", "J3.12", "J3.13", "J2.4", "J3.3", "J1.3", "U3.3", "U21.1", "U12.13", "J15.6", "J16.4", "U17.4"):
+    # IO5 now drives backlight PWM. Keep the four unused LCD data lines open.
+    for pad in ("J2.13", "J3.12", "U22.6", "U22.7", "J9.7", "J9.8", "J9.9", "J9.10",
+                "J2.4", "J3.3", "J1.3", "U3.3", "U21.1", "U12.13", "J15.6", "J16.4", "U17.4"):
         require(pad not in pins, f"Reserved pad {pad} connected")
     print(f"{len(nets)} connected nets, {len(checked)} distinct paths checked")
 
@@ -269,6 +291,13 @@ def check_copper(path):
             if pad.GetAttribute() in (pcbnew.PAD_ATTRIB_SMD, pcbnew.PAD_ATTRIB_CONN):
                 box = pad.GetBoundingBox()
                 openings.append((ref, box.GetX(), box.GetRight(), box.GetY(), box.GetBottom()))
+
+    # Looking down on the board, LCD contact 1 enters the leftmost pad.
+    for contact in range(1, 17):
+        pad = pads[f"J9.{17 - contact}"]
+        target = (pcbnew.FromMM(70 + 75.5 + contact), pcbnew.FromMM(30 + 124.1))
+        require(pad.IsOnLayer(pcbnew.B_Cu) and not pad.IsOnLayer(pcbnew.F_Cu) and tuple(pad.GetPosition()) == target,
+                f"Check mating position of LCD contact {contact}")
 
     # Pin positions relative to the rear left of the carrier, viewed from above.
     # The SIPs have different pitches and pin 1 functions. Check every hole.
@@ -374,7 +403,10 @@ def check_board(temp):
             and anchor("J14", 90) == (113.21, 143.63), "Check rear-facing Pico 2 and DEBUG")
     require(anchor("J13", 180) == (133.54, 70) and anchor("U15") == (105, 78.5),
             "Check J13 cable direction and hub switch position beside the OTG plug")
-    require(anchor("J9", 90) == (40.19, 150), "Check OLED socket position above recess")
+    socket = locations["J9"]
+    require(socket["Side"] == "bottom" and float(socket["Rot"]) == 180
+            and (float(socket["PosX"]), float(socket["PosY"])) == (154, -155.9),
+            "Check LCD flex socket orientation and position")
     pico_x = (anchor("J10")[0] + anchor("J11")[0]) / 2
     for ref, x, y in (("C49", 176.15, 38.25), ("C50", 176.65, 41.20)):
         cap = locations[ref]
@@ -444,12 +476,12 @@ def check_case(board, temp, pico_x):
             for x, y in re.findall(r"\((?:start|mid|end) ([\d.]+) ([\d.]+)\)", item):
                 points.add((round(float(x) - 70, 3), round(float(y) - 30, 3)))
     profile = {
-        "corners": [(0, 0), (140.5, 0), (0, 167), (140.5, 167)],
+        "corners": [(0, 0), (140.5, 0), (0, 160.5), (140.5, 160.5)],
         "post slots": [(x, y) for x in (4.495, 136.005) for y in (77, 90)]
                       + [(10.995, 83.5), (129.505, 83.5)],
         "SIM": [(x, y) for x in (41.5, 69.5) for y in (86, 114)]
                + [(x, y) for x in (43.5, 67.5) for y in (84, 116)],
-        "OLED": [(28, 162), (30, 160), (58, 160), (60, 162)],
+        "LCD": [(56, 160.5), (56, 149), (58, 147), (110, 147), (112, 149), (112, 160.5)],
     }
     for feature, expected in profile.items():
         require(points.issuperset(expected), f"Check {feature} on Edge.Cuts")
@@ -487,9 +519,9 @@ def plot_layout(temp):
     subprocess.run(["kicad-cli", "pcb", "export", "pdf", "--mode-single", "--theme", "baudguard",
                     "-l", "B.Cu,F.Cu,F.Silkscreen,Edge.Cuts", "-o", pdf, "BaudGuard.kicad_pcb"],
                    check=True, cwd=HERE, env={**os.environ, "KICAD_CONFIG_HOME": str(temp)})
-    # A12 starts at (70, 30) mm. Include a 6 mm margin at 15 pixels per mm.
+    # A13 starts at (70, 30) mm. Include a 6 mm margin at 15 pixels per mm.
     run("pdftocairo", "-png", "-singlefile", "-r", "381", "-x", "960", "-y", "360",
-        "-W", "2288", "-H", "2685", pdf, HERE.parent / "docs/images/pcb-a12-layout")
+        "-W", "2288", "-H", "2588", pdf, HERE.parent / "docs/images/pcb-a13-layout")
 
 
 def main():
@@ -513,7 +545,7 @@ def main():
         check_connections(design)
         check_bom(design)
         check_board(Path(temp))
-        check_paper(HERE.parent / "docs/BaudGuard-A12-fit.pdf", 2, 792, 612)
+        check_paper(HERE.parent / "docs/BaudGuard-A13-fit.pdf", 2, 792, 612)
         if args.render:
             placement = HERE / "BaudGuard-placement.pdf"
             views = []

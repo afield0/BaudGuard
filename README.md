@@ -4,11 +4,13 @@ A cellular console with four RS-232 jacks and an optional USB host for recoverin
 
 ![BaudGuard concept on a 1U shelf with a printed bezel and a separate Waveshare hub](docs/images/baudguard-1u-a9.png)
 
-**Rev A12 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 9 V input face the rear. Both leads for the external Waveshare hub exit between 9 V and ETH through a split rear grip. The only front openings are the OLED window and an optional LTE antenna connection. The display cycles through status screens and doubles as a remote locator.
+*The shelf concept above shows the earlier A9 faceplate. Use the A13 panel drawing below for the LCD window.*
 
-[Panel and top view · US Letter at 100%](docs/BaudGuard-A12-fit.pdf) · [PCB layout](#pcb-layout) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf) · [Copper layers](hardware/BaudGuard-routing.pdf)
+**Rev A13 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 9 V input face the rear. Both leads for the external Waveshare hub exit between 9 V and ETH through a split rear grip. The only front openings are the LCD window and an optional LTE antenna connection. The LCD will show status and help locate the unit in a rack.
 
-**A12 prototype · pending physical validation.** The 140.5 × 167 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and an OLED recess. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring, OLED page rotation, the run icon and the locator border. Ethernet, the OLED driver and cloud control still need integration.
+[Panel and top view · US Letter at 100%](docs/BaudGuard-A13-fit.pdf) · [PCB layout](#pcb-layout) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf) · [Copper layers](hardware/BaudGuard-routing.pdf)
+
+**A13 prototype · pending physical validation.** The 140.5 × 160.5 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and a recess for the LCD and flex. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring and display state. The LCD driver, Ethernet and cloud control still need integration.
 
 [US Letter PDF · 8½ × 11](hardware/BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
 
@@ -20,26 +22,32 @@ A flexible Micro-USB OTG pigtail from the Pico mates with a short A-to-B cable o
 
 The [USB monitor](firmware/README.md) requests shared power, checks the module’s 3.3 V rail and asks the USB application to identify itself over UART0. An empty serial-only unit reports **USB not detected** without raising an alarm. A unit commissioned with USB or previously seen with a working host raises an alert if it disappears. USB faults leave all four AVR consoles and LTE available when those subsystems are healthy.
 
-## Changes in A12
+## Changes in A13
 
-**Use the [9 V, 3.33 A adapter](https://www.meanwell.com/Upload/PDF/NGE30/NGE30-spec.pdf#page=2) only with A12. Never connect it to a 5 V A11 carrier.** Check the board revision and label the plug and J1. The connectors look alike.
+A [Newhaven NHD-02161Z-FSY-YBW-C](https://newhavendisplay.com/content/specs/NHD-02161Z-FSY-YBW-C.pdf#page=4) mounts directly to the printed front panel. The 16 × 2 transflective LCD and its backlight share one flex cable to J9 underneath the carrier. [U22 and RV1](hardware/README.md#panel-and-mechanical-fit) handle the parallel interface and contrast. Walter controls brightness on IO5.
+
+The carrier is 6.5 mm shorter at the front. It keeps all four case screws, the rear connectors and the SIM opening. The [fit study](docs/BaudGuard-A13-fit.pdf) shows the new window and the flex path. Verify the fold with the display and socket in hand before ordering boards.
+
+### Power retained from A12
+
+**Use the [9 V, 3.33 A adapter](https://www.meanwell.com/Upload/PDF/NGE30/NGE30-spec.pdf#page=2) with A12 and A13. Never connect it to a 5 V A11 carrier.** Check the board revision and label the plug and J1. The connectors look alike.
 
 The [protected input](hardware/README.md#power-and-restart) feeds two buck converters. U20 supplies Walter, capture and the watchdog at 5 V. U21 supplies the Pico and Waveshare switches at about 5.11 V. Both converters share the adapter and ground. Test the actual USB ports under load before relying on the extra voltage margin.
 
-[U15](hardware/README.md#shared-usb-power) limits the hub DC lead to about 1 A. U16 separately limits the Pico and upstream VBUS. Walter reads the two fault outputs through P7 and P5. The monitor requests both switches off on a sampled fault and reports `hub_fault`, `vbus_fault` or `hub_vbus_fault`. The [bench checklist](docs/a12-bringup.md) covers current limits, startup, backfeed and fault recovery.
+[U15](hardware/README.md#shared-usb-power) limits the hub DC lead to about 1 A. U16 separately limits the Pico and upstream VBUS. Walter reads the two fault outputs through P7 and P5. The monitor requests both switches off on a sampled fault and reports `hub_fault`, `vbus_fault` or `hub_vbus_fault`. The [bench checklist](docs/a13-bringup.md) covers current limits, startup, backfeed and fault recovery.
 
 ## Prototype budget
 
 | One unit | Estimated USD |
 | --- | ---: |
-| Serial-only electronics including Walter, antenna, OLED and SRAM | $161.17 |
-| Electronics with Pico 2, hub, two switches and cables | $204.28 |
-| Electronics with both USB and Ethernet | $231.52 |
-| Desktop unit with bare PCB, Hammond case and panel hardware, reusing a suitable 9 V, 3.33 A supply | $264.41 |
-| Desktop unit including a new wall adapter | $279.61 |
-| Rack unit including new power supply, 1U shelf and restraints | $334.80 |
+| Serial-only electronics including Walter, antenna, LCD and SRAM | $166.26 |
+| Electronics with Pico 2, hub, two switches and cables | $209.37 |
+| Electronics with both USB and Ethernet | $236.61 |
+| Desktop unit with bare PCB, Hammond case and panel hardware, reusing a suitable 9 V, 3.33 A supply | $269.50 |
+| Desktop unit including a new wall adapter | $284.70 |
+| Rack unit including new power supply, 1U shelf and restraints | $339.89 |
 
-Both desktop and rack totals include USB and Ethernet. The complete desktop estimate is $15.75 above A11. Subtract $43.11 to omit USB or $27.24 to omit Ethernet. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier prices from allowances.
+Both desktop and rack totals include USB and Ethernet. The LCD and support circuit add $5.09 over A12 using the same $10 small-batch PCB allowance. See the [separate prototype pricing comparison](hardware/README.md#board-size-and-prototype-pricing). Subtract $43.11 to omit USB or $27.24 to omit Ethernet. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier prices from allowances.
 
 ## What should happen during an outage?
 
@@ -75,7 +83,9 @@ flowchart LR
   host <-->|Direct USB cable| hub
   hub <-->|USB serial| rack
   avr <-->|SPI| ram[512 KiB serial SRAM]
-  radio --> screen[OLED status and locator]
+  radio -->|I2C| panel[U22 LCD interface]
+  panel -->|Four-bit writes| screen[LCD status and locator]
+  radio -->|IO5 PWM via Q12| screen
   temp[Temperature sensor] --> radio
 ```
 
@@ -87,13 +97,13 @@ Power must survive the failure being diagnosed. Use a UPS-backed supply independ
 
 ## PCB layout
 
-Viewed from the component side, the rear connectors are at the top and the OLED recess is at the bottom. **Red** shows front copper, **blue** shows back copper, and the dark outlines and labels show the front silkscreen.
+Viewed from the component side, the rear connectors are at the top and the LCD recess is at the bottom. **Red** shows front copper, **blue** shows back copper, and the dark outlines and labels show the front silkscreen.
 
-[![BaudGuard A12 routing with four rear serial ports, Walter SIM opening, Pico 2 sockets and front OLED header](docs/images/pcb-a12-layout.png)](docs/images/pcb-a12-layout.png)
+[![BaudGuard A13 routing with four rear serial ports, Walter SIM opening, Pico 2 sockets and underside LCD socket](docs/images/pcb-a13-layout.png)](docs/images/pcb-a13-layout.png)
 
 The [four-layer PDF](hardware/BaudGuard-routing.pdf) shows each layer separately, including the ground and always-on 3.3 V planes. Open the [KiCad board](hardware/BaudGuard.kicad_pcb) to inspect individual nets.
 
-## Schematics · Rev A12
+## Schematics · Rev A13
 
 Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. All eleven sheets print in landscape. Use the [US Letter PDF](hardware/BaudGuard-Letter.pdf) for 8½ × 11 inch paper or the [full-size ANSI B PDF](hardware/BaudGuard.pdf) for 11 × 17 inch paper. Select actual size in the print dialog. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
 
@@ -131,7 +141,7 @@ J5 through J8 all receive on pin 3, transmit on pin 6 and use pins 4 and 5 for g
 
 ### 07 · [Display and sensors](hardware/Panel.kicad_sch)
 
-The [OLED](docs/rack.md) shows a small triangle that alternates between solid and outline as Walter makes progress. An **Identify** request highlights the unit with a pulsing border for up to 60 seconds. The display shares I²C with the TMP75B. Walter reads the AVR byte counters for serial activity.
+The [16 × 2 display](docs/rack.md) uses a dedicated TCA6408A on the temperature sensor bus. Walter can pulse the backlight for up to 60 seconds to identify a unit. The LCD is write-only. A response from the expander cannot confirm that the flex is seated.
 
 ![Display and sensors schematic](docs/images/sheet-7.png)
 
@@ -161,9 +171,9 @@ Solder the WIZ850io pins directly to J15 and J16 to clear the lid. It uses Walte
 
 ## PCB and enclosure
 
-![A12 carrier viewed from the rear, with four console connectors, DC input and USB supply](docs/images/pcb-a12-carrier.png)
+![A13 carrier viewed from the rear, with four console connectors, DC input and USB supply](docs/images/pcb-a13-carrier.png)
 
-The [front silkscreen](docs/images/pcb-a12-top.png) shows the module outlines, component positions and power indicators. The [underside](docs/images/pcb-a12-bottom.png) includes a test-point key. The KiCad preview uses [simplified models](hardware/README.md#pcb-review) for some packages.
+The [front silkscreen](docs/images/pcb-a13-top.png) shows the module outlines, component positions and power indicators. The [underside](docs/images/pcb-a13-bottom.png) includes a test-point key. The KiCad preview uses [simplified models](hardware/README.md#pcb-review) for some packages.
 
 ### Placement and enclosure
 

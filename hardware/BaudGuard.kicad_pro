@@ -319,7 +319,7 @@
       },
       {
         "netclass": "Main power",
-        "pattern": "/02  Power/SW_5V"
+        "pattern": "SW_5V"
       },
       {
         "netclass": "Main power",

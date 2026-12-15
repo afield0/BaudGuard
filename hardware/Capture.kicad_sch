@@ -1,5 +1,5 @@
 (kicad_sch (version 20231120) (generator "eeschema") (uuid 447e69a4-d6da-56b1-9020-83f395b9e8ce) (paper "B")
-(title_block (title "Serial controller and capture memory") (date "2026-12-15") (rev "A12") (company "BaudGuard   /   LTE serial console") (comment 1 "ENGINEERING REVIEW     /     UNBUILT"))
+(title_block (title "Serial controller and capture memory") (date "2026-12-15") (rev "A13") (company "BaudGuard   /   LTE serial console") (comment 1 "ENGINEERING REVIEW     /     UNBUILT"))
 (lib_symbols (symbol "BG:23AA04M_I_SN"  (pin_names  (offset 1.27))
  (in_bom yes) (on_board yes) (property "Reference" "U" (at 0.0000 6.3500 0) (effects (font (size 1.27 1.27) (bold yes))  )) (property "Value" "23AA04M_I_SN" (at 0.0000 -6.3500 0) (effects (font (size 1.27 1.27) )  ))
  (symbol "23AA04M_I_SN_0_1" (rectangle (start -17.7800 25.4000) (end 17.7800 -25.4000) (stroke (width 0.254) (type default)) (fill (type background))))
