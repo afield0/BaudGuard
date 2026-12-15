@@ -2,9 +2,9 @@
 
 ## Optional USB controller
 
-The same Walter firmware design covers Rev A11 assemblies with or without USB and Ethernet. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, U12 polling driver, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
+The same Walter firmware design covers Rev A12 assemblies with or without USB and Ethernet. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, U12 polling driver, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
 
-A11 expects both fault inputs high when healthy, even on a serial-only board. Fit R48 and R50 on every assembly. Earlier boards pulled the spare P7 low and would trigger a false hub fault with this monitor.
+A12 expects both fault inputs high when healthy, even on a serial-only board. Fit R48 and R50 on every assembly. Omit U21, U15 and U16 together on serial-only A12 builds. A10 boards pulled the spare P7 low and would trigger a false hub fault with this monitor.
 
 ### Startup and field failures
 

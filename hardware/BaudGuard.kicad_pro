@@ -311,6 +311,14 @@
       },
       {
         "netclass": "Main power",
+        "pattern": "VIN_PROT"
+      },
+      {
+        "netclass": "Main power",
+        "pattern": "USB_5V"
+      },
+      {
+        "netclass": "Main power",
         "pattern": "/02  Power/SW_5V"
       },
       {

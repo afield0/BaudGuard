@@ -4,40 +4,42 @@ A cellular console with four RS-232 jacks and an optional USB host for recoverin
 
 ![BaudGuard concept on a 1U shelf with a printed bezel and a separate Waveshare hub](docs/images/baudguard-1u-a9.png)
 
-**Rev A11 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 5 V input face the rear. Both leads for the external Waveshare hub exit between 5 V and ETH through a split rear grip. The only front openings are the OLED window and an optional LTE antenna connection. The display cycles through status screens and doubles as a remote locator.
+**Rev A12 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 9 V input face the rear. Both leads for the external Waveshare hub exit between 9 V and ETH through a split rear grip. The only front openings are the OLED window and an optional LTE antenna connection. The display cycles through status screens and doubles as a remote locator.
 
-[Panel and top view · US Letter at 100%](docs/BaudGuard-A11-fit.pdf) · [PCB layout](#pcb-layout) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf) · [Copper layers](hardware/BaudGuard-routing.pdf)
+[Panel and top view · US Letter at 100%](docs/BaudGuard-A12-fit.pdf) · [PCB layout](#pcb-layout) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf) · [Copper layers](hardware/BaudGuard-routing.pdf)
 
-**A11 prototype · pending physical validation.** The 140.5 × 167 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and an OLED recess. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring, OLED page rotation, the run icon and the locator border. Ethernet, the OLED driver and cloud control still need integration.
+**A12 prototype · pending physical validation.** The 140.5 × 167 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and an OLED recess. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring, OLED page rotation, the run icon and the locator border. Ethernet, the OLED driver and cloud control still need integration.
 
 [US Letter PDF · 8½ × 11](hardware/BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
 
 ## One carrier with independent options
 
-One regulated 5 V, 4 A adapter powers the carrier and external hub. For a serial-only unit, omit both USB groups from the BOM. For USB consoles, add a **Raspberry Pi Pico 2**, a **Waveshare USB-HUB-4U** and the [USB power option](hardware/README.md#shared-usb-power). The [WIZ850io option](hardware/README.md#management-ethernet) fits independently of USB. The goal is one Walter image for all assemblies.
+One regulated 9 V, 3.33 A adapter powers the carrier and external hub. For a serial-only unit, omit both USB groups from the BOM. For USB consoles, add a **Raspberry Pi Pico 2**, a **Waveshare USB-HUB-4U** and the [USB power option](hardware/README.md#shared-usb-power). The [WIZ850io option](hardware/README.md#management-ethernet) fits independently of USB. The goal is one Walter image for all assemblies.
 
 A flexible Micro-USB OTG pigtail from the Pico mates with a short A-to-B cable outside the case. The [rear grip](docs/hardware.md#rear-hub-leads) also holds the switched 5 V lead from J13. The carrier supplies power and routes the UART and programming signals. **USB data stays off the carrier.** Walter can reset the Pico alone or remove power from the Pico and hub together, with LTE and AVR capture still running.
 
 The [USB monitor](firmware/README.md) requests shared power, checks the module’s 3.3 V rail and asks the USB application to identify itself over UART0. An empty serial-only unit reports **USB not detected** without raising an alarm. A unit commissioned with USB or previously seen with a working host raises an alert if it disappears. USB faults leave all four AVR consoles and LTE available when those subsystems are healthy.
 
-## Changes in A11
+## Changes in A12
 
-**Use regulated 5 V, 4 A at J1. Never connect the old 12 V adapter.** Both use the same barrel connector. The [protected input](hardware/README.md#power-and-restart) replaces both 5 V converters. Check the polarity, label the rear panel and qualify the supply and cable together.
+**Use the [9 V, 3.33 A adapter](https://www.meanwell.com/Upload/PDF/NGE30/NGE30-spec.pdf#page=2) only with A12. Never connect it to a 5 V A11 carrier.** Check the board revision and label the plug and J1. The connectors look alike.
 
-[U15](hardware/README.md#shared-usb-power) limits the hub DC lead to about 1 A. U16 separately limits the Pico and upstream VBUS. Walter reads the two fault outputs through P7 and P5. The monitor requests both switches off on a sampled fault and reports `hub_fault`, `vbus_fault` or `hub_vbus_fault`. The [bench checklist](docs/a11-bringup.md) covers current limits, startup, backfeed and fault recovery.
+The [protected input](hardware/README.md#power-and-restart) feeds two buck converters. U20 supplies Walter, capture and the watchdog at 5 V. U21 supplies the Pico and Waveshare switches at about 5.11 V. Both converters share the adapter and ground. Test the actual USB ports under load before relying on the extra voltage margin.
+
+[U15](hardware/README.md#shared-usb-power) limits the hub DC lead to about 1 A. U16 separately limits the Pico and upstream VBUS. Walter reads the two fault outputs through P7 and P5. The monitor requests both switches off on a sampled fault and reports `hub_fault`, `vbus_fault` or `hub_vbus_fault`. The [bench checklist](docs/a12-bringup.md) covers current limits, startup, backfeed and fault recovery.
 
 ## Prototype budget
 
 | One unit | Estimated USD |
 | --- | ---: |
-| Serial-only electronics including Walter, antenna, OLED and SRAM | $157.74 |
-| Electronics with Pico 2, hub, load switch and cables | $188.78 |
-| Electronics with both USB and Ethernet | $216.02 |
-| Desktop unit with bare PCB, Hammond case and panel hardware, reusing a suitable 5 V, 4 A supply | $248.91 |
-| Desktop unit including a new adapter and cord | $263.86 |
-| Rack unit including new power supply, cord, 1U shelf and restraints | $319.05 |
+| Serial-only electronics including Walter, antenna, OLED and SRAM | $161.17 |
+| Electronics with Pico 2, hub, two switches and cables | $204.28 |
+| Electronics with both USB and Ethernet | $231.52 |
+| Desktop unit with bare PCB, Hammond case and panel hardware, reusing a suitable 9 V, 3.33 A supply | $264.41 |
+| Desktop unit including a new wall adapter | $279.61 |
+| Rack unit including new power supply, 1U shelf and restraints | $334.80 |
 
-The complete desktop estimate falls by $24.26. Both desktop and rack totals include USB and Ethernet. Subtract $31.04 to omit USB or $27.24 to omit Ethernet. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier prices from allowances. Start with one port and borrowed equipment to stay close to the original $150 bench target.
+Both desktop and rack totals include USB and Ethernet. The complete desktop estimate is $15.75 above A11. Subtract $43.11 to omit USB or $27.24 to omit Ethernet. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier prices from allowances.
 
 ## What should happen during an outage?
 
@@ -55,11 +57,13 @@ flowchart LR
   drivers <-->|4 fixed RS-232 ports| rack[Managed equipment]
   radio <-->|UART0 data and switched SWD| host[Optional Pico 2]
   radio <-->|I2C| gpio[TCA9534]
-  supply[5 V 4 A input] -->|F1 and protected MOSFET pair| main[V5_AO]
+  supply[9 V 3.33 A input] -->|F1 and protected MOSFET pair| dc[VIN_PROT]
+  dc -->|U20 system buck| main[V5_AO]
+  dc -->|U21 optional buck| usb[USB_5V]
   main -->|Watchdog switch| radio
   main -->|3.3 V always on| avr
-  main --> power[U15 hub switch]
-  main --> limiter[U16 Pico switch]
+  usb --> power[U15 hub switch]
+  usb --> limiter[U16 Pico switch]
   gpio -->|P4 enable| power
   gpio -->|P4 enable| limiter
   power -->|J13 pigtail| hub[Waveshare USB-HUB-4U]
@@ -85,11 +89,11 @@ Power must survive the failure being diagnosed. Use a UPS-backed supply independ
 
 Viewed from the component side, the rear connectors are at the top and the OLED recess is at the bottom. **Red** shows front copper, **blue** shows back copper, and the dark outlines and labels show the front silkscreen.
 
-[![BaudGuard A11 routing with four rear serial ports, Walter SIM opening, Pico 2 sockets and front OLED header](docs/images/pcb-a11-layout.png)](docs/images/pcb-a11-layout.png)
+[![BaudGuard A12 routing with four rear serial ports, Walter SIM opening, Pico 2 sockets and front OLED header](docs/images/pcb-a12-layout.png)](docs/images/pcb-a12-layout.png)
 
 The [four-layer PDF](hardware/BaudGuard-routing.pdf) shows each layer separately, including the ground and always-on 3.3 V planes. Open the [KiCad board](hardware/BaudGuard.kicad_pcb) to inspect individual nets.
 
-## Schematics · Rev A11
+## Schematics · Rev A12
 
 Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. All eleven sheets print in landscape. Use the [US Letter PDF](hardware/BaudGuard-Letter.pdf) for 8½ × 11 inch paper or the [full-size ANSI B PDF](hardware/BaudGuard.pdf) for 11 × 17 inch paper. Select actual size in the print dialog. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
 
@@ -97,7 +101,7 @@ Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project direct
 
 ### 02 · [DC input and watchdog](hardware/Power.kicad_sch)
 
-The watchdog cycles Walter while the AVR and serial drivers stay powered. [Five LEDs on this sheet](hardware/README.md#power-indicators) show the two always-on supplies and the three switched rails. Disconnect service USB cables for a cold restart.
+U20 supplies the system at 5 V. The watchdog cycles Walter while the AVR and serial drivers stay powered. [Five LEDs on this sheet](hardware/README.md#power-indicators) show the two always-on supplies and the three switched rails. Disconnect service USB cables for a cold restart.
 
 ![DC input and watchdog schematic](docs/images/sheet-2.png)
 
@@ -145,7 +149,7 @@ UART0 carries framed data. For [Pico recovery](docs/recovery.md#usb-controller-r
 
 ### 10 · [Shared USB power](hardware/USBPower.kicad_sch)
 
-U15 feeds the 5 V pigtail to the external hub. D24 shows hub DC. U16 supplies the Pico and its USB cable. Leave the hub wall adapter unplugged.
+U21 supplies both USB switches. U15 feeds the 5 V pigtail to the external hub. D24 shows hub DC. U16 supplies the Pico and its USB cable. Leave the hub wall adapter unplugged.
 
 ![USB load switches, fault sensing, Pico VBUS and Waveshare power terminal](docs/images/sheet-10.png)
 
@@ -157,9 +161,9 @@ Solder the WIZ850io pins directly to J15 and J16 to clear the lid. It uses Walte
 
 ## PCB and enclosure
 
-![A11 carrier viewed from the rear, with four console connectors, DC input and USB supply](docs/images/pcb-a11-carrier.png)
+![A12 carrier viewed from the rear, with four console connectors, DC input and USB supply](docs/images/pcb-a12-carrier.png)
 
-The [front silkscreen](docs/images/pcb-a11-top.png) shows the module outlines, component positions and power indicators. The [underside](docs/images/pcb-a11-bottom.png) includes a test-point key. The KiCad preview uses [simplified models](hardware/README.md#pcb-review) for some packages.
+The [front silkscreen](docs/images/pcb-a12-top.png) shows the module outlines, component positions and power indicators. The [underside](docs/images/pcb-a12-bottom.png) includes a test-point key. The KiCad preview uses [simplified models](hardware/README.md#pcb-review) for some packages.
 
 ### Placement and enclosure
 

@@ -15,7 +15,7 @@ TX      .  .  *  .
 Drops   0  0  2  0  ▶
 ```
 
-The [front panel](BaudGuard-A11-fit.pdf) has a 128 × 64 OLED and an optional LTE connector. The example uses a 6 × 8 font. The [panel component](../firmware/README.md#oled-panel) rotates through four screens at five-second intervals. The overview is followed by network details, serial counters and a combined USB and Ethernet screen. Dim the display at idle while keeping status readable. Keep credentials, SIM identifiers and console text off the screen.
+The [front panel](BaudGuard-A12-fit.pdf) has a 128 × 64 OLED and an optional LTE connector. The example uses a 6 × 8 font. The [panel component](../firmware/README.md#oled-panel) rotates through four screens at five-second intervals. The overview is followed by network details, serial counters and a combined USB and Ethernet screen. Dim the display at idle while keeping status readable. Keep credentials, SIM identifiers and console text off the screen.
 
 **Run icon.** The triangle alternates between solid and outline with each new Walter health check. If the display task still runs, the icon disappears after three seconds without progress. A frozen screen can retain an old frame. Look for movement to check local activity and use the cloud acknowledgement age to assess connectivity.
 

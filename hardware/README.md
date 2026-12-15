@@ -1,16 +1,16 @@
-# BaudGuard carrier · Rev A11
+# BaudGuard carrier · Rev A12
 
 [US Letter PDF · 8½ × 11](BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](BaudGuard.pdf) · [KiCad project](BaudGuard.kicad_pro) · [Priced parts list](BOM.csv)
 
-Revision A11 uses four identically wired RS-232 jacks and independently optional Ethernet and USB hardware. The [USB monitor and display logic](../firmware/README.md) have host tests. The [board](BaudGuard.kicad_pcb) uses four layers with revised USB and Ethernet placement. The applications and bench validation are still in progress. All eleven editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. The title block records the original drawing size and board revision. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries plus [BaudGuard.pretty](BaudGuard.pretty) and [fp-lib-table](fp-lib-table). The local RJ45 and barrel-jack variants trim KiCad silkscreen at the rear edge while preserving the original lands. The other local footprints define Hammond mounting holes and direct-solder WIZ850io rows for Ethernet.
+Revision A12 uses four identically wired RS-232 jacks and independently optional Ethernet and USB hardware. The [USB monitor and display logic](../firmware/README.md) have host tests. The [board](BaudGuard.kicad_pcb) uses four layers with revised USB and Ethernet placement. The applications and bench validation are still in progress. All eleven editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. The title block records the original drawing size and board revision. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries plus [BaudGuard.pretty](BaudGuard.pretty) and [fp-lib-table](fp-lib-table). The local RJ45 and barrel-jack variants trim KiCad silkscreen at the rear edge while preserving the original lands. The other local footprints define Hammond mounting holes, the WIZ850io rows and the Murata C72 converter.
 
 ## PCB review
 
-[Editable board](BaudGuard.kicad_pcb) · [Placement print](BaudGuard-placement.pdf) · [Copper layers at 1:1](BaudGuard-routing.pdf) · [Carrier render](../docs/images/pcb-a11-carrier.png)
+[Editable board](BaudGuard.kicad_pcb) · [Placement print](BaudGuard-placement.pdf) · [Copper layers at 1:1](BaudGuard-routing.pdf) · [Carrier render](../docs/images/pcb-a12-carrier.png)
 
 | Component side | Underside |
 | --- | --- |
-| [![Component outlines, module seats and pin markings](../docs/images/pcb-a11-top.png)](../docs/images/pcb-a11-top.png) | [![Back traces and test point legend](../docs/images/pcb-a11-bottom.png)](../docs/images/pcb-a11-bottom.png) |
+| [![Component outlines, module seats and pin markings](../docs/images/pcb-a12-top.png)](../docs/images/pcb-a12-top.png) | [![Back traces and test point legend](../docs/images/pcb-a12-bottom.png)](../docs/images/pcb-a12-bottom.png) |
 
 The 1.6 mm carrier keeps the A9 panel and mounting coordinates. The copper PDF shows all four layers looking down from the component side. Print at actual size and verify the 25.4 mm bar before checking fit.
 
@@ -21,19 +21,19 @@ The 1.6 mm carrier keeps the A9 panel and mounting coordinates. The copper PDF s
 | In2.Cu | V33_AO plane, always on |
 | B.Cu | Signal crossovers, Pico supply feed and W_VIN to Walter |
 
-The layout retains earlier [FreeRouting](https://github.com/freerouting/freerouting/releases/tag/v2.6.0) work outside the changed power and control paths. C49 and C50 sit underneath J16. Keep component placement out of the module and cable lanes. The screw and antenna keepouts also exclude copper. The design uses a 0.20 mm minimum trace, 0.20 mm net-class clearance, 0.50 mm copper-to-edge clearance and 345 through vias.
+The layout retains earlier [FreeRouting](https://github.com/freerouting/freerouting/releases/tag/v2.6.0) work outside the changed power and control paths. C49 and C50 sit underneath J16. Keep component placement out of the module and cable lanes. The screw and antenna keepouts also exclude copper. The design uses a 0.20 mm minimum trace, 0.20 mm net-class clearance, 0.50 mm copper-to-edge clearance and 348 through vias.
 
 ### Routing changes
 
-J1, F1 and Q10/Q11 carry the full input current on F.Cu. The protected feed reaches C2, then splits to U2/U4, C53 and the U16 input. Two vias take the U16 branch to B.Cu. The hub feed stays on F.Cu. U15 sits between the input bulk and J13, clear of the Pico plug. The P7 fault trace returns to U12 with TP14 for probing.
+J1, F1 and Q10/Q11 carry the full input current on F.Cu. VIN_PROT splits to U20 and U21. C2 and C59 bypass their inputs on the back. U20 feeds U2 and U4. U21 feeds C53 and U15 on the front, with the U16 branch on the back. The trim pair sits beneath U21. TP3 and TP8 are accessible from the underside. The P7 fault trace returns to U12 with TP14 for probing.
 
 [check.py](check.py) verifies continuous wide paths on the input and hub branch, including the short 0.55 mm connections at U15. Confirm the temperature rise, supply drop at the plugs and return paths on the selected stackup. Check the long I²C lines and scope the Ethernet clock at U18 before increasing the SPI rate.
 
 ### Assembly views
 
-The front carries component outlines, pin 1 and polarity marks. Use the placement PDF to identify parts where silk space is tight, especially R71 and R72. The back carries the TP1–TP15 key. Page two of the placement PDF shows the underside. The carrier render omits Walter, Pico 2 and WIZ850io. It uses the RJHSE538X family model for J5–J8 and approximate bodies for J1, J13, F1, U1, U3, U6, C53 and C54. Use part drawings for panel cuts and height checks.
+The front carries component outlines, pin 1 and polarity marks. Use the placement PDF to identify parts where silk space is tight, especially R71 and R72. The back carries the TP1–TP15 key. Page two of the placement PDF shows the underside. The carrier render omits Walter, Pico 2 and WIZ850io. It uses the RJHSE538X family model for J5–J8 and approximate bodies for J1, J13, F1, U1, U3, U6, U20, U21, C53 and C54. Use part drawings for panel cuts and height checks.
 
-**Before ordering** follow the [assembly checklist](../docs/a11-bringup.md) and check the board against the actual case and modules, especially S4 screw access, the Pico plug, J13 cable bend, Walter underside clearance and SIM travel. Review the input MOSFETs, high-current widths, return paths around the opening and decoupling loops. Confirm the stackup, via tenting and clearances with the fabricator. The long control and I²C routes and the SPI paths need timing checks. Bench-test the loaded rails, temperature rise, RF performance and recovery paths before field use.
+**Before ordering** follow the [assembly checklist](../docs/a12-bringup.md) and check the board against the actual case and modules, especially S4 screw access, the Pico plug, J13 cable bend, Walter underside clearance and SIM travel. Review the input MOSFETs, high-current widths, return paths around the opening and decoupling loops. Confirm the stackup, via tenting and clearances with the fabricator. The long control and I²C routes and the SPI paths need timing checks. Bench-test the loaded rails, temperature rise, RF performance and recovery paths before field use.
 
 ## One-unit cost model
 
@@ -41,43 +41,52 @@ USD planning snapshot, 15 December 2026. The [CSV](BOM.csv) includes order codes
 
 | Add in order | Increment | Running total |
 | --- | ---: | ---: |
-| Carrier with sockets, service switch and input protection | $67.07 | $67.07 |
-| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $144.07 |
-| [LTE antenna](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $151.74 |
-| OLED module, completing serial-only electronics | $6.00 | **$157.74** |
-| [Hub switch](#shared-usb-power), R86, C42, C54 and C55 | $2.15 | $159.89 |
-| [Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/) and three header strips | $5.90 | $165.79 |
-| [USB-HUB-4U](https://www.waveshare.com/usb-hub-4u.htm), OTG and USB cables, DC pigtail | $22.99 | **$188.78** |
-| Ethernet supply, buffers, reset and passives | $2.72 | $191.50 |
-| [WIZ850io](https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619) | $24.52 | **$216.02** |
-| Bare PCB allowance in a small batch | $10.00 | $226.02 |
-| [1598BBBK](https://www.newark.com/hammond/1598bbbk/case-black-36x154x179mm/dp/24B7989), fasteners and panel materials | $22.89 | $248.91 |
-| [5 V, 4 A adapter with US cord](https://www.adafruit.com/product/1466) | $14.95 | **$263.86** |
-| Optional no-lip 1U shelf, restraints and bezel materials | $55.19 | **$319.05** |
+| Carrier with sockets, input protection and system buck | $70.50 | $70.50 |
+| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $147.50 |
+| [LTE antenna](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $155.17 |
+| OLED module, completing serial-only electronics | $6.00 | **$161.17** |
+| [USB buck and both switched branches](#shared-usb-power), including trim, passives and D24 | $14.22 | $175.39 |
+| [Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/) and three header strips | $5.90 | $181.29 |
+| [USB-HUB-4U](https://www.waveshare.com/usb-hub-4u.htm), OTG and USB cables, DC pigtail | $22.99 | **$204.28** |
+| Ethernet supply, buffers, reset and passives | $2.72 | $207.00 |
+| [WIZ850io](https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619) | $24.52 | **$231.52** |
+| Bare PCB allowance in a small batch | $10.00 | $241.52 |
+| [1598BBBK](https://www.newark.com/hammond/1598bbbk/case-black-36x154x179mm/dp/24B7989), fasteners and panel materials | $22.89 | $264.41 |
+| [MEAN WELL NGE30U09-P1J US wall adapter](https://www.meanwell.com/Upload/PDF/NGE30/NGE30-spec.pdf#page=2) | $15.20 | **$279.61** |
+| Optional no-lip 1U shelf, restraints and bezel materials | $55.19 | **$334.80** |
 
-These estimates exclude shipping, tax, assembly, test, SIM service and certification. The carrier group includes U16, C53 and both fault pull-ups on every build. The USB hardware group adds the hub power path. Include the USB option group for the Pico, hub and cables. Q10/Q11 use a planning allowance pending a small-quantity quote.
+These estimates exclude shipping, tax, assembly, test, SIM service and certification. Fit the carrier group including both fault pull-ups and the sockets on every build. For serial-only units omit both USB groups. For USB consoles fit the USB hardware group in full along with the Pico, hub and cables. Q10/Q11 use a planning allowance pending a small-quantity quote.
 
 ## Electrical review
 
 ### Power and restart
 
-J1 takes **regulated 5 V DC at 4 A, center positive, 5.5 × 2.1 mm**. Label the rear jack **5 V ONLY** before assembly. The previous 12 V plug fits and can damage this board. Use a supply with verified short-circuit protection. The [5 A jack](https://www.sameskydevices.com/product/resource/pj-102ah.pdf) feeds a 5 A fast fuse. F1 is backup protection and may never clear on a current-limited 4 A adapter. D2 is a bidirectional 12 V standoff TVS on the raw input. It cannot protect the logic directly.
+Use the [MEAN WELL NGE30U09-P1J](https://www.meanwell.com/Upload/PDF/NGE30/NGE30-spec.pdf#page=2) or a qualified equivalent at J1. Specify **9 V DC, 3.33 A, center positive, 5.5 × 2.1 mm**. The ±5% adapter range is 8.55–9.45 V. The design calls for **8.0–10.0 V at J1 under load**, including supply tolerance and cable losses. A nominal 8 V or 10 V brick can fall outside that window. Mark the panel **9V ONLY** and keep it separate from the 5 V A11 and earlier 12 V equipment.
 
-[U3 LM74502](https://www.ti.com/lit/ds/symlink/lm74502.pdf) drives [Q10 and Q11](https://www.aosmd.com/sites/default/files/res/datasheets/AOSP36326C.pdf) back to back with their sources tied. This disconnects a reversed or excessive input. R71 and R72 set a nominal rising threshold of 1.25 × (1 + 34.8 / 10) = **5.60 V**. With 0.1% resistors and the specified comparator spread, the rising threshold spans about 5.21–5.98 V before leakage and temperature drift. This protects against gross input errors. It cannot enforce the 5.5 V rail limit. Verify startup overshoot and recovery from a trip before installing modules. The falling threshold can require a full power removal.
+The [5 A jack](https://www.sameskydevices.com/product/resource/pj-102ah.pdf) feeds F1, a [1206 Littelfuse 0466005.NR](https://www.digikey.com/en/products/detail/littelfuse-inc/0466005-NR/521341). This 5 A fast fuse may never clear on a 3.33 A current-limited source. Use an adapter with short-circuit protection. D2 is a bidirectional 12 V standoff TVS on raw DC. Its clamp voltage can exceed U21’s 14 V operating limit. Verify hot-plug peaks on VIN_PROT before fitting the converters.
 
-C56 connects VCAP to VS, C57 bypasses VS and R85/C58 control gate slew. With 10 V gate drive at 25 °C the two 11 mΩ maximum MOSFETs together drop about 64 mV at 2.9 A and dissipate about 0.19 W. Include the adapter lead, jack, fuse, board, switches and final pigtail in the measured voltage budget.
+[U3 LM74502](https://www.ti.com/lit/ds/symlink/lm74502.pdf#page=6) drives [Q10 and Q11](https://www.aosmd.com/sites/default/files/res/datasheets/AOSP36326C.pdf) with their sources tied. R71 and R72 set the nominal rising threshold to 1.25 × (1 + 86.6 / 10) = **12.075 V**. The comparator limits, 0.1% resistors and a conservative ±110 nA leakage allowance give about 11.22–12.91 V rising and 10.24–11.84 V falling before resistor drift. This leaves recovery margin at 10 V. **12 V is outside the design range and may pass through the disconnect.**
+
+C56 connects VCAP to VS, C57 bypasses VS and R85/C58 control gate slew. At 2.6 A, 10 V gate drive and 25 °C, the two 11 mΩ maximum MOSFETs together drop about 57 mV and dissipate 0.15 W. Check gate drive, temperature and safe operating area during startup and reconnect.
+
+| Converter | Input and output | Loads |
+| --- | --- | --- |
+| U20 [Traco TSR 2-2450N](https://www.tracopower.com/int/model/tsr-2-2450n) | VIN_PROT ≥6.5 V → V5_AO, 5 V at up to 2 A | U4 supplies capture and the watchdog. U2 switches Walter, U5 and optional Ethernet through D3. |
+| U21 [Murata OKR-T/3-W12-C](https://www.murata.com/products/productdata/8807038550046/okr-t3-w12.pdf) | VIN_PROT → USB_5V, nominal 5.11 V. Respect both 3 A and 15 W limits plus thermal derating. | U15 and U16 switch the hub and Pico together. The standard part runs with pin 1 open. |
+
+U21 uses **two 523 Ω, 0.1% resistors in parallel**, R87 and R88, from TRIM to ground. Their 0.2615 kΩ equivalent sets 0.591 + 1.182 / 0.2615 = 5.111 V nominal. Murata’s minimum input at this setting is about 6.52 V using Vout / 0.85 + 0.5 V. Check the fitted pair before applying power. The on-board 3.3 V linear stages remain. A linear 9 V to 5 V system regulator would dissipate 6 W at the 1.5 A design load.
 
 | Probe | Net | Expected behavior |
 | --- | --- | --- |
 | TP1 | WDI | Walter IO38 drives falling edges |
 | TP2 | SW_ON | Open-drain watchdog output pulled up on the always-on side |
-| TP3 | SW_5V | U2 output before the blocking diode, discharged by QOD |
+| TP3 | SW_5V | Underside. U2 output before the blocking diode, discharged by QOD |
 | TP4 | W_VIN | Walter pin 28 after D3, with R4 bleed and C14/C15 close to the socket |
 | TP5 | V33_AO | U4 supplies the AVR, SRAM, transceivers and watchdog throughout a Walter restart |
 | TP6 | V33_SW | U5 powers the display, sensor, U6 and U13 from W_VIN |
 | TP7 | GND | Common return for both domains and every console |
-| TP8 | V5_AO | Protected 5 V at C2 after Q11 |
-| TP9 | V5_AO | Same rail near the USB input bulk C53. Live with P4 low |
+| TP8 | V5_AO | Underside. System buck output at U20 pin 3 |
+| TP9 | USB_5V | USB buck output near U21. Live with P4 low on USB builds |
 | TP10 | PICO_5V | U16 output to Pico pin 40 and its onboard USB VBUS |
 | TP11 | DC_FUSED | Raw adapter voltage after F1, before Q10 |
 | TP12 | HUB_DC | J13 pin 1 after U15. Also measure at the hub plug under load |
@@ -85,13 +94,15 @@ C56 connects VCAP to VS, C57 bypasses VS and R85/C58 control gate slew. With 10 
 | TP14 | HUB_FAULT_N | U15 open-drain fault, low when asserted. R50 pulls to V33_AO |
 | TP15 | GND | Local ground for a short probe spring at TP14 |
 
-**Plan for 2.90 A on the 4 A adapter.** Allow 1.30 A for control, LTE and capture, 0.20 A for Ethernet, 0.40 A for the Pico and upstream VBUS, and reserve 1.00 A for the hub feed. This is 14.5 W of 20 W. At the high ends of both switch thresholds the sum with 1.50 A of system load is about 3.15 A before other losses and transients. Keep the normal hub demand below the low end of its limit. Measure load steps and LTE bursts on the assembled unit. A shared source sag can still reset the AVR or Walter.
+**Allow 1.50 A on U20 and 1.40 A on U21.** The system budget includes 1.30 A for control, LTE and capture and 0.20 A for Ethernet. Reserve 0.40 A for the Pico and upstream VBUS plus 1.00 A for the hub lead. Keep normal demand below the switch limits. The combined output budget is 14.66 W.
+
+At 8 V at J1, allocate up to 0.40 V for the common input path and branches. A 7.60 V converter input leaves roughly 1.08 V above the larger nominal minimum. Assuming 85% conversion efficiency gives 14.66 / (7.6 × 0.85) ≈ **2.27 A**. A stress estimate using 5.35 V on both outputs and coincident 1.081 A and 0.565 A limits plus 1.50 A on U20 gives **2.61 A**. These are sizing assumptions. Measure minimum voltage at both converter inputs and peak input current with both USB loads starting during LTE transmission. The common source can still sag.
 
 **Unplug Walter service USB during normal use and restart testing.** [Walter §5.1](https://quickspot.io/datasheet/walter_datasheet.pdf#page=8) ties VIN directly to USB VBUS. D3 isolates the carrier upstream of Walter. USB power can still sustain Walter, U5 and the Ethernet regulator input. Start with a current-limited supply and dummy load. Verify the 5.5 V absolute maximum at TP4 during hot plug and release, measure the actual voltage minimum during LTE bursts and confirm the module fully discharges before restart. Check each [MCP1700](https://www.microchip.com/en-us/product/mcp1700) against measured load, temperature and dropout. See the [timing calculations and fault tests](../docs/watchdog.md).
 
 ### Power indicators
 
-Five indicators on sheet 2 use individual resistors to ground. They work without firmware. D24 on sheet 10 adds a sixth indication at the hub connector.
+Five indicators on sheet 2 use individual resistors to ground. They work without firmware. D24 on a USB build adds a sixth indication at the hub connector.
 
 | LED | Marking | Supply | Resistor | Approximate LED current |
 | --- | --- | --- | --- | ---: |
@@ -205,20 +216,24 @@ Prototype with [TinyUSB serial host drivers](https://github.com/hathach/tinyusb/
 
 ### Shared USB power
 
-P4 drives both active-high [TPS2553DBVR switches](https://www.ti.com/lit/ds/symlink/tps2553.pdf). R47 holds the enables low while U12 starts up. Both inputs come from V5_AO. The switches limit current independently. P3 resets only the Pico.
+P4 drives both active-high [TPS2553DBVR switches](https://www.ti.com/lit/ds/symlink/tps2553.pdf). R47 holds the enables low while U12 starts up. Both switch inputs come from USB_5V. The switches limit current independently. P3 resets only the Pico.
 
 | Switch | Output | Current setting | Fault to Walter |
 | --- | --- | --- | --- |
 | U15 | J13.1 → Waveshare DC plug | R86 26.1 kΩ 1%, 989 mA typical, 908–1081 mA range | P7 through U12, TP14, R50 pull-up |
-| U16 | J11.1 → Pico pin 40 and upstream cable VBUS | R61 49.9 kΩ, about 520 mA typical | P5 through U12, R48 pull-up |
+| U16 | J11.1 → Pico pin 40 and upstream cable VBUS | R61 49.9 kΩ, 520 mA typical, 475–565 mA at nominal resistance | P5 through U12, R48 pull-up |
 
 The [1 A design row](https://www.ti.com/lit/ds/symlink/tps2553.pdf#page=21) covers the entire J13 lead including the hub electronics and attached devices drawing from it. Keep sustained draw below 0.90 A there and below 0.40 A on U16. Measure each branch with the intended consoles. The hub can also draw via upstream USB. Removing its DC cable can shift load to U16. Keep its wall supply disconnected. Check polarity and voltage at the 5.5 × 2.1 mm pigtail before use. J13.2 is ground.
 
-C53 provides bulk on the common input. C42/C55 bypass U15, C54 is on HUB_DC and C46 is on PICO_5V. Check startup with both outputs charging at once. A low fault pin can indicate sustained overload, excessive temperature or reverse voltage. The switch limits current in hardware independently of Walter. The [Walter monitor](../firmware/README.md#startup-and-field-failures) latches each fault **it samples** over I²C. Polling can miss a short pulse. With UART isolated and SWD disabled, clear P4 on either fault. Save the cause before a service reset. R62 and R74 bleed the two switched rails. Check that TP10 and TP12 discharge with powered equipment attached while TP9 stays live. Follow the [bench checklist](../docs/a11-bringup.md) before relying on the two-second dwell.
+**USB voltage requires a loaded test.** At nominal 5.111 V and [135 mΩ hot switch resistance](https://www.ti.com/lit/ds/symlink/tps2553.pdf#page=6), U15 loses about 122 mV at 0.90 A and U16 loses 54 mV at 0.40 A. That leaves 239 mV and 307 mV respectively above the [4.75 V port minimum](https://www.usb.org/sites/default/files/USB20_32_BC12_Drop_Droop_1_4_1.pdf#page=6). Converter error, ripple, board traces, connectors, the DC pigtail and the hub can consume this allowance. A 4% low U21 output would leave only about 35 mV on the hub path. Check the high end at no load as well. Use a short, low-resistance pigtail and verify every port.
+
+C59 and C60 sit at U21. Review effective capacitance under bias. Murata lists 200 µF for 1–15 mΩ ESR and 1,000 µF above 15 mΩ. The nominal unswitched bank is about 180 µF including C53, C60, C42 and C44. Check tolerance, ESR and the additional switched capacitance during enable.
+
+C53 provides bulk on the U21 output. C42/C55 bypass U15, C54 is on HUB_DC and C46 is on PICO_5V. Check startup with both outputs charging at once. A low fault pin can indicate sustained overload, excessive temperature or reverse voltage. The switch limits current in hardware independently of Walter. The [Walter monitor](../firmware/README.md#startup-and-field-failures) latches each fault **it samples** over I²C. Polling can miss a short pulse. With UART isolated and SWD disabled, clear P4 on either fault. Save the cause before a service reset. R62 and R74 bleed the two switched rails. Check that TP10 and TP12 discharge with powered equipment attached while TP9 stays live. Follow the [bench checklist](../docs/a12-bringup.md) before relying on the two-second dwell.
 
 ### Panel and mechanical fit
 
-J9 expects ground, 3.3 V, SCL and SDA. Verify the [display module](https://electropeak.com/0-96-inch-i2c-oled-display-module-ssd1306) before plugging it in. Account for parallel pull-ups. Use a short harness if needed for the front panel. Mount the [TMP75B](https://www.ti.com/lit/ds/symlink/tmp75b.pdf) near a vent, address 0x48. Check the OLED window and optional LTE opening against the loose front panel. The [display](../docs/rack.md) handles status and identification over I²C. SW1 and all six power indicators stay inside the case. The [panel drawing](../docs/BaudGuard-A11-fit.pdf) and [placement print](BaudGuard-placement.pdf) are fit studies. Check [clearances and antenna placement](../docs/hardware.md#mechanical-constraints) before routing or cutting the replaceable panels. Secure the hub beside the case and fit the [split rear grip](../docs/hardware.md#rear-hub-leads) around the two leads after installing the H2 screw.
+J9 expects ground, 3.3 V, SCL and SDA. Verify the [display module](https://electropeak.com/0-96-inch-i2c-oled-display-module-ssd1306) before plugging it in. Account for parallel pull-ups. Use a short harness if needed for the front panel. Mount the [TMP75B](https://www.ti.com/lit/ds/symlink/tmp75b.pdf) near a vent, address 0x48. Check the OLED window and optional LTE opening against the loose front panel. The [display](../docs/rack.md) handles status and identification over I²C. SW1 and all six power indicators stay inside the case. The [panel drawing](../docs/BaudGuard-A12-fit.pdf) and [placement print](BaudGuard-placement.pdf) are fit studies. Check [clearances and antenna placement](../docs/hardware.md#mechanical-constraints) before routing or cutting the replaceable panels. Secure the hub beside the case and fit the [split rear grip](../docs/hardware.md#rear-hub-leads) around the two leads after installing the H2 screw.
 
 ## Check and render
 
