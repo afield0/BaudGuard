@@ -52,7 +52,7 @@ A [MAX14830](https://www.analog.com/en/products/max14830.html) has four UARTs bu
 
 The enclosure is the **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**, black ABS with two removable aluminum end panels. The optional [Waveshare USB-HUB-4U](https://www.waveshare.com/wiki/USB-HUB-4U) mounts separately beside it. Both share the 12 V adapter. A split grip between the rear 12 V input and ETH holds both hub leads. The same front insert accommodates every build.
 
-[Panel and case study](BaudGuard-A9-fit.pdf) · [KiCad board](../hardware/BaudGuard.kicad_pcb) · [Placement print](../hardware/BaudGuard-placement.pdf) · [Hammond drawing](https://www.hammfg.com/files/parts/pdf/1598BBBK.pdf?v=1697661944)
+[Panel and case study](BaudGuard-A9-fit.pdf) · [KiCad board](../hardware/BaudGuard.kicad_pcb) · [Placement print](../hardware/BaudGuard-placement.pdf) · [Copper layers](../hardware/BaudGuard-routing.pdf) · [Hammond drawing](https://www.hammfg.com/files/parts/pdf/1598BBBK.pdf?v=1697661944)
 
 ### Carrier and screws
 
@@ -67,7 +67,7 @@ Print the two US Letter drawings at actual size. Compare the 50 mm scale with a 
 | Walter opening | X = 41.50–69.50, Y = 84–116, R2. [SIM travel and optional base hatch](sim-access.md) |
 | OLED recess | X = 28–60, Y = 160–167, R2 inside corners. Up to 7.90 depth from inner panel at the middle of the recess |
 
-The profile and SIM window are part of Edge.Cuts. The board has rule areas around the screws, Walter antenna, modules and hub cable paths. The Ø8 boss circles mark the **underside** supports. Check the top screw heads and driver access with J8 and Ethernet fitted. S4 is the tightest fit. Its nominal body stops 4.695 from H1's axis. Check molded ribs, guide slots and the top bosses in a real case before routing.
+The profile and SIM window are part of Edge.Cuts. The board has rule areas around the screws, Walter antenna, modules and hub cable paths. The Ø8 boss circles mark the **underside** supports. Check the top screw heads and driver access with J8 and Ethernet fitted. S4 is the tightest fit. Its nominal body stops 4.695 from H1's axis. Check molded ribs, guide slots and the top bosses in a real case before ordering the [routed prototype](../hardware/README.md#pcb-review).
 
 ### Rear connector alignment
 

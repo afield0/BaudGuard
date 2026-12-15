@@ -6,9 +6,9 @@ A cellular console with four RS-232 jacks and an optional USB host for recoverin
 
 **Rev A9 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 12 V face the rear. Both leads for the external Waveshare hub exit between 12 V and ETH through a split rear grip. The only front openings are the OLED window and an optional LTE antenna connection. The display cycles through status screens and doubles as a remote locator.
 
-[Panel and top view · US Letter at 100%](docs/BaudGuard-A9-fit.pdf) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf)
+[Panel and top view · US Letter at 100%](docs/BaudGuard-A9-fit.pdf) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf) · [Copper layers](hardware/BaudGuard-routing.pdf)
 
-**Placement only.** The 140.5 × 167 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and an OLED recess. Routing and physical fit tests are pending. Host tests cover USB monitoring, OLED page rotation, the run icon and the locator border. Ethernet, the OLED driver and cloud control still need integration.
+**First routed prototype · review before fabrication.** The 140.5 × 167 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and an OLED recess. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring, OLED page rotation, the run icon and the locator border. Ethernet, the OLED driver and cloud control still need integration.
 
 [US Letter PDF · 8½ × 11](hardware/BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
 
@@ -139,7 +139,13 @@ Solder the WIZ850io pins directly to J15 and J16 to clear the lid. It uses Walte
 
 ![WIZ850io power, SPI and reset](docs/images/sheet-11.png)
 
-## Placement and enclosure
+## PCB and enclosure
+
+![A9 carrier viewed from the rear, with four console connectors, DC input and empty module positions](docs/images/pcb-a9-carrier.png)
+
+The [front silkscreen](docs/images/pcb-a9-top.png) shows the module outlines, component positions and power indicators. The [underside](docs/images/pcb-a9-bottom.png) includes a test-point key. The KiCad preview uses [simplified models](hardware/README.md#pcb-review) for some packages.
+
+### Placement and enclosure
 
 ![Front and rear panel fit study with an external Waveshare hub](docs/images/panel-1.png)
 

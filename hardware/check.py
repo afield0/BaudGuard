@@ -204,18 +204,17 @@ def check_paper(pdf, sheets, width, height):
     print(f"{pdf.name} verified on {sheets} pages at {width / 72:g} x {height / 72:g} inches")
 
 
-def check_placement(temp):
-    # Check the A9 placement separately from routing, which has not started yet.
+def check_board(temp):
     board = "BaudGuard.kicad_pcb"
     report = temp / "drc.json"
-    run("kicad-cli", "pcb", "drc", "--schematic-parity", "--format", "json",
+    run("kicad-cli", "pcb", "drc", "--schematic-parity", "--all-track-errors",
+        "--severity-all", "--format", "json",
         "-o", report, board)
     drc = json.loads(report.read_text(encoding="utf-8"))
-    issues = drc["violations"] + drc["schematic_parity"]
+    issues = drc["violations"] + drc["schematic_parity"] + drc["unconnected_items"]
     if issues:
         raise SystemExit(json.dumps(issues, indent=2))
-    print(f"Placement and schematic parity passed. "
-          f"{len(drc['unconnected_items'])} unrouted connections remain.")
+    print("PCB routing, placement and schematic parity passed.")
 
     positions = temp / "positions.csv"
     run("kicad-cli", "pcb", "export", "pos", "--format", "csv", "--units", "mm",
@@ -275,6 +274,16 @@ def check_case(board, temp, pico_x):
     # KiCad checks components against these rule areas. Also catch a missing
     # or displaced area, which would otherwise quietly disable that check.
     zones = re.split(r"\n\s*\(zone\s+", source)[1:]
+    for net, layer in (("GND", "In1.Cu"), ("V33_AO", "In2.Cu")):
+        require(any(f'(net_name "{net}")' in zone and f'(layer "{layer}")' in zone
+                    and "(filled_polygon" in zone for zone in zones),
+                f"Missing filled {net} plane on {layer}")
+    for name in ("Walter RF and SIM", *(f"H{i} screw and boss" for i in range(1, 5))):
+        area = next((zone for zone in zones if f'(name "{name}")' in zone), "")
+        require(all(f"({feature} not_allowed)" in area
+                    for feature in ("tracks", "vias", "copperpour")),
+                f"Missing copper keepout for {name}")
+
     for name, extent in {
         "Rear split hub insert": (112.75, 0, 124.75, 5),
         "Rear OTG cable and plug": (109, 15.7, 122.5, 93),
@@ -311,6 +320,23 @@ def check_case(board, temp, pico_x):
     print("1598BBBK profile, four non-plated mounting holes and panel alignment passed.")
 
 
+def plot_routing(temp):
+    # Keep the title and scale in the margin, outside the 1:1 copper image.
+    layers = [("F.Cu", "Front tracks"), ("In1.Cu", "Ground plane"),
+              ("In2.Cu", "3.3 V always on"), ("B.Cu", "Back tracks")]
+    pages = []
+    for index, (layer, label) in enumerate(layers, 1):
+        page = temp / f"copper-{index}.pdf"
+        run("kicad-cli", "pcb", "export", "pdf", "--mode-single", "--include-border-title",
+            "--drawing-sheet", "route-review.kicad_wks", "-D", f"PCB_LAYER={index:02}  /  {layer}",
+            "-D", f"PCB_FUNCTION={label}", "-l", f"{layer},Edge.Cuts",
+            "-o", page, "BaudGuard.kicad_pcb")
+        pages.append(page)
+    routing = HERE / "BaudGuard-routing.pdf"
+    run("pdfunite", *pages, routing)
+    check_paper(routing, 4, 792, 612)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--render", action="store_true", help="refresh both US paper sizes and sheet previews")
@@ -331,7 +357,7 @@ def main():
         require(sheets == 11, "Expected eleven sheets")
         check_connections(design)
         check_bom(design)
-        check_placement(Path(temp))
+        check_board(Path(temp))
         check_paper(HERE.parent / "docs/BaudGuard-A9-fit.pdf", 2, 792, 612)
         if args.render:
             placement = HERE / "BaudGuard-placement.pdf"
@@ -339,6 +365,7 @@ def main():
                 "-l", "F.Fab,User.Drawings,User.Comments,Edge.Cuts", "-o", placement,
                 "BaudGuard.kicad_pcb")
             check_paper(placement, 1, 792, 612)
+            plot_routing(Path(temp))
             pdf = HERE / "BaudGuard.pdf"
             run("kicad-cli", "sch", "export", "pdf", "-o", pdf, SCHEMATIC)
             check_paper(pdf, sheets, 1224, 792)  # ANSI B landscape, 72 points per inch.

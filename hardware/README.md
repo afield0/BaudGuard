@@ -2,7 +2,30 @@
 
 [US Letter PDF · 8½ × 11](BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](BaudGuard.pdf) · [KiCad project](BaudGuard.kicad_pro) · [Priced parts list](BOM.csv)
 
-Revision A9 uses four identically wired RS-232 jacks and independently optional Ethernet and USB hardware. The [USB monitor and display logic](../firmware/README.md) have host tests. The [board](BaudGuard.kicad_pcb) has an initial placement. Routing, complete applications and bench validation are pending. All eleven editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. The title block records the original drawing size and board revision. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries plus [BaudGuard.pretty](BaudGuard.pretty) and [fp-lib-table](fp-lib-table). The local RJ45 and barrel-jack variants trim KiCad silkscreen at the rear edge while preserving the original lands. The other local footprints define Hammond mounting holes and direct-solder WIZ850io rows.
+Revision A9 uses four identically wired RS-232 jacks and independently optional Ethernet and USB hardware. The [USB monitor and display logic](../firmware/README.md) have host tests. The [board](BaudGuard.kicad_pcb) has its first four-layer routing pass. The applications and bench validation are still in progress. All eleven editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. The title block records the original drawing size and board revision. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries plus [BaudGuard.pretty](BaudGuard.pretty) and [fp-lib-table](fp-lib-table). The local RJ45 and barrel-jack variants trim KiCad silkscreen at the rear edge while preserving the original lands. The other local footprints define Hammond mounting holes and direct-solder WIZ850io rows.
+
+## PCB review
+
+[Editable board](BaudGuard.kicad_pcb) · [Placement print](BaudGuard-placement.pdf) · [Copper layers at 1:1](BaudGuard-routing.pdf) · [Carrier render](../docs/images/pcb-a9-carrier.png)
+
+| Component side | Underside |
+| --- | --- |
+| [![Component outlines, module seats and pin markings](../docs/images/pcb-a9-top.png)](../docs/images/pcb-a9-top.png) | [![Back traces and test point legend](../docs/images/pcb-a9-bottom.png)](../docs/images/pcb-a9-bottom.png) |
+
+The 1.6 mm carrier keeps the A9 panel and mounting coordinates. The copper PDF shows all four layers looking down from the component side. Print at actual size and verify the 25.4 mm bar before checking fit.
+
+| Layer | Use |
+| --- | --- |
+| F.Cu | Components, signal traces and the main DC and hub feeds |
+| In1.Cu | GND plane |
+| In2.Cu | V33_AO plane, always on |
+| B.Cu | Signal crossovers, 12 V to U15 and W_VIN to Walter |
+
+The input protection path, converter feeds and high-current hub path were laid out first. [FreeRouting 2.6.0](https://github.com/freerouting/freerouting/releases/tag/v2.6.0) routed the remaining connections through a local Specctra DSN/SES exchange. The final KiCad edits widened short necks and moved a via away from the right screw slot. The board uses a 0.20 mm minimum trace, 0.20 mm net-class clearance, 0.50 mm copper-to-edge clearance and standard 0.60/0.30 mm through vias. The two larger Walter feed vias use 0.80/0.40 mm. The module and cable lanes restrict component placement. The Walter antenna/SIM and screw keepouts also exclude copper. Keep this distinction when exporting another routing pass.
+
+The front retains pin 1 and polarity marks. Added outlines move with their components in named KiCad groups. Where space is tight, use the placement PDF for the complete references. The back carries the TP1–TP13 key. The carrier render leaves Walter, Pico 2, the WIZ850io and the U15 converter off their mounting positions. It uses the RJHSE538X family model for J5–J8 and approximate bodies for J1, J13, F1, F2, U1, U3 and U6. Use part drawings for panel cuts and height checks.
+
+**Before ordering** check the board against the actual case and modules, especially S4 screw access, the Pico plug, J13 cable bend, Walter underside clearance and SIM travel. Review converter keepouts, high-current widths, return paths around the opening and decoupling loops. Confirm the stackup, via tenting and clearances with the fabricator. The long control and I²C routes and the SPI paths need timing checks. Bench-test the loaded rails, temperature rise, RF performance and recovery paths before field use.
 
 ## One-unit cost model
 
@@ -181,11 +204,13 @@ J9 expects ground, 3.3 V, SCL and SDA. Verify the [display module](https://elect
 
 ## Check and render
 
-From the repository root, use Python 3, KiCad 9 with its standard libraries and Poppler tools (`pdftocairo`, `pdfinfo` and `pdftoppm`) for print copies and previews.
+From the repository root, use Python 3, KiCad 9 with its standard libraries and Poppler tools (`pdftocairo`, `pdfinfo`, `pdfunite` and `pdftoppm`) for print copies and previews.
 
 ```sh
 python3 hardware/check.py
 python3 hardware/check.py --render
 ```
 
-The first command reports the serial-only subtotal after Modules and the full electronics subtotal after Ethernet option. It runs ERC, checks critical physical pin paths in the exported XML and reconciles references, values, population, footprints and extended prices against the CSV. It also checks placement, schematic parity, the panel centers, rear cable keepouts, board profile, non-plated drill export and fit PDF. It reports unfinished routing separately. The second repeats the checks, plots the placement, renders both schematic PDF sizes, verifies every page and refreshes the README previews. The editable KiCad sheets are the design source. Update the price summary when the BOM changes. These checks cannot validate symbol pinouts against silicon, mechanical fit, component tolerances or operation on a bench.
+The first command reports the serial-only subtotal after Modules and the full electronics subtotal after Ethernet option. It runs ERC, checks critical physical pin paths in the exported XML and reconciles references, values, population, footprints and extended prices against the CSV. It also checks placement, schematic parity, the panel centers, rear cable keepouts, board profile, non-plated drill export and fit PDF. It fails on open connections, DRC issues or missing inner planes. The second repeats the checks, plots the placement and copper layers, renders both schematic PDF sizes, verifies every page and refreshes the README previews. The editable KiCad sheets are the design source. Update the price summary when the BOM changes. These checks cannot validate symbol pinouts against silicon, mechanical fit, component tolerances or operation on a bench.
+
+To regenerate the PCB images, install the KiCad 9 Python bindings and 3D model library. Run `python3 hardware/render_pcb.py` from the repository root. Use `--view top`, `--view bottom` or `--view carrier` for a single image. Add `--preview` for small files in the current directory. The script uses temporary board copies and accepts a local model tree at `~/.cache/baudguard-kicad/3dmodels` or the path in `KICAD9_3DMODEL_DIR`.
