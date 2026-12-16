@@ -1,4 +1,4 @@
-"""Render the A14 carrier with KiCad 9. Never save over the layout."""
+"""Render the A15 carrier with KiCad 9. Never save over the layout."""
 
 import argparse
 import math
@@ -78,7 +78,7 @@ def previews():
     bulk += solid((1.75, 0, 11.8), (.16, 6.2, .07))
     for x in (0, 3.5):
         bulk += solid((x, 0, -.8), (.6, .6, 2.3), METAL, 10)
-    # Underside top-contact ZIF and top-adjust contrast trimmer.
+    # Top-side bottom-contact ZIF and top-adjust contrast trimmer.
     zif = solid((0, -1.9, 1.28), (21.87, 5.4, 2.56), (.85, .81, .72))
     zif += solid((0, -4.75, 1.05), (23.92, 1.7, 1.55))
     for i in range(16):
@@ -132,7 +132,7 @@ def main():
             width, height = (1960, 1500) if angle else (2100, 2460)
             if args.preview:
                 width, height = width * 2 // 5, height * 2 // 5
-            image = (Path.cwd() if args.preview else OUT) / f"pcb-a14-{view}.png"
+            image = (Path.cwd() if args.preview else OUT) / f"pcb-a15-{view}.png"
             source = temp / ("carrier.kicad_pcb" if angle else "bare.kicad_pcb")
             subprocess.run(["kicad-cli", "pcb", "render", "--background", "opaque",
                             "--quality", "basic",

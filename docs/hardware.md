@@ -1,6 +1,6 @@
 # Carrier and enclosure
 
-The [A14 electrical design](../hardware/README.md) records the current wiring, [priced BOM](../hardware/BOM.csv) and revision-specific checks.
+The [A15 electrical design](../hardware/README.md) records the current wiring, [priced BOM](../hardware/BOM.csv) and revision-specific checks.
 
 ## Candidate parts
 
@@ -23,8 +23,8 @@ Prefer readily available, hand-solderable devices and avoid MAX-family dependenc
 - Keep ETH off by default. The same WIZ850io supports two proposed roles, management access or a temporary emergency Internet gateway. Use LTE for the cloud connection. No PoE. Walter’s integrated Wi-Fi stays disabled, including during provisioning and recovery. USB exposes no network interface. See the [network boundary](recovery.md#network-boundary).
 - Walter manages the [LCD status and locator](rack.md), temperature sampling, network sessions, extended history and updates. The [power LEDs](../hardware/README.md#power-indicators) and manual cycle button operate independently. Use a display module with onboard reset and 3.3 V I²C. Walter UART0 is dedicated to the USB host. Keep the LTE UART dedicated. IO17 and IO18 serve either AVR UPDI through U6 or Pico SWD through U13. Keep both gates closed until firmware selects the target. Avoid sharing boot messages with customer ports.
 - AVR firmware is limited to UART configuration, RX/TX, buffering and the host interface for these functions. Return per-port byte, overrun and drop counters to Walter. Use SPI with Walter as controller, AVR as client and a data-ready line. Define port, length, sequence, error flags and integrity check per frame. Limit burst sizes so one busy port cannot starve another.
-- Reserve USART0–3 for consoles and USART4 as a spare. A 1 Mbaud interprocessor link is an alternative to SPI if pin routing or AVR SPI service latency proves difficult. The [A14 port table](../hardware/README.md#capture-and-consoles) records the selected routes for testing.
-- Target 3-wire RS-232 TX, RX and ground, 9600 through 115200 baud, 8N1, independent speeds and explicit break support. No RTS/CTS, galvanic isolation or Ethernet on these connectors. Mark them **SERIAL**. Verify the A14 pinout against actual switch and firewall cables before publishing an adapter table. Check for unintended break or output during reset.
+- Reserve USART0–3 for consoles and USART4 as a spare. A 1 Mbaud interprocessor link is an alternative to SPI if pin routing or AVR SPI service latency proves difficult. The [A15 port table](../hardware/README.md#capture-and-consoles) records the selected routes for testing.
+- Target 3-wire RS-232 TX, RX and ground, 9600 through 115200 baud, 8N1, independent speeds and explicit break support. No RTS/CTS, galvanic isolation or Ethernet on these connectors. Mark them **SERIAL**. Verify the A15 pinout against actual switch and firewall cables before publishing an adapter table. Check for unintended break or output during reset.
 - Start with the internal 24 MHz clock. Reserve space for a 32.768 kHz tuning reference and appropriate load parts. Verify error over supply and rack temperatures before deciding whether to populate it.
 
 ## Buffer budget
@@ -44,7 +44,7 @@ Measure stack headroom under full duplex load. Walter formats both rows of LCD t
 
 Reserve capacity per port so that a noisy neighbor cannot erase another port’s history. Prioritize live input and current output over bulk history replay. Keep recent data on overflow and flag the gap with dropped-byte counts. For an armed reboot capture, preserve the beginning in Walter memory and explicitly mark any truncation. Avoid retaining console text in flash by default.
 
-A14 fits a [23AA04M](https://www.microchip.com/en-us/product/23aa04m) on the AVR’s second SPI bus. One 512 KiB chip gives four 128 KiB RX rings, about 11.4 seconds per port at 115200 8N1 before metadata. Revisit population after measuring the capture workload. Record usable payload after framing and bookkeeping. Keep AVR and SRAM powered across Walter resets. Neither RAM tier preserves data through power loss. Budget LTE uplink separately from local capture.
+A15 fits a [23AA04M](https://www.microchip.com/en-us/product/23aa04m) on the AVR’s second SPI bus. One 512 KiB chip gives four 128 KiB RX rings, about 11.4 seconds per port at 115200 8N1 before metadata. Revisit population after measuring the capture workload. Record usable payload after framing and bookkeeping. Keep AVR and SRAM powered across Walter resets. Neither RAM tier preserves data through power loss. Budget LTE uplink separately from local capture.
 
 A [MAX14830](https://www.analog.com/en/products/max14830.html) has four UARTs but a leadless package. Two [SC16IS752IPW](https://www.nxp.com/docs/en/data-sheet/SC16IS752_SC16IS762.pdf) chips in TSSOP are the fallback if maintaining AVR firmware costs too much. Their 64-byte RX FIFOs fill in about 5.6 ms at line rate. A 74HC4052 analog mux only captures the selected port.
 
@@ -52,13 +52,13 @@ A [MAX14830](https://www.analog.com/en/products/max14830.html) has four UARTs bu
 
 The enclosure is the **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**, black ABS with two removable aluminum end panels. The optional [Waveshare USB-HUB-4U](https://www.waveshare.com/wiki/USB-HUB-4U) mounts separately beside it. The carrier takes 9 V from the 3.33 A adapter and supplies regulated USB power to the hub through J13. A gland between the rear 9 V input and ETH holds the DC lead. USB-A sits above J1. The same front insert accommodates every build.
 
-[Panel and case study](BaudGuard-A14-fit.pdf) · [KiCad board](../hardware/BaudGuard.kicad_pcb) · [Placement print](../hardware/BaudGuard-placement.pdf) · [Copper layers](../hardware/BaudGuard-routing.pdf) · [Hammond drawing](https://www.hammfg.com/files/parts/pdf/1598BBBK.pdf?v=1697661944)
+[Panel and case study](BaudGuard-A15-fit.pdf) · [KiCad board](../hardware/BaudGuard.kicad_pcb) · [Placement print](../hardware/BaudGuard-placement.pdf) · [Copper layers](../hardware/BaudGuard-routing.pdf) · [Hammond drawing](https://www.hammfg.com/files/parts/pdf/1598BBBK.pdf?v=1697661944)
 
 ### Carrier and screws
 
 Print all three US Letter sheets at 100%. Sheet 3 includes enlarged details. Compare the 50 mm scale with a ruler. Look down at the component side with the cable jacks at the top. All dimensions are in mm. Use the rear left PCB corner as (0, 0), corresponding to (70, 30) in KiCad. X runs right and Y runs toward the front.
 
-| Feature | A14.1 nominal geometry |
+| Feature | A15 nominal geometry |
 | --- | --- |
 | Shell | 154.50 wide × 179 deep × 35 high. Internal space 145.21 × 168.80 × 30 |
 | Carrier | 140.50 × 160.50 × 1.60, centered across the 141.05 maximum width. Leave 0.90 at the rear and 7.40 at the front, measured to the inner panel faces |
@@ -101,11 +101,11 @@ Front X = carrier X + 2.75, measured on the loose panel. The visible area is abo
 
 Mount the [NHD-02161Z-FSY-YBW-C](https://newhavendisplay.com/content/specs/NHD-02161Z-FSY-YBW-C.pdf#page=4) to a printed cradle on the loose panel. Allow for a 53 ± 0.5 × 20 ± 0.5 body, 8.5 maximum depth and four Ø2.5 holes on a 48 × 15 grid. Support the module at the mounting tabs. Keep pressure off the glass. Check the opening against the active 34.1 × 7.4 area and the shelf bezel.
 
-With power disconnected, fold the attached 52 ± 2 long, 17 wide flex toward the rear through the recess. J9 is at (84, 125.90) on the underside with its mouth facing front. The nominal stack leaves 5.25 − 2.56 = 2.69 below the connector. Insert the stiffened end straight, exposed pads toward the case floor, and close the latch before seating the carrier on its bosses. Leave a smooth bend in the recess. Check the actual flex reach, side clearance, contact order and slack with the lid and panel installed. Keep the flex clear of solder joints and edges. Do a continuity check against the [J9 table](../hardware/README.md#panel-and-mechanical-fit) on a sample first.
+With power disconnected and the lid off, guide the 52 ± 2 mm long, 17 mm wide tail over the top of the carrier through the front recess. The J9 footprint origin is (84, 124.10) with the mouth facing front. Allow roughly 37 mm from the inner front panel to the mouth. Verify reach including the bend and insertion depth on a mockup. Insert the tail with the contacts facing the board and close the latch. Keep the tail flat, clear of the trimmer and free of sharp bends or tension. Check lid clearance and continuity against the [J9 table](../hardware/README.md#panel-and-mechanical-fit).
 
 ### Rear hub leads
 
-The [panel detail on sheet 3](BaudGuard-A14-fit.pdf#page=3) shows the **captive 5 V output and removable USB connection**. Use the [test print and assembly guide](../hardware/panel/README.md) to check the parts before printing the full insert. Omit both openings on builds without USB.
+The [panel detail on sheet 3](BaudGuard-A15-fit.pdf#page=3) shows the **captive 5 V output and removable USB connection**. Use the [test print and assembly guide](../hardware/panel/README.md) to check the parts before printing the full insert. Omit both openings on builds without USB.
 
 1. The WIZ850io ends at carrier X = 112 and the DC jack starts at 126. Keep the nut flats vertical. The PCB reserves X = 112.30–125.20 to Y = 4.20 for the nut, then X = 114.25–123.25 to Y = 5.10 for the thread. Check the actual locknut, washer compression and Ethernet socket.
 2. Install H2 before routing the 4 mm jacket over it. The lead center is 7.90 above the board. A 3 mm screw head leaves 2.90 below the jacket and the lid boss leaves 8.00 above it. Dress the lead toward X = 121.75, then to J13 at X = 131. Keep it clear of U3, Q10/Q11 and D2. Lift the cable before servicing H2.

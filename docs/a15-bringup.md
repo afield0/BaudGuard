@@ -1,17 +1,18 @@
-# BaudGuard A14 assembly and bench checklist
+# BaudGuard A15 assembly and bench checklist
 
 **All physical tests are pending. Use 9 V, 3.33 A regulated, center positive.** Label J1 and the plug. Never apply this adapter to the 5 V A11. Keep the old 12 V adapter away. Record board lot, adapter, cable lengths, loads, ambient temperature and scope captures.
 
 ## Before ordering
 
-- [ ] Print the [fit study](BaudGuard-A14-fit.pdf) and [placement views](../hardware/BaudGuard-placement.pdf) at actual size. Verify the scale bars on the [copper plots](../hardware/BaudGuard-routing.pdf). Check screw access, H2 cable routing, J13 polarity, Pico plug, SIM travel, LCD window and both sides of J16.
-- [ ] For carrier A14.1, dry-fit Walter with both sockets. Test the [extended SIM window](sim-access.md) through a mock case floor. Slide the card both ways without touching solder joints or lifting Walter. Check the opening against the actual holder before modifying the case.
+- [ ] Print the [fit study](BaudGuard-A15-fit.pdf) and [placement views](../hardware/BaudGuard-placement.pdf) at actual size. Verify the scale bars on the [copper plots](../hardware/BaudGuard-routing.pdf). Check screw access, H2 cable routing, J13 polarity, Pico plug, SIM travel, LCD window and both sides of J16.
+- [ ] For carrier A15, dry-fit Walter with both sockets. Test the [extended SIM window](sim-access.md) through a mock case floor. Slide the card both ways without touching solder joints or lifting Walter. Check the opening against the actual holder before modifying the case.
 - [ ] Print the [rear test section and shim](../hardware/panel/README.md). Check the nut recess, 4 mm jacket retention and USB-A molding. Fit both plugs, test socket retention and verify the adapter reaches the Pico with the lid closed. Confirm that the 5 V lead reaches the hub before shortening it.
 - [ ] Review the [input and switch paths](../hardware/README.md#electrical-review) against the actual part drawings and first-pin marks. Confirm copper weight, layer order, mask registration and via tenting. Check current capacity at the jack, fuse, MOSFET pins, switch necks and ground returns.
 - [ ] Confirm F1 is a 1206 0466005.NR, U3 is the standard LM74502 and R71/R72 are 86.6 kΩ and 10 kΩ at 0.1%. Check U20 is the N version. Verify the pin 1 marks on both modules against the manufacturer drawings.
 - [ ] For USB, check U21 C72 lead fit on a coupon. Verify 1.70 mm pitch and 0.94 mm finished holes within Murata’s tolerance, pad annular rings, body clearance to C53 and the OTG lead, and height with the lid closed. Check the standard module with pin 1 open and both 523 Ω resistors fitted. Confirm the parallel 261.5 Ω value before installing U21.
 - [ ] On serial-only builds omit both USB groups from the [parts list](../hardware/BOM.csv), including U21, U15, U16 and C53. Keep R48 and R50. Skip USB load tests and verify the [serial-only behavior](validation.md).
-- [ ] Dry fit the [display](hardware.md#removable-front) and socket on a 1.6 mm mockup. Check the tail thickness, bend, contact side and latch access. Verify LCD 1 → J9.16, LCD 2 → J9.15 and LCD 15/16 → J9.2/1 using an unpowered assembly. Confirm both J9 hold-downs are grounded.
+- [ ] Leave [Y1 and C22/C23](../hardware/README.md#crystal-routing) off during initial tests. If using the crystal, verify its load and startup margin with the chosen parts.
+- [ ] Dry fit the [display](hardware.md#removable-front) and socket on a 1.6 mm mockup. Check the tail thickness, bend, contact side and latch access. With power removed, check that LCD contacts 1–16 reach the same J9 pad numbers. Verify GND on J9.1, SW_5V on J9.2 and backlight polarity on J9.15/16. Confirm both J9 hold-downs are grounded.
 
 ## Qualify the protected input and each buck
 
@@ -23,7 +24,7 @@
 
 ## Check the front panel
 
-- [ ] Before connecting the LCD, scope J9.15 against J9.16. Verify 4.8–5.2 V in operation, including LTE bursts. Confirm U22 at 0x21, U12 at 0x20 and U11 at 0x48. Check the 3.3 V bus, 5 V ports and both ramps. Verify E stays low on reset and Q12 defaults off.
+- [ ] Before connecting the LCD, scope J9.2 against J9.1. Verify 4.8–5.2 V in operation, including LTE bursts. Confirm U22 at 0x21, U12 at 0x20 and U11 at 0x48. Check the 3.3 V bus, 5 V ports and both ramps. Verify E stays low on reset and Q12 defaults off.
 - [ ] Remove power to fit the flex. Follow the [initialization sequence](../hardware/README.md#panel-and-mechanical-fit). Check both rows with a known pattern. Adjust RV1 for readability at the intended viewing angle. Measure the voltage across R92 with continuous backlight and divide by 68 Ω. Expect roughly 15 mA. Keep it below 30 mA at all corners. Exercise dimming and a watchdog restart.
 - [ ] Verify that unplugging the LCD with power removed does not prevent boot. Inject a missing U22 separately and confirm bounded I²C recovery.
 

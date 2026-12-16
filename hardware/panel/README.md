@@ -2,7 +2,7 @@
 
 The USB-A socket takes the cable supplied with the external [Waveshare USB-HUB-4U](https://www.waveshare.com/usb-hub-4u.htm). Only the switched 5 V power cable is captive. The panel holds the socket and relieves tension on both cables. The Pico handles USB data directly.
 
-[Dimensioned drawings, sheet 3](../../docs/BaudGuard-A14-fit.pdf#page=3) · [Carrier and cable route](../../docs/hardware.md#rear-hub-leads) · [Parts and pricing](../BOM.csv)
+[Dimensioned drawings, sheet 3](../../docs/BaudGuard-A15-fit.pdf#page=3) · [Carrier and cable route](../../docs/hardware.md#rear-hub-leads) · [Parts and pricing](../BOM.csv)
 
 ## Print the small section first
 
@@ -24,7 +24,7 @@ The USB socket is held by its molded shoulders. If the molding is tapered, the p
 3. Lower the female USB-A end into the open cradle and slide it toward the outside against the lip. Slip the U-shaped shim down over the boot behind the molding. The backstop takes insertion force. Check that the shim stays captured with the lid fitted and after repeated connections.
 4. Mate the panel and carrier, seat them in the case and fit the screws. Keep the cable clear of the driver until H2 is installed. Lay the round jacket over H2 and clamp the jacket at the gland. A gentle pull should leave the terminal end still. Route the OTG adapter above the DC cable to the Pico. Avoid pinching the cable or loading the Micro-B socket.
 5. Identify the plug contacts by continuity, then strip and terminate the 24 AWG pair at J13. Connect **pin 1 to center (+5 V)** and **pin 2 to sleeve (GND)**. Check for shorts and verify polarity against the original hub supply. Label the lead **5 V HUB ONLY** and J1 **9 V IN**. Keep the 9 V adapter away from the hub.
-6. Check open-circuit voltage and polarity at the loose plug. Power down, connect both hub leads and leave its separate wall supply unplugged. Run the [loaded tests](../../docs/a14-bringup.md) with the final cable and actual consoles. Check for at least 4.75 V at each USB port and keep sustained J13 current below 0.90 A.
+6. Check open-circuit voltage and polarity at the loose plug. Power down, connect both hub leads and leave its separate wall supply unplugged. Run the [loaded tests](../../docs/a15-bringup.md) with the final cable and actual consoles. Check for at least 4.75 V at each USB port and keep sustained J13 current below 0.90 A.
 
 ## Regenerate
 

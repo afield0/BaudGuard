@@ -2,9 +2,9 @@
 
 ## Optional USB controller
 
-The same Walter firmware design covers Rev A14 assemblies with or without USB and Ethernet. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, U12 polling driver, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
+The same Walter firmware design covers Rev A15 assemblies with or without USB and Ethernet. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, U12 polling driver, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
 
-A14 expects both fault inputs high when healthy, even on a serial-only board. Fit R48 and R50 on every assembly. Omit U21, U15 and U16 together on serial-only A14 builds. A10 boards pulled the spare P7 low and would trigger a false hub fault with this monitor.
+A15 expects both fault inputs high when healthy, even on a serial-only board. Fit R48 and R50 on every assembly. Omit U21, U15 and U16 together on serial-only A15 builds. A10 boards pulled the spare P7 low and would trigger a false hub fault with this monitor.
 
 ### Startup and field failures
 
@@ -71,11 +71,11 @@ For an authorized cold restart or a retry after absence, call `bg_usb_request_cy
 
 ## Character LCD
 
-The [panel component](components/panel/include/bg_panel.h) selects [status pages](../docs/rack.md) and tracks health and identification timing. The existing SSD1306 bitmap overlay is for earlier boards only. A14 still needs a two-line renderer, [U22 and ST7066U driver](../hardware/README.md#panel-and-mechanical-fit), health task and authenticated command transport.
+The [panel component](components/panel/include/bg_panel.h) selects [status pages](../docs/rack.md) and tracks health and identification timing. The existing SSD1306 bitmap overlay is for earlier boards only. A15 still needs a two-line renderer, [U22 and ST7066U driver](../hardware/README.md#panel-and-mechanical-fit), health task and authenticated command transport.
 
 1. Zero-initialize `bg_panel_t` at each boot. From one display task, call `bg_panel_view` several times a second with monotonic uptime and the timestamp of the last successful [Walter health check](../docs/watchdog.md#recovery-policy). Use zero until the first check. The display never feeds the watchdog. A stale timestamp stops the icon even if screen refresh continues.
 2. On an authorized, deduplicated **Identify** or **Cancel** request, call `bg_panel_identify` once with the requested state and current uptime. Leave identification state in RAM. A lost connection must not extend the timeout.
-3. Compose two rows of 16 characters. Use custom glyphs for the two run states. On `BG_PANEL_IDENTIFY` show the local ID and use `view.border` to alternate bright and dim PWM on IO5. Restore idle brightness on exit. Keep contrast fixed at RV1. Skip `bg_panel_overlay` on A14.
+3. Compose two rows of 16 characters. Use custom glyphs for the two run states. On `BG_PANEL_IDENTIFY` show the local ID and use `view.border` to alternate bright and dim PWM on IO5. Restore idle brightness on exit. Keep contrast fixed at RV1. Skip `bg_panel_overlay` on A15.
 4. Bound I²C writes and report U22 failures. An ACK confirms only the expander. The write-only LCD provides no readback or flex presence signal. Keep USB control, serial collection and watchdog supervision independent.
 
 ## Gateway scheduling

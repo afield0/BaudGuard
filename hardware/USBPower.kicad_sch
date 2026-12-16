@@ -1,5 +1,5 @@
 (kicad_sch (version 20231120) (generator "eeschema") (uuid 52b65795-9628-5f76-95cf-09bff60f8ea4) (paper "B")
-(title_block (title "Switched power for the Pico and hub") (date "2026-12-15") (rev "A14") (company "BaudGuard   /   LTE serial console") (comment 1 "ENGINEERING REVIEW     /     UNBUILT"))
+(title_block (title "Switched power for the Pico and hub") (date "2026-12-15") (rev "A15") (company "BaudGuard   /   LTE serial console") (comment 1 "ENGINEERING REVIEW     /     UNBUILT"))
 (lib_symbols (symbol "BG:OKR_T3_W12_C"  (pin_names  (offset 1.27))
  (in_bom yes) (on_board yes) (property "Reference" "U" (at 0.0000 6.3500 0) (effects (font (size 1.27 1.27) (bold yes))  )) (property "Value" "OKR_T3_W12_C" (at 0.0000 -6.3500 0) (effects (font (size 1.27 1.27) )  ))
  (symbol "OKR_T3_W12_C_0_1" (rectangle (start -15.2400 24.1300) (end 15.2400 -24.1300) (stroke (width 0.254) (type default)) (fill (type background))))

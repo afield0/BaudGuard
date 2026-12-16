@@ -4,13 +4,13 @@ A cellular console with four RS-232 jacks and an optional USB host for recoverin
 
 ![BaudGuard concept on a 1U shelf with a printed bezel and a separate Waveshare hub](docs/images/baudguard-1u-a9.png)
 
-*The shelf concept above shows the earlier A9 faceplate. Use the A14 panel drawing below for the LCD window.*
+*The shelf concept above shows the earlier A9 faceplate. Use the A15 panel drawing below for the LCD window.*
 
-**Carrier A14.1 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 9 V input face the rear. A USB-A host socket sits above the 9 V jack. The captive 5 V lead for the external Waveshare hub passes through a cable gland between 9 V and ETH. The only front openings are the LCD window and an optional LTE antenna connection. The LCD will show status and help locate the unit in a rack.
+**Carrier A15 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 9 V input face the rear. A USB-A host socket sits above the 9 V jack. The captive 5 V lead for the external Waveshare hub passes through a cable gland between 9 V and ETH. The only front openings are the LCD window and an optional LTE antenna connection. The LCD will show status and help locate the unit in a rack.
 
-[Panel and top view · US Letter at 100%](docs/BaudGuard-A14-fit.pdf) · [PCB layout](#pcb-layout) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf) · [Copper layers](hardware/BaudGuard-routing.pdf)
+[Panel and top view · US Letter at 100%](docs/BaudGuard-A15-fit.pdf) · [PCB layout](#pcb-layout) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf) · [Copper layers](hardware/BaudGuard-routing.pdf)
 
-**A14.1 prototype · pending physical validation.** The 140.5 × 160.5 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and a recess for the LCD and flex. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring and display state. The LCD driver, Ethernet and cloud control still need integration.
+**A15 prototype · pending physical validation.** The 140.5 × 160.5 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and a recess for the LCD and flex. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring and display state. The LCD driver, Ethernet and cloud control still need integration.
 
 [US Letter PDF · 8½ × 11](hardware/BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
 
@@ -22,11 +22,17 @@ The [rear insert](hardware/panel/README.md) holds the USB-A end of the Pico OTG 
 
 The [USB monitor](firmware/README.md) requests shared power, checks the module’s 3.3 V rail and asks the USB application to identify itself over UART0. An empty serial-only unit reports **USB not detected** without raising an alarm. A unit commissioned with USB or previously seen with a working host raises an alert if it disappears. USB faults leave all four AVR consoles and LTE available when those subsystems are healthy.
 
-## SIM access on carrier A14.1
+## Changes in A15
 
-The [SIM window](docs/sim-access.md) extends **6 mm farther under Walter** between the socket rows. The 10 mm wide extension lines up with the underside holder. Its shoulders and tip have 2 mm radii. The A14 circuitry, parts list, connector positions and outside board dimensions are unchanged.
+The optional 32.768 kHz crystal sits beside the AVR oscillator pins. Both [crystal traces](hardware/README.md#crystal-routing) measure **4.78 mm** on top copper with no vias. General signal routes now aim for **0.35 mm** and narrow at tight clearances.
 
-[![Rounded SIM opening between the Walter sockets](docs/images/pcb-a14-sim.png)](docs/images/pcb-a14-sim.png)
+The LCD plugs into [J9 on top of the board](hardware/README.md#panel-and-mechanical-fit). Use **TE 1-84952-6**, with the flex contacts facing down and pin 1 on the left. The A14 socket and reversed pad numbering belong to the previous layout.
+
+### SIM access
+
+The [SIM window](docs/sim-access.md) extends **6 mm farther under Walter** between the socket rows. The 10 mm wide extension lines up with the underside holder. Its shoulders and tip have 2 mm radii. The SIM opening and outer profile carry over from A14.1.
+
+[![Rounded SIM opening between the Walter sockets](docs/images/pcb-a15-sim.png)](docs/images/pcb-a15-sim.png)
 
 ## Changes in A14
 
@@ -36,28 +42,28 @@ The [M8 gland and captive power lead](docs/hardware.md#rear-hub-leads) cost **$4
 
 ### LCD and board outline retained from A13
 
-A [Newhaven NHD-02161Z-FSY-YBW-C](https://newhavendisplay.com/content/specs/NHD-02161Z-FSY-YBW-C.pdf#page=4) mounts directly to the printed front panel. The 16 × 2 transflective LCD and its backlight share one flex cable to J9 underneath the carrier. [U22 and RV1](hardware/README.md#panel-and-mechanical-fit) handle the parallel interface and contrast. Walter controls brightness on IO5.
+A [Newhaven NHD-02161Z-FSY-YBW-C](https://newhavendisplay.com/content/specs/NHD-02161Z-FSY-YBW-C.pdf#page=4) mounts directly to the printed front panel. The 16 × 2 transflective LCD and its backlight share one flex cable to J9 on top of the carrier. [U22 and RV1](hardware/README.md#panel-and-mechanical-fit) handle the parallel interface and contrast. Walter controls brightness on IO5.
 
-The carrier is 6.5 mm shorter at the front. It keeps all four case screws and the rear connectors. The [fit study](docs/BaudGuard-A14-fit.pdf) shows the new window and the flex path. Verify the fold with the display and socket in hand before ordering boards.
+The carrier is 6.5 mm shorter at the front. It keeps all four case screws and the rear connectors. The [fit study](docs/BaudGuard-A15-fit.pdf) shows the new window and the flex path. Verify the fold with the display and socket in hand before ordering boards.
 
 ### Power retained from A12
 
-**Use the [9 V, 3.33 A adapter](https://www.meanwell.com/Upload/PDF/NGE30/NGE30-spec.pdf#page=2) with A12, A13 and A14. Never connect it to a 5 V A11 carrier.** Check the board revision and label the plug and J1. The connectors look alike.
+**Use the [9 V, 3.33 A adapter](https://www.meanwell.com/Upload/PDF/NGE30/NGE30-spec.pdf#page=2) with A12 through A15. Never connect it to a 5 V A11 carrier.** Check the board revision and label the plug and J1. The connectors look alike.
 
 The [protected input](hardware/README.md#power-and-restart) feeds two buck converters. U20 supplies Walter, capture and the watchdog at 5 V. U21 supplies the Pico and Waveshare switches at about 5.11 V. Both converters share the adapter and ground. Test the actual USB ports under load before relying on the extra voltage margin.
 
-[U15](hardware/README.md#shared-usb-power) limits the hub DC lead to about 1 A. U16 separately limits the Pico and upstream VBUS. Walter reads the two fault outputs through P7 and P5. The monitor requests both switches off on a sampled fault and reports `hub_fault`, `vbus_fault` or `hub_vbus_fault`. The [bench checklist](docs/a14-bringup.md) covers current limits, startup, backfeed and fault recovery.
+[U15](hardware/README.md#shared-usb-power) limits the hub DC lead to about 1 A. U16 separately limits the Pico and upstream VBUS. Walter reads the two fault outputs through P7 and P5. The monitor requests both switches off on a sampled fault and reports `hub_fault`, `vbus_fault` or `hub_vbus_fault`. The [bench checklist](docs/a15-bringup.md) covers current limits, startup, backfeed and fault recovery.
 
 ## Prototype budget
 
 | One unit | Estimated USD |
 | --- | ---: |
-| Serial-only electronics including Walter, antenna, LCD and SRAM | $166.26 |
-| Electronics with Pico 2, hub, two switches and cables | $210.81 |
-| Electronics with both USB and Ethernet | $238.05 |
-| Desktop unit with bare PCB, Hammond case and panel hardware, reusing a suitable 9 V, 3.33 A supply | $270.94 |
-| Desktop unit including a new wall adapter | $286.14 |
-| Rack unit including new power supply, 1U shelf and restraints | $341.33 |
+| Serial-only electronics including Walter, antenna, LCD and SRAM | $166.63 |
+| Electronics with Pico 2, hub, two switches and cables | $211.18 |
+| Electronics with both USB and Ethernet | $238.42 |
+| Desktop unit with bare PCB, Hammond case and panel hardware, reusing a suitable 9 V, 3.33 A supply | $271.31 |
+| Desktop unit including a new wall adapter | $286.51 |
+| Rack unit including new power supply, 1U shelf and restraints | $341.70 |
 
 Both desktop and rack totals include USB and Ethernet. The $7.44 USB adapter, gland and power lead replace a $6 cable allowance in A13. The small-batch PCB allowance remains $10. See the [separate prototype pricing comparison](hardware/README.md#board-size-and-prototype-pricing). Subtract $44.55 to omit USB or $27.24 to omit Ethernet. The [cost model](hardware/README.md#one-unit-cost-model) separates supplier prices from allowances.
 
@@ -110,7 +116,7 @@ The AVR handles the four serial ports and their buffers only. Walter drives the 
 
 **Disabled by default.** During an outage, an authorized operator could use the same ETH jack to supply a firewall’s backup WAN with limited IPv4 Internet access over LTE-M. The firewall selects essential traffic. Walter always serves console traffic first and can suspend forwarding entirely. Management access over ETH and gateway mode are mutually exclusive.
 
-This is a [firmware design](docs/recovery.md#emergency-internet-gateway) for the existing A14 Ethernet option. Routing and [console priority under load](docs/validation.md#emergency-gateway-tests) still need implementation and bench verification.
+This is a [firmware design](docs/recovery.md#emergency-internet-gateway) for the existing A15 Ethernet option. Routing and [console priority under load](docs/validation.md#emergency-gateway-tests) still need implementation and bench verification.
 
 Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
 
@@ -118,11 +124,11 @@ Power must survive the failure being diagnosed. Use a UPS-backed supply independ
 
 Viewed from the component side, the rear connectors are at the top and the LCD recess is at the bottom. **Red** shows front copper, **blue** shows back copper, and the dark outlines and labels show the front silkscreen.
 
-[![BaudGuard A14.1 routing with four rear serial ports, Walter SIM opening, Pico 2 sockets and underside LCD socket](docs/images/pcb-a14-layout.png)](docs/images/pcb-a14-layout.png)
+[![BaudGuard A15 routing with four rear serial ports, Walter SIM opening, Pico 2 sockets and top-side LCD socket](docs/images/pcb-a15-layout.png)](docs/images/pcb-a15-layout.png)
 
 The [four-layer PDF](hardware/BaudGuard-routing.pdf) shows each layer separately, including the ground and always-on 3.3 V planes. Open the [KiCad board](hardware/BaudGuard.kicad_pcb) to inspect individual nets.
 
-## Schematics · Rev A14
+## Schematics · Rev A15
 
 Open [BaudGuard.kicad_sch](hardware/BaudGuard.kicad_sch) from the project directory to navigate the hierarchy. All eleven sheets print in landscape. Use the [US Letter PDF](hardware/BaudGuard-Letter.pdf) for 8½ × 11 inch paper or the [full-size ANSI B PDF](hardware/BaudGuard.pdf) for 11 × 17 inch paper. Select actual size in the print dialog. Junction dots mark connected branches. Crossing wires without a dot are separate nets.
 
@@ -190,9 +196,9 @@ Solder the WIZ850io pins directly to J15 and J16 to clear the lid. It uses Walte
 
 ## PCB and enclosure
 
-![A14.1 carrier viewed from the rear, with four console connectors, DC input and USB supply](docs/images/pcb-a14-carrier.png)
+![A15 carrier viewed from the rear, with four console connectors, DC input and USB supply](docs/images/pcb-a15-carrier.png)
 
-The [front silkscreen](docs/images/pcb-a14-top.png) shows the module outlines, component positions and power indicators. The [underside](docs/images/pcb-a14-bottom.png) includes a test-point key. The KiCad preview uses [simplified models](hardware/README.md#pcb-review) for some packages.
+The [front silkscreen](docs/images/pcb-a15-top.png) shows the module outlines, component positions and power indicators. The [underside](docs/images/pcb-a15-bottom.png) includes a test-point key. The KiCad preview uses [simplified models](hardware/README.md#pcb-review) for some packages.
 
 ### Placement and enclosure
 

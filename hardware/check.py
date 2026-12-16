@@ -1,4 +1,4 @@
-"""Check the A14 KiCad design and price sheet. Optionally plot the README images."""
+"""Check the A15 KiCad design and price sheet. Optionally plot the README images."""
 
 import argparse
 import csv
@@ -27,7 +27,7 @@ def check_bom(design):
     parts = {part.get("ref"): part for part in design.findall("components/comp")}
     resistor = "Resistor_SMD:R_0805_2012Metric"
     critical = {
-        "J9": ("1-84953-6", "Connector_FFC-FPC:TE_1-84953-6_1x16-1MP_P1.0mm_Horizontal"),
+        "J9": ("1-84952-6", "Connector_FFC-FPC:TE_1-84952-6_1x16-1MP_P1.0mm_Horizontal"),
         "U22": ("TCA6408APWR", "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"),
         "RV1": ("10k", "Potentiometer_SMD:Potentiometer_Bourns_3314G_Vertical"),
         "Q12": ("BSS138-7-F", "Package_TO_SOT_SMD:SOT-23"),
@@ -172,7 +172,7 @@ def check_connections(design):
 
     for contacts in (
         "U20.2 U21.3 C2.2 C59.2 C60.2 R87.2 R88.2 "
-        "J1.2 U3.2 J3.2 U7.15 U7.29 U7.43 J4.3 J9.16 J9.12 J9.MP Q1.2 "
+        "J1.2 U3.2 J3.2 U7.15 U7.29 U7.43 J4.3 J9.1 J9.5 J9.MP Q1.2 "
         "U22.8 Q12.2 R90.2 R91.2 C61.2 C62.2 RV1.1 "
         "J10.3 J10.8 J10.13 J10.18 J11.3 J11.13 J11.18 J13.2 J14.2 "
         "U9.15 U10.15 U12.1 U12.2 U12.3 U12.8 U13.7 U15.2 U16.2 TP15.1 C53.2 C54.2 C55.2 R86.2 C57.2 C58.2 "
@@ -182,7 +182,7 @@ def check_connections(design):
         "R75.2 R76.2 R77.2 R79.2 C47.2 C48.2 C49.2 C50.2 C51.2 C52.2",
         "U4.3 U1.8 U1.5 U7.14 U7.28 U7.42 U8.8 U9.16 U10.16 J4.1 TP5.1 "
         "U12.16 R45.1 R46.1 R48.1 R50.2 C38.1 C33.1",
-        "J2.8 U1.6 TP1.1", "U1.7 U2.3 TP2.1", "U2.5 U2.6 D3.2 TP3.1 U22.16 U22.2 C62.1 J9.15 RV1.3 R92.1",
+        "J2.8 U1.6 TP1.1", "U1.7 U2.3 TP2.1", "U2.5 U2.6 D3.2 TP3.1 U22.16 U22.2 C62.1 J9.2 RV1.3 R92.1",
         "D3.1 U5.2 J3.1 R4.1 TP4.1 U17.1 C47.1",
         "U5.3 U19.5 R78.1 C52.1 U6.20 U11.8 U22.1 C61.1 R89.1 R94.1 TP6.1 Q2.1 Q3.1 U13.14 R53.1 R54.1 R55.1 R56.1 R70.1 C39.1",
         "U1.2 C8.1 C9.1 JP1.1", "U1.3 C10.1", "U1.1 SW1.1", "U2.4 C12.1",
@@ -202,10 +202,11 @@ def check_connections(design):
         path(contacts)
     # Verify all branches of each shared signal, especially the SWD/UPDI handoff.
     for contacts in (
-        # LCD contacts 1 through 16 meet underside socket pads 16 through 1.
-        "U22.3 R89.2", "U22.13 R94.2", "U22.4 J9.13", "U22.5 R90.1 J9.11",
-        "U22.9 J9.6", "U22.10 J9.5", "U22.11 J9.4", "U22.12 J9.3",
-        "RV1.2 J9.14", "R92.2 J9.2", "Q12.3 J9.1",
+        "U7.34 Y1.1 C22.1", "U7.35 Y1.2 C23.1",
+        # The top-side socket takes a straight tail with the same pin numbers.
+        "U22.3 R89.2", "U22.13 R94.2", "U22.4 J9.4", "U22.5 R90.1 J9.6",
+        "U22.9 J9.11", "U22.10 J9.12", "U22.11 J9.13", "U22.12 J9.14",
+        "RV1.2 J9.3", "R92.2 J9.15", "Q12.3 J9.16",
         "R93.1 Q12.1 R91.1", "J3.13 R93.2",
         "U12.4 R67.1 R69.2", "J11.5 R69.1 Q6.1",
         "U12.6 Q4.1 R51.1", "U12.7 Q5.1 R52.1", "Q5.3 J11.11",
@@ -305,9 +306,9 @@ def check_copper(path):
 
     # Looking down on the board, LCD contact 1 enters the leftmost pad.
     for contact in range(1, 17):
-        pad = pads[f"J9.{17 - contact}"]
-        target = (pcbnew.FromMM(70 + 75.5 + contact), pcbnew.FromMM(30 + 124.1))
-        require(pad.IsOnLayer(pcbnew.B_Cu) and not pad.IsOnLayer(pcbnew.F_Cu) and tuple(pad.GetPosition()) == target,
+        pad = pads[f"J9.{contact}"]
+        target = (pcbnew.FromMM(70 + 75.5 + contact), pcbnew.FromMM(30 + 122.3))
+        require(pad.IsOnLayer(pcbnew.F_Cu) and not pad.IsOnLayer(pcbnew.B_Cu) and tuple(pad.GetPosition()) == target,
                 f"Check mating position of LCD contact {contact}")
 
     # Pin positions relative to the rear left of the carrier, viewed from above.
@@ -345,6 +346,28 @@ def check_copper(path):
         else:
             tracks.append(item)
     print(f"Checked {vias} via drills against {len(openings)} surface pads.")
+
+    # Count routed length, so splitting a trace into segments cannot change the metric.
+    settings = json.loads(path.with_suffix(".kicad_pro").read_text())["net_settings"]
+    default = next(c for c in settings["classes"] if c["name"] == "Default")
+    require(default["track_width"] == 0.35, "Check general signal routing width")
+    supplies = {"GND", "V33_AO", "PICO_3V3"}
+    supplies.update(rule["pattern"] for rule in settings["netclass_patterns"]
+                    if rule["netclass"] in ("DC input", "Main power", "Low voltage"))
+    signals = [t for t in tracks if t.GetNetname() not in supplies]
+    total = sum(t.GetLength() for t in signals)
+    wide = sum(t.GetLength() for t in signals if t.GetWidth() >= pcbnew.FromMM(0.30))
+    print(f"{wide / total:.1%} of {total / 1e6:.1f} mm of signal copper is at least 0.30 mm wide.")
+
+    # Local layout budget including the optional load capacitor branch.
+    for pin in ("U7.34", "U7.35"):
+        net = pads[pin].GetNetCode()
+        legs = [t for t in board.GetTracks() if t.GetNetCode() == net]
+        require(legs and all(not isinstance(t, pcbnew.PCB_VIA) and t.GetLayer() == pcbnew.F_Cu
+                             for t in legs), f"Keep {pin} crystal routing on top without vias")
+        length = sum(t.GetLength() for t in legs) / 1e6
+        require(length <= 6, f"Check {pin} crystal routing length of {length:.3f} mm")
+        print(f"{pin} to Y1 including load branch measures {length:.3f} mm.")
 
     # Check wide main paths separately from short switch pin necks and taps.
     for start, end, width in (("J1.1", "F1.1", 1.6), ("F1.2", "Q10.5", 1.25),
@@ -414,10 +437,7 @@ def check_board(temp):
             and anchor("J14", 90) == (113.21, 143.63), "Check rear-facing Pico 2 and DEBUG")
     require(anchor("J13", 180) == (133.54, 70) and anchor("U15") == (105, 78.5),
             "Check J13 cable direction and hub switch position beside the OTG plug")
-    socket = locations["J9"]
-    require(socket["Side"] == "bottom" and float(socket["Rot"]) == 180
-            and (float(socket["PosX"]), float(socket["PosY"])) == (154, -155.9),
-            "Check LCD flex socket orientation and position")
+    require(anchor("J9") == (84, 124.1), "Check LCD flex socket orientation and position")
     pico_x = (anchor("J10")[0] + anchor("J11")[0]) / 2
     for ref, x, y in (("C49", 176.15, 38.25), ("C50", 176.65, 41.20)):
         cap = locations[ref]
@@ -464,12 +484,20 @@ def check_case(board, temp, pico_x):
                 f"Missing copper keepout for {name}")
 
     for name, extent in {
+        "LCD flex and latch": (75, 131.25, 92.8, 146.99),
+        "Y1 quiet area": (29.05, 40.2, 42.05, 43.8),
+        "Y1 capacitors": (29.1, 38.05, 32.95, 45.95),
         "M8 hub gland": (112.3, 0, 125.2, 5.1),
         "Pico OTG plug and bending space": (109, 15.7, 122.5, 93),
         "Rear hub 5V lead": (116, 15.7, 136, 63),
     }.items():
         zone = next((z for z in zones if f'(name "{name}")' in z), "")
-        require("(footprints not_allowed)" in zone, f"Missing footprint keepout for {name}")
+        if name.startswith("Y1"):
+            require('(layer "B.Cu")' in zone and "(tracks not_allowed)" in zone,
+                    f"Check bottom trace keepout for {name}")
+        else:
+            require('"F.Cu"' in zone and "(footprints not_allowed)" in zone,
+                    f"Missing front footprint keepout for {name}")
         coords = re.findall(r"\(xy ([\d.]+) ([\d.]+)\)", zone.split("(polygon")[-1])
         require(coords, f"Missing boundary for {name}")
         xs, ys = zip(*[(round(float(x) - 70, 3), round(float(y) - 30, 3)) for x, y in coords])
@@ -535,16 +563,31 @@ def plot_layout(temp):
                   "f_silks": "rgb(22,44,67)", "edge_cuts": "rgb(17,34,60)"},
     }
     (colors / "baudguard.json").write_text(json.dumps(theme), encoding="utf-8")
-    pdf = temp / "layout.pdf"
-    subprocess.run(["kicad-cli", "pcb", "export", "pdf", "--mode-single", "--theme", "baudguard",
-                    "-l", "B.Cu,F.Cu,F.Silkscreen,Edge.Cuts", "-o", pdf, "BaudGuard.kicad_pcb"],
-                   check=True, cwd=HERE, env={**os.environ, "KICAD_CONFIG_HOME": str(temp)})
-    # A14 starts at (70, 30) mm. Include a 6 mm margin at 15 pixels per mm.
+
+    def plot(filename, layers):
+        pdf = temp / filename
+        subprocess.run(["kicad-cli", "pcb", "export", "pdf", "--mode-single", "--theme", "baudguard",
+                        "-l", layers, "-o", pdf, "BaudGuard.kicad_pcb"],
+                       check=True, cwd=HERE, env={**os.environ, "KICAD_CONFIG_HOME": str(temp)})
+        return pdf
+
+    pdf = plot("layout.pdf", "B.Cu,F.Cu,F.Silkscreen,Edge.Cuts")
+    # A15 starts at (70, 30) mm. Include a 6 mm margin at 15 pixels per mm.
     run("pdftocairo", "-png", "-singlefile", "-r", "381", "-x", "960", "-y", "360",
-        "-W", "2288", "-H", "2588", pdf, HERE.parent / "docs/images/pcb-a14-layout")
+        "-W", "2288", "-H", "2588", pdf, HERE.parent / "docs/images/pcb-a15-layout")
     # Detail of the SIM extension between J2 and J3, 18 px/mm.
     run("pdftocairo", "-png", "-singlefile", "-r", "457.2", "-x", "1872", "-y", "1710",
-        "-W", "774", "-H", "504", pdf, HERE.parent / "docs/images/pcb-a14-sim")
+        "-W", "774", "-H", "504", pdf, HERE.parent / "docs/images/pcb-a15-sim")
+    # Show the crystal pair and the entire flex approach on the component side.
+    top = plot("details.pdf", "F.Cu,F.Silkscreen,Edge.Cuts")
+    for name, scale, x, y, width, height in (
+        ("crystal", 35, 17, 35, 27, 16),
+        ("lcd", 25, 65, 118, 40, 30),
+    ):
+        run("pdftocairo", "-png", "-singlefile", "-r", str(25.4 * scale),
+            "-x", str((70 + x) * scale), "-y", str((30 + y) * scale),
+            "-W", str(width * scale), "-H", str(height * scale),
+            top, HERE.parent / f"docs/images/pcb-a15-{name}")
 
 
 def main():
@@ -568,7 +611,7 @@ def main():
         check_connections(design)
         check_bom(design)
         check_board(Path(temp))
-        check_paper(HERE.parent / "docs/BaudGuard-A14-fit.pdf", 3, 792, 612)
+        check_paper(HERE.parent / "docs/BaudGuard-A15-fit.pdf", 3, 792, 612)
         if args.render:
             placement = HERE / "BaudGuard-placement.pdf"
             views = []

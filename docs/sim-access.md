@@ -1,8 +1,8 @@
 # Changing the SIM through the base
 
-**Carrier A14.1 extends the SIM opening 6 mm between Walter’s two socket rows.** The extension reaches under the holder so you can grip the card while sliding it parallel to Walter. The larger opening provides room to turn the card after it clears the holder. Access through the closed case still requires a hatch in the base.
+**The SIM opening extends 6 mm between Walter’s socket rows on A14.1 and A15.** The extension reaches under the holder so you can grip the card while sliding it parallel to Walter. The larger opening provides room to turn the card after it clears the holder. Access through the closed case still requires a hatch in the base.
 
-[![A14.1 carrier detail with the rounded extension between J2 and J3](images/pcb-a14-sim.png)](images/pcb-a14-sim.png)
+[![A15 carrier detail with the rounded extension between J2 and J3](images/pcb-a15-sim.png)](images/pcb-a15-sim.png)
 
 ![Carrier opening, proposed base cutout and card travel in plan and side views](images/sim-access.svg)
 
@@ -10,7 +10,7 @@
 
 The [Walter mechanical drawing, Figure 5 and Table 4](https://quickspot.io/datasheet/walter_datasheet.pdf#page=10) places the nano-SIM holder on the underside near the module's antenna end. It is 40.20 mm from the USB-C end and offset 0.50 mm toward the pin 28 row. Use the USB end as Y = 0, with Y increasing toward the antenna. The sketch looks down through the module. Mirror the template as needed when working from the bottom of the case.
 
-[Section 6.2](https://quickspot.io/datasheet/walter_datasheet.pdf#page=11) specifies a push-pull holder. Feed the card from the antenna end toward USB, then pull it toward the antenna end to remove it. With the manufacturer's recommended Würth 61301411821 socket, the module underside sits 11.8 mm above the carrier. Subtract the 1.35 mm holder height for roughly 10.45 mm below it. That figure applies to the recommended socket. The [A14 BOM](../hardware/BOM.csv) budgets Samtec strips, so measure the assembled stack before designing the door.
+[Section 6.2](https://quickspot.io/datasheet/walter_datasheet.pdf#page=11) specifies a push-pull holder. Feed the card from the antenna end toward USB, then pull it toward the antenna end to remove it. With the manufacturer's recommended Würth 61301411821 socket, the module underside sits 11.8 mm above the carrier. Subtract the 1.35 mm holder height for roughly 10.45 mm below it. That figure applies to the recommended socket. The [A15 BOM](../hardware/BOM.csv) budgets Samtec strips, so measure the assembled stack before designing the door.
 
 ## Carrier and base dimensions
 

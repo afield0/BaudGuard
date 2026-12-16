@@ -1,18 +1,18 @@
-# BaudGuard carrier · Rev A14.1
+# BaudGuard carrier · Rev A15
 
 [US Letter PDF · 8½ × 11](BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](BaudGuard.pdf) · [KiCad project](BaudGuard.kicad_pro) · [Priced parts list](BOM.csv)
 
-The A14 electrical design uses four identically wired RS-232 jacks and independently optional Ethernet and USB hardware. The [USB monitor and display state machine](../firmware/README.md) have host tests. The [board](BaudGuard.kicad_pcb) uses four layers with an underside LCD connector. The applications and bench validation are still in progress. All eleven editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. The schematic title blocks retain the A14 electrical revision. The board, placement drawing and layer plots carry the A14.1 mechanical revision. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries plus [BaudGuard.pretty](BaudGuard.pretty) and [fp-lib-table](fp-lib-table). The local RJ45 and barrel-jack variants trim KiCad silkscreen at the rear edge while preserving the original lands. The other local footprints define Hammond mounting holes, the WIZ850io rows and the Murata C72 converter.
+The A15 electrical design uses four identically wired RS-232 jacks and independently optional Ethernet and USB hardware. The [USB monitor and display state machine](../firmware/README.md) have host tests. The [board](BaudGuard.kicad_pcb) uses four layers with a top-side LCD connector. The applications and bench validation are still in progress. All eleven editable sheets use US ANSI B (11 × 17 inches). The US Letter print copy scales each drawing uniformly to about 65% on 8½ × 11 inch paper. Both PDFs use landscape orientation. Print at actual size. Follow wires within each sheet and use the sheet pins on page 1 to trace signals between sheets. Supply and ground symbols connect across the hierarchy. Keep the project, symbol library, library table and child sheets together. The symbols use the project-local BG library and the footprints use the KiCad 9 libraries plus [BaudGuard.pretty](BaudGuard.pretty) and [fp-lib-table](fp-lib-table). The local RJ45 and barrel-jack variants trim KiCad silkscreen at the rear edge while preserving the original lands. The other local footprints define Hammond mounting holes, the WIZ850io rows and the Murata C72 converter.
 
 ## PCB review
 
-**A14.1** extends the [SIM window](../docs/sim-access.md) between J2 and J3. The extension is 10 mm wide and 6 mm deep with R2 transitions. It stays inside the existing Walter copper keepout. The A14 footprints, copper routing, power planes and outer board profile are unchanged.
+**A15** retains the extended [SIM window](../docs/sim-access.md) between J2 and J3. The extension is 10 mm wide and 6 mm deep with R2 transitions. It stays inside the existing Walter copper keepout. The profile is unchanged from A14.1. The crystal, LCD and surrounding routing have changed.
 
-[Editable board](BaudGuard.kicad_pcb) · [Placement print](BaudGuard-placement.pdf) · [Copper layers at 1:1](BaudGuard-routing.pdf) · [Carrier render](../docs/images/pcb-a14-carrier.png)
+[Editable board](BaudGuard.kicad_pcb) · [Placement print](BaudGuard-placement.pdf) · [Copper layers at 1:1](BaudGuard-routing.pdf) · [Carrier render](../docs/images/pcb-a15-carrier.png)
 
 | Component side | Underside |
 | --- | --- |
-| [![Component outlines, module seats and pin markings](../docs/images/pcb-a14-top.png)](../docs/images/pcb-a14-top.png) | [![Back traces and test point legend](../docs/images/pcb-a14-bottom.png)](../docs/images/pcb-a14-bottom.png) |
+| [![Component outlines, module seats and pin markings](../docs/images/pcb-a15-top.png)](../docs/images/pcb-a15-top.png) | [![Back traces and test point legend](../docs/images/pcb-a15-bottom.png)](../docs/images/pcb-a15-bottom.png) |
 
 The 1.6 mm carrier keeps the A12 rear panel and screw coordinates. The copper PDF shows all four layers looking down from the component side. Print at actual size and verify the 25.4 mm bar before checking fit.
 
@@ -23,7 +23,24 @@ The 1.6 mm carrier keeps the A12 rear panel and screw coordinates. The copper PD
 | In2.Cu | V33_AO plane, always on |
 | B.Cu | Signal crossovers, Pico supply feed and W_VIN to Walter |
 
-The layout retains earlier [FreeRouting](https://github.com/freerouting/freerouting/releases/tag/v2.6.0) work outside the reworked power, control and display paths. C49 and C50 sit underneath J16. Keep component placement out of the module and cable lanes. The screw and antenna keepouts also exclude copper. The design uses a 0.20 mm minimum trace, 0.20 mm net-class clearance, 0.50 mm copper-to-edge clearance and 407 through vias.
+The layout retains earlier [FreeRouting](https://github.com/freerouting/freerouting/releases/tag/v2.6.0) work outside the reworked power, control and display paths. C49 and C50 sit underneath J16. Keep component placement out of the module and cable lanes. The screw and antenna keepouts also exclude copper. The design uses a 0.20 mm minimum trace, 0.20 mm net-class clearance, 0.50 mm copper-to-edge clearance and 428 through vias.
+
+The default signal width is 0.35 mm. Measured along the traces, 73% of the signal routing is at least 0.30 mm wide. Routes step down through 0.30 and 0.25 mm where needed. The tightest runs and both oscillator leads use 0.20 mm. Keep the separate minimum widths on the [main power paths](#electrical-review).
+
+| AVR and crystal, front copper | LCD socket and flex approach, front copper |
+| --- | --- |
+| [![Y1 at PF0 and PF1](../docs/images/pcb-a15-crystal.png)](../docs/images/pcb-a15-crystal.png) | [![J9 above the front recess](../docs/images/pcb-a15-lcd.png)](../docs/images/pcb-a15-lcd.png) |
+
+### Crystal routing
+
+Y1 is an optional 32.768 kHz watch crystal. The AVR starts on its internal clock. Leave Y1, C22 and C23 unpopulated for initial bring-up. [Microchip AN2648, section 2](https://onlinedocs.microchip.com/oxy/GUID-E1A9010A-4FFF-4CCD-912A-926ED28D22D6-en-US-8/GUID-A20F2F16-2F48-46BA-94AA-3E17750DFE72.html) recommends minimizing trace length and shielding the oscillator from digital activity. A15 places Y1 next to PF0 and PF1. Ground copper and stitching vias surround the pair, In1.Cu provides the ground reference and B.Cu has trace keepouts under the crystal and load capacitors.
+
+| Pad centers | A14.1 length | A15 length | Signal vias before → after |
+| --- | ---: | ---: | ---: |
+| U7.34 PF0 to Y1.1 | 22.43 mm | 4.78 mm | 1 → 0 |
+| U7.35 PF1 to Y1.2 | 22.65 mm | 4.78 mm | 1 → 0 |
+
+Lengths follow the routed centerlines, excluding via barrels and capacitor branches. Each 0.85 mm branch brings the total to 5.63 mm. The board check sets a local 6 mm budget per net including its branch. If fitting Y1, select the load using crystal specifications and measured stray capacitance. Check startup and frequency across supply and temperature with all interfaces active.
 
 ### Routing changes
 
@@ -35,7 +52,7 @@ J1, F1 and Q10/Q11 carry the full input current on F.Cu. VIN_PROT splits to U20 
 
 The front carries component outlines, pin 1 and polarity marks. Use the placement PDF to identify parts where silk space is tight, especially R71 and R72. The back carries the TP1–TP15 key. Page two of the placement PDF shows the underside. The carrier render omits Walter, Pico 2 and WIZ850io. It uses the RJHSE538X family model for J5–J8 and approximate bodies for J1, J9, J13, RV1, F1, U1, U3, U6, U20, U21, C53 and C54. Use part drawings for panel cuts and height checks.
 
-**Before ordering** follow the [assembly checklist](../docs/a14-bringup.md) and check the board against the actual case and modules, especially S4 screw access, the Pico plug, J13 cable bend, Walter underside clearance, SIM travel and the J9 flex fold. Review the input MOSFETs, high-current widths, return paths around the opening and decoupling loops. Confirm the stackup, via tenting and clearances with the fabricator. The long control and I²C routes and the SPI paths need timing checks. Bench-test the loaded rails, temperature rise, RF performance and recovery paths before field use.
+**Before ordering** follow the [assembly checklist](../docs/a15-bringup.md) and check the board against the actual case and modules, especially S4 screw access, the Pico plug, J13 cable bend, Walter underside clearance, SIM travel and the J9 flex fold. Review the input MOSFETs, high-current widths, return paths around the opening and decoupling loops. Confirm the stackup, via tenting and clearances with the fabricator. The long control and I²C routes and the SPI paths need timing checks. Bench-test the loaded rails, temperature rise, RF performance and recovery paths before field use.
 
 ## One-unit cost model
 
@@ -43,20 +60,20 @@ USD planning snapshot, 15 December 2026. The [CSV](BOM.csv) includes order codes
 
 | Add in order | Increment | Running total |
 | --- | ---: | ---: |
-| Carrier with sockets, input protection and system buck | $74.83 | $74.83 |
-| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $151.83 |
-| [LTE antenna](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $159.50 |
-| Newhaven LCD with integral flex, completing serial-only electronics | $6.76 | **$166.26** |
-| [USB buck and both switched branches](#shared-usb-power), including trim, passives and D24 | $14.22 | $180.48 |
-| [Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/) and three header strips | $5.90 | $186.38 |
-| [USB-HUB-4U](https://www.waveshare.com/usb-hub-4u.htm) with supplied A-to-B cable | $16.99 | $203.37 |
-| [Rear USB-A adapter, 5 V lead and gland](panel/README.md) | $7.44 | **$210.81** |
-| Ethernet supply, buffers, reset and passives | $2.72 | $213.53 |
-| [WIZ850io](https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619) | $24.52 | **$238.05** |
-| Bare PCB allowance in a small batch | $10.00 | $248.05 |
-| [1598BBBK](https://www.newark.com/hammond/1598bbbk/case-black-36x154x179mm/dp/24B7989), fasteners and panel materials | $22.89 | $270.94 |
-| [MEAN WELL NGE30U09-P1J US wall adapter](https://www.meanwell.com/Upload/PDF/NGE30/NGE30-spec.pdf#page=2) | $15.20 | **$286.14** |
-| Optional no-lip 1U shelf, restraints and bezel materials | $55.19 | **$341.33** |
+| Carrier with sockets, input protection and system buck | $75.20 | $75.20 |
+| [Walter SoM](https://www.crowdsupply.com/dptechnics/walter/) | $77.00 | $152.20 |
+| [LTE antenna](https://www.digikey.com/en/products/detail/taoglas-limited/fxub63-07-0150c/4965532) | $7.67 | $159.87 |
+| Newhaven LCD with integral flex, completing serial-only electronics | $6.76 | **$166.63** |
+| [USB buck and both switched branches](#shared-usb-power), including trim, passives and D24 | $14.22 | $180.85 |
+| [Pico 2](https://www.raspberrypi.com/products/raspberry-pi-pico-2/) and three header strips | $5.90 | $186.75 |
+| [USB-HUB-4U](https://www.waveshare.com/usb-hub-4u.htm) with supplied A-to-B cable | $16.99 | $203.74 |
+| [Rear USB-A adapter, 5 V lead and gland](panel/README.md) | $7.44 | **$211.18** |
+| Ethernet supply, buffers, reset and passives | $2.72 | $213.90 |
+| [WIZ850io](https://www.digikey.com/en/products/detail/wiznet/WIZ850IO/8789619) | $24.52 | **$238.42** |
+| Bare PCB allowance in a small batch | $10.00 | $248.42 |
+| [1598BBBK](https://www.newark.com/hammond/1598bbbk/case-black-36x154x179mm/dp/24B7989), fasteners and panel materials | $22.89 | $271.31 |
+| [MEAN WELL NGE30U09-P1J US wall adapter](https://www.meanwell.com/Upload/PDF/NGE30/NGE30-spec.pdf#page=2) | $15.20 | **$286.51** |
+| Optional no-lip 1U shelf, restraints and bezel materials | $55.19 | **$341.70** |
 
 These estimates exclude shipping, tax, assembly, test, SIM service and certification. Fit the carrier group including both fault pull-ups and the sockets on every build. For serial-only units omit both USB groups. For USB consoles fit the USB hardware group in full along with the Pico, hub and cables. Q10/Q11 use a planning allowance pending a small-quantity quote.
 
@@ -149,7 +166,7 @@ Both U6 buffer groups default disabled. Initialize SPI mode and deassert select 
 
 ### Capture and consoles
 
-Use the [AVR DA PORTMUX tables](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR128DA28-32-48-64-Data-Sheet-40002183C.pdf#page=153). SPI0 is a client on PA4–PA7. SPI1 ALT1 uses PC4–PC7 for [23AA04M SRAM](https://www.microchip.com/en-us/product/23aa04m). Operate it in ordinary SPI mode and use PC7 as GPIO select. The initial clock is internal. Leave PF0 and PF1 available for an optional crystal.
+Use the [AVR DA PORTMUX tables](https://ww1.microchip.com/downloads/en/DeviceDoc/AVR128DA28-32-48-64-Data-Sheet-40002183C.pdf#page=153). SPI0 is a client on PA4–PA7. SPI1 ALT1 uses PC4–PC7 for [23AA04M SRAM](https://www.microchip.com/en-us/product/23aa04m). Operate it in ordinary SPI mode and use PC7 as GPIO select. Reserve PF0 and PF1 for the [optional 32.768 kHz crystal](#crystal-routing).
 
 | Port | TX and RX | USART route | RS-232 pair | Jack |
 | --- | --- | --- | --- | --- |
@@ -239,27 +256,27 @@ The [1 A design row](https://www.ti.com/lit/ds/symlink/tps2553.pdf#page=21) cove
 
 C59 and C60 sit at U21. Review effective capacitance under bias. Murata lists 200 µF for 1–15 mΩ ESR and 1,000 µF above 15 mΩ. The nominal unswitched bank is about 180 µF including C53, C60, C42 and C44. Check tolerance, ESR and the additional switched capacitance during enable.
 
-C53 provides bulk on the U21 output. C42/C55 bypass U15, C54 is on HUB_DC and C46 is on PICO_5V. Check startup with both outputs charging at once. A low fault pin can indicate sustained overload, excessive temperature or reverse voltage. The switch limits current in hardware independently of Walter. The [Walter monitor](../firmware/README.md#startup-and-field-failures) latches each fault **it samples** over I²C. Polling can miss a short pulse. With UART isolated and SWD disabled, clear P4 on either fault. Save the cause before a service reset. R62 and R74 bleed the two switched rails. Check that TP10 and TP12 discharge with powered equipment attached while TP9 stays live. Follow the [bench checklist](../docs/a14-bringup.md) before relying on the two-second dwell.
+C53 provides bulk on the U21 output. C42/C55 bypass U15, C54 is on HUB_DC and C46 is on PICO_5V. Check startup with both outputs charging at once. A low fault pin can indicate sustained overload, excessive temperature or reverse voltage. The switch limits current in hardware independently of Walter. The [Walter monitor](../firmware/README.md#startup-and-field-failures) latches each fault **it samples** over I²C. Polling can miss a short pulse. With UART isolated and SWD disabled, clear P4 on either fault. Save the cause before a service reset. R62 and R74 bleed the two switched rails. Check that TP10 and TP12 discharge with powered equipment attached while TP9 stays live. Follow the [bench checklist](../docs/a15-bringup.md) before relying on the two-second dwell.
 
 ### Panel and mechanical fit
 
-The [Newhaven NHD-02161Z-FSY-YBW-C](https://newhavendisplay.com/content/specs/NHD-02161Z-FSY-YBW-C.pdf#page=4) has a 5 V ST7066U parallel interface. J9 is a [TE 1-84953-6](https://www.te.com/en/product-1-84953-6.html) horizontal 16-way, 1 mm pitch, top-contact ZIF on the **underside**. Fold the integral flex under the carrier without twisting. Its exposed contacts face the case floor. Looking down through the PCB from the component side, LCD contact 1 is on the left and mates with socket pad 16. The schematic pin names include the LCD contact number. KiCad pad numbers follow TE.
+The [Newhaven NHD-02161Z-FSY-YBW-C](https://newhavendisplay.com/content/specs/NHD-02161Z-FSY-YBW-C.pdf#page=4) has a 5 V ST7066U parallel interface. J9 is a [TE 1-84952-6](https://www.te.com/en/product-1-84952-6.html) horizontal 16-way, 1 mm pitch, bottom-contact ZIF on the **top side**. Feed the integral flex straight from the front, exposed pads toward the PCB and stiffener up. Looking down with the rear jacks at the top, pin 1 is on the left. The LCD and J9 use the same numbering. The A14 top-contact part is incompatible with this assembly.
 
 | LCD contact | J9 pad | Signal and destination |
 | --- | --- | --- |
-| 1, 2, 3 | 16, 15, 14 | GND, SW_5V and VO from 10 kΩ RV1 |
-| 4, 5, 6 | 13, 12, 11 | RS at P0, R/W grounded, E at P1 with R90 pull-down |
-| 7–10 | 10–7 | DB0–DB3 open for four-bit writes |
-| 11–14 | 6–3 | DB4–DB7 in order from P4–P7 |
-| 15, 16 | 2, 1 | LED anode through 68 Ω R92 and cathode to Q12 drain |
+| 1, 2, 3 | 1, 2, 3 | GND, SW_5V and VO from 10 kΩ RV1 |
+| 4, 5, 6 | 4, 5, 6 | RS at P0, R/W grounded, E at P1 with R90 pull-down |
+| 7–10 | 7–10 | DB0–DB3 open for four-bit writes |
+| 11–14 | 11–14 | DB4–DB7 in order from P4–P7 |
+| 15, 16 | 15, 16 | LED anode through 68 Ω R92 and cathode to Q12 drain |
 
 [U22](https://www.ti.com/lit/ds/symlink/tca6408a.pdf) uses V33_SW for VCCI and SW_5V for VCCP. ADDR tied to VCCP selects 0x21. C61 and C62 bypass the two supplies. R89 and R94 pull RESET and INT high on the 3.3 V side. The [TMP75B](https://www.ti.com/lit/ds/symlink/tmp75b.pdf) uses 0x48. Leave U12 at 0x20.
 
-Take LCD power after U2 and before D3 so the watchdog cycles it with Walter. Verify **4.8–5.2 V at J9** under load. Set RV1 for about 0.5 V on VO at room temperature and adjust by eye. With a 4 V LED drop, 5 V supply and negligible switch drop, R92 sets about 15 mA during each on period. Check current on the bench. R91 keeps Q12 off at reset. IO5 drives the gate via R93. Include the backlight in the system rail budget.
+Take LCD power after U2 and before D3 so the watchdog cycles it with Walter. Verify **4.8–5.2 V at J9.2 relative to J9.1** under load. Set RV1 for about 0.5 V on VO at room temperature and adjust by eye. With a 4 V LED drop, 5 V supply and negligible switch drop, R92 sets about 15 mA during each on period. Check current on the bench. R91 keeps Q12 off at reset. IO5 drives the gate via R93. Include the backlight in the system rail budget.
 
 For first light hold IO5 low. Write 0x00 to U22 output register 0x01 before setting configuration register 0x03 to 0x00. Leave unused P2 and P3 low. Follow the ST7066U power-up delays and four-bit entry sequence. Pulse E high then low for each nibble, high nibble first. Allow the full instruction times, especially for clear and home. The grounded R/W prevents busy-flag reads. See the [panel firmware plan](../firmware/README.md#character-lcd).
 
-Check the [panel drawing](../docs/BaudGuard-A14-fit.pdf), [placement print](BaudGuard-placement.pdf) and [cradle and flex clearances](../docs/hardware.md#removable-front) before cutting the replaceable panels. Secure the hub beside the case and route the [captive DC cable over H2](../docs/hardware.md#rear-hub-leads) after installing the screw. Check USB-A clearance above J1 with both plugs fitted. SW1 and all six power indicators stay inside.
+Check the [panel drawing](../docs/BaudGuard-A15-fit.pdf), [placement print](BaudGuard-placement.pdf) and [cradle and flex clearances](../docs/hardware.md#removable-front) before cutting the replaceable panels. Secure the hub beside the case and route the [captive DC cable over H2](../docs/hardware.md#rear-hub-leads) after installing the screw. Check USB-A clearance above J1 with both plugs fitted. SW1 and all six power indicators stay inside.
 
 ## Check and render
 
