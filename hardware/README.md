@@ -25,7 +25,9 @@ The 1.6 mm carrier keeps the A12 rear panel and screw coordinates. The copper PD
 
 The layout retains earlier [FreeRouting](https://github.com/freerouting/freerouting/releases/tag/v2.6.0) work outside the reworked power, control and display paths. C49 and C50 sit underneath J16. Keep component placement out of the module and cable lanes. The screw and antenna keepouts also exclude copper. The design uses a 0.20 mm minimum trace, 0.20 mm net-class clearance, 0.50 mm copper-to-edge clearance and 428 through vias.
 
-The default signal width is 0.35 mm. Measured along the traces, 73% of the signal routing is at least 0.30 mm wide. Routes step down through 0.30 and 0.25 mm where needed. The tightest runs and both oscillator leads use 0.20 mm. Keep the separate minimum widths on the [main power paths](#electrical-review).
+The default signal width is **0.35 mm**. The board uses that width for 96.8% of routed signal length. The remaining signals use 0.30, 0.25 or 0.20 mm in tight spaces and 0.20 mm for the crystal pair. For example, the gap between adjacent U18 pads is 0.67 mm. Allowing 0.20 mm clearance on each side leaves 0.27 mm for the trace, so the MOSI route through that gap uses 0.25 mm.
+
+The RV1 and U22 area has room for full-width routing on both layers. [check.py](check.py) checks for narrow traces in X 68–104 mm, Y 133–147 mm from the rear left corner. It reports the signal length distribution and counts shared endpoints where same-layer signal traces change width. The [main power paths](#electrical-review) have separate minimum widths.
 
 | AVR and crystal, front copper | LCD socket and flex approach, front copper |
 | --- | --- |

@@ -356,8 +356,24 @@ def check_copper(path):
                     if rule["netclass"] in ("DC input", "Main power", "Low voltage"))
     signals = [t for t in tracks if t.GetNetname() not in supplies]
     total = sum(t.GetLength() for t in signals)
-    wide = sum(t.GetLength() for t in signals if t.GetWidth() >= pcbnew.FromMM(0.30))
-    print(f"{wide / total:.1%} of {total / 1e6:.1f} mm of signal copper is at least 0.30 mm wide.")
+    nominal = pcbnew.FromMM(default["track_width"])
+    wide = sum(t.GetLength() for t in signals if t.GetWidth() >= nominal)
+    junctions = {}
+    for track in signals:
+        for end in (track.GetStart(), track.GetEnd()):
+            key = (track.GetNetCode(), track.GetLayer(), tuple(end))
+            junctions.setdefault(key, set()).add(track.GetWidth())
+    changes = sum(len(widths) > 1 for widths in junctions.values())
+    print(f"{wide / total:.1%} of {total / 1e6:.1f} mm of signal copper is at least 0.35 mm wide.")
+    print(f"{changes} same-layer signal junctions change width.")
+
+    # A15 has room for full-width routing around RV1 and U22 on both sides.
+    # Measure from the carrier's rear left corner, as in the placement checks.
+    panel = pcbnew.BOX2I(pcbnew.VECTOR2I_MM(70 + 68, 30 + 133), pcbnew.VECTOR2I_MM(36, 14))
+    for track in tracks:
+        if panel.Intersects(track.GetStart(), track.GetEnd()):
+            require(track.GetWidth() >= nominal,
+                    f"Check narrow {track.GetNetname()} trace near RV1 or U22")
 
     # Local layout budget including the optional load capacitor branch.
     for pin in ("U7.34", "U7.35"):
