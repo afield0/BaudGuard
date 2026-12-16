@@ -2,7 +2,7 @@
   (setup (textsize 1.8 1.8) (linewidth 0.16) (textlinewidth 0.24)
     (left_margin 12) (right_margin 12) (top_margin 12) (bottom_margin 12))
   (tbtext "BAUDGUARD" (pos 1 6 ltcorner) (font bold (size 3.4 3.4)))
-  (tbtext "A14    /    CARRIER" (pos 1 14 ltcorner))
+  (tbtext "A14.1    /    CARRIER" (pos 1 14 ltcorner))
   (line (start 1 21 ltcorner) (end 45 21 ltcorner) (linewidth 0.42))
   (tbtext "${PCB_LAYER}" (pos 1 33 ltcorner) (font bold (size 2.6 2.6)))
   (tbtext "${PCB_FUNCTION}" (pos 1 41 ltcorner))

@@ -58,13 +58,13 @@ The enclosure is the **[Hammond 1598BBBK](https://www.hammfg.com/electronics/sma
 
 Print all three US Letter sheets at 100%. Sheet 3 includes enlarged details. Compare the 50 mm scale with a ruler. Look down at the component side with the cable jacks at the top. All dimensions are in mm. Use the rear left PCB corner as (0, 0), corresponding to (70, 30) in KiCad. X runs right and Y runs toward the front.
 
-| Feature | A14 nominal geometry |
+| Feature | A14.1 nominal geometry |
 | --- | --- |
 | Shell | 154.50 wide × 179 deep × 35 high. Internal space 145.21 × 168.80 × 30 |
 | Carrier | 140.50 × 160.50 × 1.60, centered across the 141.05 maximum width. Leave 0.90 at the rear and 7.40 at the front, measured to the inner panel faces |
 | H1–H4 | Four Ø3.51 non-plated holes. X = 23.05 and 117.45, Y = 11.18 and 155.82. Fit four #6 × 1/4 inch PCB screws of the 1598ATS100 type, sold separately |
 | Shell screw reliefs | 13 wide U-slots centered at Y = 83.50, with R6.50 ends centered at X = 4.495 and 136.005. Nominal radial gap to Ø11.69 posts is 0.655 |
-| Walter opening | X = 41.50–69.50, Y = 84–116, R2. [SIM travel and optional base hatch](sim-access.md) |
+| Walter opening | Main opening X = 41.50–69.50, Y = 84–116. Extension X = 51–61, Y = 78–84. R2 shoulders meet the main cut at X = 49 and 63. [SIM travel and optional base hatch](sim-access.md) |
 | LCD recess | X = 56–112, Y = 147–160.50, R2 inside corners. Up to 20.90 depth from the inner front panel at the center |
 
 The profile and SIM window are part of Edge.Cuts. The board has rule areas around the screws, Walter antenna, modules and hub cable paths. The Ø8 boss circles mark the **underside** supports. Check the top screw heads and driver access with J8 and Ethernet fitted. S4 is the tightest fit. Its nominal body stops 4.695 from H1's axis. Check molded ribs, guide slots and the top bosses in a real case before ordering the [routed prototype](../hardware/README.md#pcb-review).

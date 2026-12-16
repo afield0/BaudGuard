@@ -6,11 +6,11 @@ A cellular console with four RS-232 jacks and an optional USB host for recoverin
 
 *The shelf concept above shows the earlier A9 faceplate. Use the A14 panel drawing below for the LCD window.*
 
-**Rev A14 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 9 V input face the rear. A USB-A host socket sits above the 9 V jack. The captive 5 V lead for the external Waveshare hub passes through a cable gland between 9 V and ETH. The only front openings are the LCD window and an optional LTE antenna connection. The LCD will show status and help locate the unit in a rack.
+**Carrier A14.1 · December 2026.** The carrier is designed for the black **[Hammond 1598BBBK](https://www.hammfg.com/electronics/small-case/plastic/1598)**. Four serial jacks, optional Ethernet and 9 V input face the rear. A USB-A host socket sits above the 9 V jack. The captive 5 V lead for the external Waveshare hub passes through a cable gland between 9 V and ETH. The only front openings are the LCD window and an optional LTE antenna connection. The LCD will show status and help locate the unit in a rack.
 
 [Panel and top view · US Letter at 100%](docs/BaudGuard-A14-fit.pdf) · [PCB layout](#pcb-layout) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf) · [Copper layers](hardware/BaudGuard-routing.pdf)
 
-**A14 prototype · pending physical validation.** The 140.5 × 160.5 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and a recess for the LCD and flex. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring and display state. The LCD driver, Ethernet and cloud control still need integration.
+**A14.1 prototype · pending physical validation.** The 140.5 × 160.5 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and a recess for the LCD and flex. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring and display state. The LCD driver, Ethernet and cloud control still need integration.
 
 [US Letter PDF · 8½ × 11](hardware/BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
 
@@ -22,6 +22,12 @@ The [rear insert](hardware/panel/README.md) holds the USB-A end of the Pico OTG 
 
 The [USB monitor](firmware/README.md) requests shared power, checks the module’s 3.3 V rail and asks the USB application to identify itself over UART0. An empty serial-only unit reports **USB not detected** without raising an alarm. A unit commissioned with USB or previously seen with a working host raises an alert if it disappears. USB faults leave all four AVR consoles and LTE available when those subsystems are healthy.
 
+## SIM access on carrier A14.1
+
+The [SIM window](docs/sim-access.md) extends **6 mm farther under Walter** between the socket rows. The 10 mm wide extension lines up with the underside holder. Its shoulders and tip have 2 mm radii. The A14 circuitry, parts list, connector positions and outside board dimensions are unchanged.
+
+[![Rounded SIM opening between the Walter sockets](docs/images/pcb-a14-sim.png)](docs/images/pcb-a14-sim.png)
+
 ## Changes in A14
 
 The [M8 gland and captive power lead](docs/hardware.md#rear-hub-leads) cost **$4.94** together. The USB connection stays removable at the rear. A printed cradle captures a $2.50 OTG adapter. The PCB reserves clearance for the gland without moving any parts or rerouting copper.
@@ -32,7 +38,7 @@ The [M8 gland and captive power lead](docs/hardware.md#rear-hub-leads) cost **$4
 
 A [Newhaven NHD-02161Z-FSY-YBW-C](https://newhavendisplay.com/content/specs/NHD-02161Z-FSY-YBW-C.pdf#page=4) mounts directly to the printed front panel. The 16 × 2 transflective LCD and its backlight share one flex cable to J9 underneath the carrier. [U22 and RV1](hardware/README.md#panel-and-mechanical-fit) handle the parallel interface and contrast. Walter controls brightness on IO5.
 
-The carrier is 6.5 mm shorter at the front. It keeps all four case screws, the rear connectors and the SIM opening. The [fit study](docs/BaudGuard-A14-fit.pdf) shows the new window and the flex path. Verify the fold with the display and socket in hand before ordering boards.
+The carrier is 6.5 mm shorter at the front. It keeps all four case screws and the rear connectors. The [fit study](docs/BaudGuard-A14-fit.pdf) shows the new window and the flex path. Verify the fold with the display and socket in hand before ordering boards.
 
 ### Power retained from A12
 
@@ -112,7 +118,7 @@ Power must survive the failure being diagnosed. Use a UPS-backed supply independ
 
 Viewed from the component side, the rear connectors are at the top and the LCD recess is at the bottom. **Red** shows front copper, **blue** shows back copper, and the dark outlines and labels show the front silkscreen.
 
-[![BaudGuard A14 routing with four rear serial ports, Walter SIM opening, Pico 2 sockets and underside LCD socket](docs/images/pcb-a14-layout.png)](docs/images/pcb-a14-layout.png)
+[![BaudGuard A14.1 routing with four rear serial ports, Walter SIM opening, Pico 2 sockets and underside LCD socket](docs/images/pcb-a14-layout.png)](docs/images/pcb-a14-layout.png)
 
 The [four-layer PDF](hardware/BaudGuard-routing.pdf) shows each layer separately, including the ground and always-on 3.3 V planes. Open the [KiCad board](hardware/BaudGuard.kicad_pcb) to inspect individual nets.
 
@@ -130,7 +136,7 @@ U20 supplies the system at 5 V. The watchdog cycles Walter while the AVR and ser
 
 ### 03 · [Walter sockets](hardware/Walter.kicad_sch)
 
-Two 14-pin sockets carry the removable module. The second row runs from Walter pin 28 down to 15. The [bottom hatch study](docs/sim-access.md) shows a proposed routed window for changing the underside nano-SIM with Walter installed.
+Two 14-pin sockets carry the removable module. The second row runs from Walter pin 28 down to 15. The [bottom hatch study](docs/sim-access.md) shows the carrier opening and optional case cutout for changing the underside nano-SIM with Walter installed.
 
 ![Walter sockets schematic](docs/images/sheet-3.png)
 
@@ -184,7 +190,7 @@ Solder the WIZ850io pins directly to J15 and J16 to clear the lid. It uses Walte
 
 ## PCB and enclosure
 
-![A14 carrier viewed from the rear, with four console connectors, DC input and USB supply](docs/images/pcb-a14-carrier.png)
+![A14.1 carrier viewed from the rear, with four console connectors, DC input and USB supply](docs/images/pcb-a14-carrier.png)
 
 The [front silkscreen](docs/images/pcb-a14-top.png) shows the module outlines, component positions and power indicators. The [underside](docs/images/pcb-a14-bottom.png) includes a test-point key. The KiCad preview uses [simplified models](hardware/README.md#pcb-review) for some packages.
 

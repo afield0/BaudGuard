@@ -5,6 +5,7 @@
 ## Before ordering
 
 - [ ] Print the [fit study](BaudGuard-A14-fit.pdf) and [placement views](../hardware/BaudGuard-placement.pdf) at actual size. Verify the scale bars on the [copper plots](../hardware/BaudGuard-routing.pdf). Check screw access, H2 cable routing, J13 polarity, Pico plug, SIM travel, LCD window and both sides of J16.
+- [ ] For carrier A14.1, dry-fit Walter with both sockets. Test the [extended SIM window](sim-access.md) through a mock case floor. Slide the card both ways without touching solder joints or lifting Walter. Check the opening against the actual holder before modifying the case.
 - [ ] Print the [rear test section and shim](../hardware/panel/README.md). Check the nut recess, 4 mm jacket retention and USB-A molding. Fit both plugs, test socket retention and verify the adapter reaches the Pico with the lid closed. Confirm that the 5 V lead reaches the hub before shortening it.
 - [ ] Review the [input and switch paths](../hardware/README.md#electrical-review) against the actual part drawings and first-pin marks. Confirm copper weight, layer order, mask registration and via tenting. Check current capacity at the jack, fuse, MOSFET pins, switch necks and ground returns.
 - [ ] Confirm F1 is a 1206 0466005.NR, U3 is the standard LM74502 and R71/R72 are 86.6 kΩ and 10 kΩ at 0.1%. Check U20 is the N version. Verify the pin 1 marks on both modules against the manufacturer drawings.

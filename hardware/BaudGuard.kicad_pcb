@@ -9,7 +9,7 @@
 	(paper "A")
 	(title_block
 		(date "2026-12-15")
-		(rev "A14")
+		(rev "A14.1")
 	)
 	(layers
 		(0 "F.Cu" signal)
@@ -63859,13 +63859,97 @@
 	)
 	(gr_line
 		(start 113.5 114)
-		(end 137.5 114)
+		(end 119 114)
 		(stroke
 			(width 0.1)
 			(type default)
 		)
 		(layer "Edge.Cuts")
 		(uuid "6455c312-d97c-42d4-9f28-9e4782e0a466")
+	)
+	(gr_arc
+		(start 119 114)
+		(mid 120.414214 113.414214)
+		(end 121 112)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "84c2a8cb-55ae-4d0a-8387-3bcb421d9192")
+	)
+	(gr_line
+		(start 121 112)
+		(end 121 110)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "020b38ac-7cb1-4535-96d7-4eec8dab23d1")
+	)
+	(gr_arc
+		(start 121 110)
+		(mid 121.585786 108.585786)
+		(end 123 108)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "62876fe3-c20c-4fe1-b38a-813d063b3ae9")
+	)
+	(gr_line
+		(start 123 108)
+		(end 129 108)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "1faa1263-33b0-4792-b9ae-404023a95e62")
+	)
+	(gr_arc
+		(start 129 108)
+		(mid 130.414214 108.585786)
+		(end 131 110)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "df95763f-49e9-4c40-bbfd-836f44d687ca")
+	)
+	(gr_line
+		(start 131 110)
+		(end 131 112)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "2ce23cc1-c3c6-46fe-9fca-dff77927a306")
+	)
+	(gr_arc
+		(start 131 112)
+		(mid 131.585786 113.414214)
+		(end 133 114)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "e5b08ab0-8678-406b-9c38-903469bedde5")
+	)
+	(gr_line
+		(start 133 114)
+		(end 137.5 114)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(layer "Edge.Cuts")
+		(uuid "8dcdb438-d226-44b0-a94f-83abc6c3e9d3")
 	)
 	(gr_line
 		(start 70 190.5)
@@ -64191,7 +64275,7 @@
 		)
 	)
 	(gr_text "SIM ACCESS"
-		(at 125.5 111.2 0)
+		(at 125.5 106 0)
 		(layer "F.SilkS")
 		(uuid "208f4014-da61-4c46-a520-a5656a6e41e9")
 		(effects
@@ -64312,13 +64396,13 @@
 		)
 	)
 	(gr_text "RF   KEEP CLEAR"
-		(at 125.5 106 0)
+		(at 125.5 103.65 0)
 		(layer "F.SilkS")
 		(uuid "55b9614a-1c2c-469c-9901-e81c3015a8c4")
 		(effects
 			(font
-				(size 1.1 1.1)
-				(thickness 0.176)
+				(size 1 1)
+				(thickness 0.16)
 			)
 		)
 	)
@@ -64498,7 +64582,7 @@
 			)
 		)
 	)
-	(gr_text "REV A14   /   PROTOTYPE"
+	(gr_text "REV A14.1   /   PROTOTYPE"
 		(at 111 187.3 0)
 		(layer "F.SilkS")
 		(uuid "f8463f2b-123e-407b-a8d5-2bf3578e8cff")
@@ -64762,7 +64846,7 @@
 		)
 	)
 	(gr_text "SIM"
-		(at 125.5 110 0)
+		(at 126 106 0)
 		(layer "B.SilkS")
 		(uuid "67210f42-c9e1-48bb-8f42-6bce359e5ec4")
 		(effects
@@ -65139,6 +65223,17 @@
 			)
 		)
 	)
+	(gr_text "10 x 6   R2"
+		(at 126 116 0)
+		(layer "Dwgs.User")
+		(uuid "b5153865-7edf-48a2-ba33-10221659a4db")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
 	(gr_text "WALTER"
 		(at 125.5 88 0)
 		(layer "Dwgs.User")
@@ -65238,7 +65333,7 @@
 			)
 		)
 	)
-	(gr_text "BAUDGUARD   /   A14   /   HAMMOND 1598BBBK   /   140.5 x 160.5 mm"
+	(gr_text "BAUDGUARD   /   A14.1   /   HAMMOND 1598BBBK   /   140.5 x 160.5 mm"
 		(at 140.25 16 0)
 		(layer "Dwgs.User")
 		(uuid "abe030a5-a7d9-4e6b-b2d0-000564af634d")

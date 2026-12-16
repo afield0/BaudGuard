@@ -497,6 +497,10 @@ def check_case(board, temp, pico_x):
                       + [(10.995, 83.5), (129.505, 83.5)],
         "SIM": [(x, y) for x in (41.5, 69.5) for y in (86, 114)]
                + [(x, y) for x in (43.5, 67.5) for y in (84, 116)],
+        # R2 shoulders and tip. Walter's holder is 0.50 mm toward J3.
+        "SIM extension": [(49, 84), (50.414, 83.414), (51, 82), (51, 80),
+                          (51.586, 78.586), (53, 78), (59, 78), (60.414, 78.586),
+                          (61, 80), (61, 82), (61.586, 83.414), (63, 84)],
         "LCD": [(56, 160.5), (56, 149), (58, 147), (110, 147), (112, 149), (112, 160.5)],
     }
     for feature, expected in profile.items():
@@ -538,6 +542,9 @@ def plot_layout(temp):
     # A14 starts at (70, 30) mm. Include a 6 mm margin at 15 pixels per mm.
     run("pdftocairo", "-png", "-singlefile", "-r", "381", "-x", "960", "-y", "360",
         "-W", "2288", "-H", "2588", pdf, HERE.parent / "docs/images/pcb-a14-layout")
+    # Detail of the SIM extension between J2 and J3, 18 px/mm.
+    run("pdftocairo", "-png", "-singlefile", "-r", "457.2", "-x", "1872", "-y", "1710",
+        "-W", "774", "-H", "504", pdf, HERE.parent / "docs/images/pcb-a14-sim")
 
 
 def main():

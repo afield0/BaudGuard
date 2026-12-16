@@ -1,11 +1,13 @@
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1180" height="715" viewBox="0 0 1180 715" role="img" aria-labelledby="title desc">
 <title id="title">BaudGuard bottom SIM access study</title>
-<desc id="desc">Projected top view. USB is on the left. A proposed 32 mm long by 28 mm wide routed window begins just beyond the two rows of header pads. Insert the SIM toward USB from the underside. The cutaway shows why a flat, parallel card path is needed.</desc>
+<desc id="desc">Projected top view. USB is on the left. The 28 by 32 mm cutout extends 6 mm between the last header pads. Its 10 mm wide extension follows the holder centerline. Insert the SIM toward USB from the underside. The cutaway shows why a flat, parallel card path is needed.</desc>
 <defs>
+  <!-- 10 units per mm. Walter (X,Y) maps to (185+10Y, 253-10X). -->
+  <path id="window" d="M635 133A20 20 0 0 1 655 113H935A20 20 0 0 1 955 133V373A20 20 0 0 1 935 393H655A20 20 0 0 1 635 373V318A20 20 0 0 0 615 298H595A20 20 0 0 1 575 278V218A20 20 0 0 1 595 198H615A20 20 0 0 0 635 178Z"/>
   <pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
     <rect width="10" height="10" fill="#ffe7ba"/><path d="M0 0V10" stroke="#e8ae51" stroke-width="3"/>
   </pattern>
-  <g id="pad"><circle r="10" fill="#e4bb6a" stroke="#9c6928"/><circle r="5.1" fill="#f9fcff"/></g>
+  <g id="pad"><circle r="8.5" fill="#e4bb6a" stroke="#9c6928"/><circle r="5" fill="#f9fcff"/></g>
   <g id="row">
     <use xlink:href="#pad"/><use xlink:href="#pad" x="25.4"/><use xlink:href="#pad" x="50.8"/><use xlink:href="#pad" x="76.2"/>
     <use xlink:href="#pad" x="101.6"/><use xlink:href="#pad" x="127"/><use xlink:href="#pad" x="152.4"/><use xlink:href="#pad" x="177.8"/>
@@ -17,25 +19,27 @@
 <rect width="1180" height="715" fill="#fafcfe"/>
 <g font-family="DejaVu Sans, sans-serif" fill="#193849">
 <text x="40" y="39" font-size="25" font-weight="bold">Bottom SIM access</text>
-<text x="1140" y="38" text-anchor="end" font-size="16">A1   /   Fit study only   /   Dimensions in mm</text>
+<text x="1140" y="38" text-anchor="end" font-size="16">A14.1   /   Carrier and proposed hatch   /   Dimensions in mm</text>
 <path d="M40 55H1140" stroke="#bdd2dc"/>
 <text x="40" y="84" font-size="16" font-weight="bold">TOP PROJECTION</text>
 <text x="40" y="106" font-size="14">Holder on underside</text>
-<rect x="635" y="113" width="320" height="280" rx="20" fill="#dcf6ef"/>
+<use xlink:href="#window" fill="#dcf6ef"/>
 <rect x="185" y="129" width="550" height="248" rx="13" fill="#cbdfea" opacity="0.7" stroke="#214e6a" stroke-width="2"/>
 <rect x="675" y="129" width="60" height="248" fill="url(#hatch)"/>
-<rect x="635" y="113" width="320" height="280" rx="20" stroke="#05766c" stroke-width="3" fill="none"/>
-<rect x="630" y="83" width="380" height="340" rx="19" stroke="#6c779b" stroke-width="2" stroke-dasharray="9 6" fill="none"/>
+<use xlink:href="#window" stroke="#05766c" stroke-width="3" fill="none"/>
+<path d="M630 103A20 20 0 0 1 650 83H990A20 20 0 0 1 1010 103V403A20 20 0 0 1 990 423H650A20 20 0 0 1 630 403V328A20 20 0 0 0 610 308H590A20 20 0 0 1 570 288V208A20 20 0 0 1 590 188H610A20 20 0 0 0 630 168Z" stroke="#6c779b" stroke-width="2" stroke-dasharray="9 6" fill="none"/>
 <use xlink:href="#row" x="282.2" y="164.1"/><use xlink:href="#row" x="282.2" y="341.9"/>
 <path d="M165 253H577M598 253H965" stroke="#82a6bb" stroke-dasharray="8 5"/>
 <g font-size="14">
   <text x="165" y="246" text-anchor="end">USB-C end</text>
   <text x="165" y="268" text-anchor="end">Y = 0</text>
   <text x="282" y="202" text-anchor="middle">28</text><text x="282" y="319" text-anchor="middle">1</text>
-  <text x="612" y="202" text-anchor="middle">15</text><text x="612" y="319" text-anchor="middle">14</text>
+  <text x="613" y="145" text-anchor="middle">15</text><text x="613" y="368" text-anchor="middle">14</text>
   <text x="405" y="239" text-anchor="middle" font-size="19" font-weight="bold">Walter</text>
   <text x="405" y="278" text-anchor="middle">Nano-SIM holder center</text>
   <text x="405" y="298" text-anchor="middle">X = +0.50   /   Y = 40.20</text>
+  <text x="544" y="218" text-anchor="end" fill="#05766c" font-size="15" font-weight="bold">10 wide</text>
+  <path d="M550 214H565L581 204" fill="none" stroke="#05766c" stroke-width="1.5"/>
   <path d="M497 276L547 248H587" fill="none" stroke="#214e6a"/>
   <circle cx="587" cy="248" r="5" fill="#193849"/>
   <path d="M914 232H634" stroke="#05766c" stroke-width="4" marker-end="url(#head)"/>
@@ -43,26 +47,26 @@
   <path d="M628 274H910" stroke="#05766c" stroke-width="4" marker-end="url(#head)"/>
   <text x="838" y="301" text-anchor="middle" fill="#05766c" font-weight="bold">REMOVE</text>
   <text x="796" y="148" font-size="16" text-anchor="middle" fill="#05766c" font-weight="bold">PCB window</text>
-  <text x="842" y="347" text-anchor="middle" fill="#05766c">R2 corners</text>
+  <text x="842" y="347" text-anchor="middle" fill="#05766c">R2 corners and shoulders</text>
   <text transform="translate(711 193) rotate(-90)" text-anchor="middle" font-size="12">Antenna</text>
-  <text x="820" y="76" text-anchor="middle" fill="#59658a">38 × 34 door opening</text>
+  <text x="820" y="76" text-anchor="middle" fill="#59658a">Proposed hatch   /   38 × 34 with 6 × 12 extension</text>
 </g>
 <g fill="none" stroke="#416076" stroke-width="1.5">
-  <path d="M185 389V463M635 402V463M955 402V463M185 450H955M1020 113H1054M1020 393H1054M1041 113V393"/>
-  <path d="M180 455l10 -10M630 455l10 -10M950 455l10 -10M1036 118l10 -10M1036 398l10 -10"/>
+  <path d="M185 389V463M575 383V463M635 402V463M955 402V463M185 450H955M1020 113H1054M1020 393H1054M1041 113V393"/>
+  <path d="M180 455l10 -10M570 455l10 -10M630 455l10 -10M950 455l10 -10M1036 118l10 -10M1036 398l10 -10"/>
 </g>
 <g font-size="16" text-anchor="middle" font-weight="bold">
-  <text x="410" y="444">45</text><text x="795" y="444">32</text><text x="1063" y="258">28</text>
+  <text x="380" y="444">39</text><text x="605" y="444" fill="#05766c">6</text><text x="795" y="444">32</text><text x="1063" y="258">28</text>
 </g>
 <path d="M40 484H1140" stroke="#bdd2dc"/>
 <text x="40" y="512" font-size="16" font-weight="bold">SIDE VIEW</text>
-<text x="40" y="534" font-size="14">Illustrative heights</text>
+<text x="40" y="534" font-size="14">At holder center</text>
 <rect x="185" y="508" width="550" height="14" fill="#214e6a"/>
 <rect x="267" y="522" width="221" height="57" fill="#dae7ee"/>
 <rect x="535" y="522" width="104" height="20" rx="3" fill="#617b8b"/>
-<rect x="185" y="579" width="450" height="15" fill="#148478"/>
+<rect x="185" y="579" width="390" height="15" fill="#148478"/>
 <rect x="955" y="579" width="122" height="15" fill="#148478"/>
-<path d="M185 633H630M1010 633H1077" stroke="#6c779b" stroke-width="16"/>
+<path d="M185 633H570M1010 633H1077" stroke="#6c779b" stroke-width="16"/>
 <path d="M833 644Q833 545 766 545H650" stroke="#05766c" stroke-width="3" fill="none" marker-end="url(#head)"/>
 <g font-size="14">
  <text x="377" y="556" text-anchor="middle">Socket row behind holder</text>
@@ -71,5 +75,5 @@
  <text x="104" y="592">Carrier</text>
  <text x="104" y="637">Case</text>
  <text x="793" y="665" text-anchor="middle">Door removed</text>
- <text x="40" y="695" font-size="15">Check actual socket height, card travel and grip clearance on a mock-up before routing the carrier.</text>
+ <text x="40" y="695" font-size="15">Test the card path with the actual socket height and case floor. Keep the header pins covered by the hatch lip.</text>
 </g></g></svg>
