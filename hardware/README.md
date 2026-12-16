@@ -23,11 +23,13 @@ The 1.6 mm carrier keeps the A12 rear panel and screw coordinates. The copper PD
 | In2.Cu | V33_AO plane, always on |
 | B.Cu | Signal crossovers, Pico supply feed and W_VIN to Walter |
 
-The layout retains earlier [FreeRouting](https://github.com/freerouting/freerouting/releases/tag/v2.6.0) work outside the reworked power, control and display paths. C49 and C50 sit underneath J16. Keep component placement out of the module and cable lanes. The screw and antenna keepouts also exclude copper. The design uses a 0.20 mm minimum trace, 0.20 mm net-class clearance, 0.50 mm copper-to-edge clearance and 428 through vias.
+The layout retains earlier [FreeRouting](https://github.com/freerouting/freerouting/releases/tag/v2.6.0) work outside the reworked power, control and display paths. C49 and C50 sit underneath J16. Keep component placement out of the module and cable lanes. The screw and antenna keepouts also exclude copper. The board has 428 through vias and 0.50 mm copper-to-edge clearance.
 
-The default signal width is **0.35 mm**. The board uses that width for 96.8% of routed signal length. The remaining signals use 0.30, 0.25 or 0.20 mm in tight spaces and 0.20 mm for the crystal pair. For example, the gap between adjacent U18 pads is 0.67 mm. Allowing 0.20 mm clearance on each side leaves 0.27 mm for the trace, so the MOSI route through that gap uses 0.25 mm.
+All signals except the two Y1 nets use **0.35 mm** traces. That covers 99.8% of signal length with no width changes along a signal. The two crystal nets stay at 0.20 mm. Between adjacent U18 pads, a 0.35 mm trace centered in the 0.67 mm gap leaves 0.16 mm on each side. Moving R13 by 0.10 mm toward the rear opened a 1.70 mm gap to R14 for V33_SW, LINK_N and AV_CS_N.
 
-The RV1 and U22 area has room for full-width routing on both layers. [check.py](check.py) checks for narrow traces in X 68–104 mm, Y 133–147 mm from the rear left corner. It reports the signal length distribution and counts shared endpoints where same-layer signal traces change width. The [main power paths](#electrical-review) have separate minimum widths.
+Keep the [custom rules](BaudGuard.kicad_dru) with the [project](BaudGuard.kicad_pro) and board. The net classes use 0.20 mm clearance. The rule permits **0.15 mm** between a 0.35 mm trace and another 0.35 mm trace, a pad or a via. Pad pairs, via pairs, wider tracks, the crystal traces and the two planes retain at least 0.20 mm. For four layers with 1 oz outer copper, [JLCPCB lists](https://jlcpcb.com/capabilities/pcb-capabilities) 0.09 mm minimum track spacing and 0.10 mm pad-to-track clearance. Hole clearances have separate limits.
+
+[check.py](check.py) checks the width of every trace on both sides, reports the signal length distribution and counts same-layer signal width changes. It requires at least 0.50 mm on V5_AO, W_VIN, USB_5V, HUB_DC, PICO_5V and ETH_3V3. The [main power paths](#electrical-review) also have end-to-end width checks.
 
 | AVR and crystal, front copper | LCD socket and flex approach, front copper |
 | --- | --- |

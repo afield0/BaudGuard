@@ -1,0 +1,7 @@
+(version 1)
+
+# Only 0.35 mm tracks can use the smaller routing gap. Keep the net-class
+# clearance for the crystal, wider feeds, pad pairs, via pairs and planes.
+(rule "0.35 mm track clearance"
+    (condition "A.Type == 'Track' && A.Width == 0.35mm && ((B.Type == 'Track' && B.Width == 0.35mm) || B.Type == 'Via' || B.Type == 'Pad')")
+    (constraint clearance (min 0.15mm)))

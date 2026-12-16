@@ -348,7 +348,11 @@ def check_copper(path):
     print(f"Checked {vias} via drills against {len(openings)} surface pads.")
 
     # Count routed length, so splitting a trace into segments cannot change the metric.
-    settings = json.loads(path.with_suffix(".kicad_pro").read_text())["net_settings"]
+    project = json.loads(path.with_suffix(".kicad_pro").read_text())
+    settings = project["net_settings"]
+    require(project["board"]["design_settings"]["rules"]["min_clearance"] >= 0.15
+            and all(c["clearance"] >= 0.20 for c in settings["classes"]),
+            "Keep the 0.15 mm board floor and 0.20 mm net-class clearances")
     default = next(c for c in settings["classes"] if c["name"] == "Default")
     require(default["track_width"] == 0.35, "Check general signal routing width")
     supplies = {"GND", "V33_AO", "PICO_3V3"}
@@ -367,16 +371,20 @@ def check_copper(path):
     print(f"{wide / total:.1%} of {total / 1e6:.1f} mm of signal copper is at least 0.35 mm wide.")
     print(f"{changes} same-layer signal junctions change width.")
 
-    # A15 has room for full-width routing around RV1 and U22 on both sides.
-    # Measure from the carrier's rear left corner, as in the placement checks.
-    panel = pcbnew.BOX2I(pcbnew.VECTOR2I_MM(70 + 68, 30 + 133), pcbnew.VECTOR2I_MM(36, 14))
+    # Check both sides, including supply taps and the LCD routes around RV1 and U22.
+    crystal_pins = ("U7.34", "U7.35")
+    crystal = {pads[pin].GetNetCode() for pin in crystal_pins}
+    feeds = {pads[pin].GetNetCode() for pin in
+             ("U20.3", "D3.1", "U21.4", "J13.1", "J11.1", "U17.5")}
     for track in tracks:
-        if panel.Intersects(track.GetStart(), track.GetEnd()):
-            require(track.GetWidth() >= nominal,
-                    f"Check narrow {track.GetNetname()} trace near RV1 or U22")
+        if track.GetNetCode() in crystal:
+            continue
+        minimum = pcbnew.FromMM(0.50) if track.GetNetCode() in feeds else nominal
+        require(track.GetWidth() >= minimum,
+                f"Check {track.GetNetname()} at {tuple(track.GetStart())}, minimum {minimum / 1e6:g} mm")
 
     # Local layout budget including the optional load capacitor branch.
-    for pin in ("U7.34", "U7.35"):
+    for pin in crystal_pins:
         net = pads[pin].GetNetCode()
         legs = [t for t in board.GetTracks() if t.GetNetCode() == net]
         require(legs and all(not isinstance(t, pcbnew.PCB_VIA) and t.GetLayer() == pcbnew.F_Cu

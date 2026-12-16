@@ -24,7 +24,7 @@ The [USB monitor](firmware/README.md) requests shared power, checks the moduleâ€
 
 ## Changes in A15
 
-The optional 32.768 kHz crystal sits beside the AVR oscillator pins. Both [crystal traces](hardware/README.md#crystal-routing) measure **4.78 mm** on top copper with no vias. The [routing around RV1 and U22](docs/images/pcb-a15-lcd.png) uses **0.35 mm** traces on both layers. Across the board, 96.8% of signal length uses that width.
+The optional 32.768 kHz crystal sits beside the AVR oscillator pins. Both [crystal traces](hardware/README.md#crystal-routing) measure **4.78 mm** on top copper with no vias. The [routing around RV1 and U22](docs/images/pcb-a15-lcd.png) uses **0.35 mm** traces on both layers. All signal traces except the two crystal nets use that width, covering **99.8%** of routed signal length. The [routing rules](hardware/README.md#pcb-review) keep at least **0.15 mm** between different nets.
 
 The LCD plugs into [J9 on top of the board](hardware/README.md#panel-and-mechanical-fit). Use **TE 1-84952-6**, with the flex contacts facing down and pin 1 on the left. The A14 socket and reversed pad numbering belong to the previous layout.
 
