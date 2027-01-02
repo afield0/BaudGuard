@@ -2,6 +2,24 @@
 
 A cellular console with four RS-232 jacks and an optional USB host for recovering remote network equipment when the site’s firewall, switch or Internet connection is down.
 
+[Bench firmware and wiring](firmware/bench/README.md) · [Management dashboard and enrollment](management/README.md) · [Validation results](docs/validation.md)
+
+## Working bench prototype
+
+The standalone prototype pairs a Walter ESP32-S3 and LTE-M modem with a WIZnet W5500-EVB-Pico2. It runs independently of a laptop once provisioned. The A15 carrier described below is a separate hardware design.
+
+| Component | Responsibilities |
+| --- | --- |
+| Walter | Direct outbound LTE management connection, radio measurements, IPv4 NAT and Pico programming over SWD |
+| Pico 2 | W5500 Ethernet, DHCP or static addressing, LLDP/CDP discovery and up to four USB serial interfaces through one hub |
+| Dashboard | Multiple devices, shared browser terminals, persistent adapter names, LTE signal history and separate LTE and gateway traffic charts |
+
+Start with the [bench wiring and power options](firmware/bench/README.md), then [deploy the management service](management/README.md#deployment). Add a device in the dashboard and use Walter’s local USB `setup` command to provision its management host, key, APN and optional operator selection. Gateway forwarding is off by default.
+
+The [overnight loopback test](docs/validation.md#overnight-usb-loopback) recorded 915 successful rounds on each of two FTDI adapters and one CP2102. A fourth adapter returned no data. The Pico watchdog recovered a deliberate halt during a separate test.
+
+## A15 carrier design
+
 ![BaudGuard concept on a 1U shelf with a printed bezel and a separate Waveshare hub](docs/images/baudguard-1u-a9.png)
 
 *The shelf concept above shows the earlier A9 faceplate. Use the A15 panel drawing below for the LCD window.*
@@ -10,7 +28,7 @@ A cellular console with four RS-232 jacks and an optional USB host for recoverin
 
 [Panel and top view · US Letter at 100%](docs/BaudGuard-A15-fit.pdf) · [PCB layout](#pcb-layout) · [KiCad board](hardware/BaudGuard.kicad_pcb) · [Placement PDF](hardware/BaudGuard-placement.pdf) · [Copper layers](hardware/BaudGuard-routing.pdf)
 
-**A15 prototype · pending physical validation.** The 140.5 × 160.5 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and a recess for the LCD and flex. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring and display state. The LCD driver, Ethernet and cloud control still need integration.
+**A15 prototype · pending physical validation.** The 140.5 × 160.5 mm carrier includes four mounting holes, side clearances for the shell screws, a SIM opening and a recess for the LCD and flex. The [four-layer layout](hardware/README.md#pcb-review) passes the KiCad connectivity and clearance checks. Enclosure fit, power delivery and signal timing still need physical validation. Host tests cover USB monitoring and display state. The A15 LCD driver, Ethernet and management integration remain open.
 
 [US Letter PDF · 8½ × 11](hardware/BaudGuard-Letter.pdf) · [Full-size PDF · 11 × 17](hardware/BaudGuard.pdf) · [KiCad 9 project](hardware/BaudGuard.kicad_pro) · [Priced BOM](hardware/BOM.csv) · [Pin assignments and bring-up](hardware/README.md)
 
@@ -73,8 +91,8 @@ A firewall restarts while the site is offline. BaudGuard captures the boot outpu
 
 ```mermaid
 flowchart LR
-  browser[Operator browser] <-->|Encrypted session| relay[Cloud relay]
-  radio[Walter ESP32-S3 + LTE-M] -->|Outbound via LTE| relay
+  browser[Operator browser] <-->|Encrypted session| service[Management service]
+  radio[Walter ESP32-S3 + LTE-M] -->|Outbound via LTE| service
   radio <-->|Second SPI bus| eth[Optional WIZ850io Ethernet]
   gpio -->|P1 power and P6 reset| eth
   radio <-->|SPI + interrupt| avr[AVR128DA48]
@@ -116,7 +134,7 @@ The AVR handles the four serial ports and their buffers only. Walter drives the 
 
 **Disabled by default.** During an outage, an authorized operator could use the same ETH jack to supply a firewall’s backup WAN with limited IPv4 Internet access over LTE-M. The firewall selects essential traffic. Walter always serves console traffic first and can suspend forwarding entirely. Management access over ETH and gateway mode are mutually exclusive.
 
-This is a [firmware design](docs/recovery.md#emergency-internet-gateway) for the existing A15 Ethernet option. Routing and [console priority under load](docs/validation.md#emergency-gateway-tests) still need implementation and bench verification.
+This is a [firmware design](docs/recovery.md#emergency-internet-gateway) for the existing A15 Ethernet option. The [bench prototype](firmware/bench/README.md#isolated-lte-gateway-test) forwards IPv4 TCP, UDP and ICMP echo over LTE using Pico Ethernet and Walter NAT. The gateway checkbox persists across reboots and uses the current DHCP or static address with no time or volume limit. The APN is set only over the USB console. A15 Ethernet integration and [console priority under load](docs/validation.md#emergency-gateway-tests) remain open.
 
 Power must survive the failure being diagnosed. Use a UPS-backed supply independent of any outlet BaudGuard might eventually control.
 

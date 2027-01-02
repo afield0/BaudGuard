@@ -2,15 +2,15 @@
 
 ## Network boundary
 
-LTE is the only uplink for enrollment, time sync, DNS, relay sessions, telemetry and updates. Provision credentials over a physical service connection. Leave Wi-Fi and USB networking disabled. The serial console must work without the Ethernet option.
+LTE is the only uplink for enrollment, time sync, DNS, management sessions, telemetry and updates. Provision credentials over a physical service connection. Leave Wi-Fi and USB networking disabled. The serial console must work without the Ethernet option.
 
 The [rear ETH port](../hardware/README.md#management-ethernet) has three mutually exclusive roles. Walter enforces these rules in firmware. Keep the default route and BaudGuard’s DNS on LTE in every role. Never bridge interfaces, run a general proxy or fall back to the site LAN.
 
 | ETH role | Permitted traffic |
 | --- | --- |
 | Off (default) | Keep ETH powered down. Block forwarding before initializing any interface, even if U12 retained Ethernet power through a restart. |
-| Management | After commissioning, allow only authorized sessions to configured targets such as a switch SSH service. Bind connections to ETH, scope access by operator, target and port, verify host keys and keep credentials out of relay storage. Reject unsolicited inbound traffic. No forwarding or NAT. |
-| Emergency gateway | Allow limited outbound IPv4 traffic from the site firewall through LTE and matching replies under the temporary grant below. No management sessions over ETH. |
+| Management | After commissioning, allow only authorized sessions to configured targets such as a switch SSH service. Bind connections to ETH, scope access by operator, target and port, verify host keys and keep credentials out of server storage. Reject unsolicited inbound traffic. No forwarding or NAT. |
+| Emergency gateway | Allow limited outbound IPv4 traffic from the site firewall through LTE and matching replies while forwarding is enabled. No management sessions over ETH. |
 
 When LTE is down, terminate remote management sessions, indicate loss of connectivity, keep recording locally within the buffer budget and retry LTE with backoff. Resume remote access only after reauthentication. An interrupted console session must not replay input.
 
@@ -20,13 +20,13 @@ When LTE is down, terminate remote management sessions, indicate loss of connect
 
 ```text
 Selected site traffic → firewall WAN2 → BaudGuard ETH → Walter IPv4 NAT → LTE-M → Internet
-Remote console        ↔ cloud relay  ↔ LTE-M         ↔ Walter         ↔ AVR or Pico
+Remote console        ↔ management service  ↔ LTE-M         ↔ Walter         ↔ AVR or Pico
 ```
 
-1. **Commission the link.** Confirm the SIM plan permits sharing. Connect ETH directly to a dedicated firewall WAN port. Configure a private static subnet with Walter as the next hop and one firewall peer. The firewall translates selected clients to its WAN address and controls site failover, DNS and traffic selection. BaudGuard supplies no DHCP or DNS service.
-2. **Start explicitly.** Require a separate, authenticated operator grant for this device with a finite duration and traffic limits. Check LTE, relay health and console readiness first. Close any ETH management sessions and clear their routes before enabling forwarding. A cable, a site WAN failure or a stored configuration alone can never enable it.
-3. **Restrict traffic.** Admit only the commissioned peer’s outbound flows to permitted Internet destinations and ports. Translate them on Walter and accept only matching replies. Block access to BaudGuard services, unsolicited inbound connections, port forwards and IPv6 transit. Keep the console relay independent of the forwarding rules.
-4. **Return to off.** On operator stop, expiry, loss of authorization, relay or link loss, update or restart, block transit first. Discard queued transit packets, clear NAT state and temporary routes, then [shut down ETH](../hardware/README.md#management-ethernet). Use a local monotonic deadline. Never restore a grant on reboot or reconnect. Record the operator, start, stop reason, byte counts and drops without payloads.
+1. **Commission the link.** Use a trusted subnet, preferably an isolated firewall WAN port. Choose a static IPv4 address or reserve the DHCP address. Use BaudGuard's Ethernet address as the firewall's next hop. The firewall controls site failover, DNS and traffic selection. BaudGuard supplies no DHCP or DNS service.
+2. **Enable forwarding.** An authenticated operator sets the gateway checkbox independently of address assignment. Persist the setting locally. Leave it off on a fresh unit. Keep the APN and operator selection on the physical USB console.
+3. **Restrict traffic.** Translate on-subnet IPv4 clients on Walter and accept only matching replies. Reject unsolicited inbound connections, port forwards and IPv6 transit. Keep console traffic independent of forwarding.
+4. **Recover and disable.** Block transit during link loss, address changes or restart. Rebuild the interface when PPP and the Ethernet address are ready if the saved setting is enabled. A management disconnect alone must not disable forwarding. When disabled, discard queued transit packets and clear NAT state while retaining the Ethernet configuration. Record start, stop reason, byte counts and drops without payloads.
 
 ### Console priority
 
@@ -34,13 +34,13 @@ Remote console        ↔ cloud relay  ↔ LTE-M         ↔ Walter         ↔ 
 
 Use the [Walter scheduling rules](../firmware/README.md#gateway-scheduling) to admit transit only from spare capacity. Report active or suspended status, reason and remaining time to the operator. If the console needs the whole link, gateway throughput may fall to zero.
 
-Walter cannot preempt a packet already in the modem or reorder traffic at the carrier. Restrict downloads at the source where possible. If inbound traffic degrades console service, stop forwarding and clear the mappings. Require a fresh grant after shutdown. Verify [both directions under load](validation.md#emergency-gateway-tests) before offering this mode.
+Walter cannot preempt a packet already in the modem or reorder traffic at the carrier. Restrict downloads at the source where possible. If inbound traffic degrades console service, stop forwarding and clear the mappings. Resume only when console health recovers and the saved setting is enabled. Verify [both directions under load](validation.md#emergency-gateway-tests) before offering this mode.
 
 ## Console sessions
 
 1. Walter initiates an outbound connection over LTE using a unique device identity. No public listener or routable cellular address is required.
 2. The dashboard authenticates an operator with MFA. Scope grants by organization, device and port. Use short-lived credentials, revocation and one active writer per port. Make read-only access explicit.
-3. Establish an authenticated end-to-end encrypted session between client and device. Pin device identity during enrollment and bind operator authorization to the session. Use reviewed protocols. The relay should forward ciphertext and store only required routing and audit metadata.
+3. Establish an authenticated end-to-end encrypted session between client and device. Pin device identity during enrollment and bind operator authorization to the session. Use reviewed protocols. The management service should forward ciphertext and store only required routing and audit metadata.
 4. Close idle sessions and release write leases on disconnect. Never replay queued keystrokes after reconnect. Audit access, break requests, updates and power actions without recording credentials or terminal contents.
 
 The browser still handles sensitive data. A compromised service delivering browser JavaScript could capture it. Decide whether higher-trust installations require a signed standalone client or a customer-hosted UI. Resolve enrollment, ownership transfer and key recovery before a field trial.
@@ -51,7 +51,7 @@ Keep console history bounded in RAM, separate by port and readable only with aut
 
 Walter programs the AVR via its [dedicated UPDI pin](https://developerhelp.microchip.com/xwiki/bin/view/software-tools/programmers-and-debuggers/avr-updi-info/). The four external UARTs remain independent. The [A12 interface](../hardware/README.md#walter-and-the-power-boundary) routes the 3.3 V UART through U6. RX senses UPDI through the buffer and TX drives it through R19 at 4.7 kΩ. Before enabling U6 group 2 verify U12 P2 low and release SWD. Verify echo handling, timing and line contention. Keep the remote programmer disabled when using the J4 reference, UPDI and ground header.
 
-- Sign a release manifest binding each image hash to its processor, board revision, version and compatible peer versions. Keep signing keys outside the repository and relay. Reject incompatible updates before erase.
+- Sign a release manifest binding each image hash to its processor, board revision, version and compatible peer versions. Keep signing keys outside the repository and management server. Reject incompatible updates before erase.
 - Download locally over LTE and verify first. Reserve Walter application slots and storage for current, known-good and recovery peer images. Verify partition sizes against actual builds.
 - Update one processor at a time with an overlapping protocol version. Use [ESP-IDF OTA rollback](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/system/ota.html) and check the updated processor’s own health and applicable peer handshake. Walter can accept its image and keep LTE and serial available with the optional USB host missing or failed.
 - For an AVR update, warn users, drain active writers, check power and identify the chip. Program and verify flash, leave fuses and locks alone, then restart and check the protocol version. All four RS-232 consoles lose capture during AVR programming. Record that gap.
