@@ -1,5 +1,9 @@
 # Walter firmware components
 
+## Standalone WIZnet prototype
+
+The [Walter and W5500-EVB-Pico2 bench bridge](bench/README.md) provides SWD programming, local USB serial host commands, DHCP Ethernet tests and automatic Simbase LTE-M startup and on-demand signal checks. It uses the direct six-wire setup. The A15 integration below remains separate.
+
 ## Optional USB controller
 
 The same Walter firmware design covers Rev A15 assemblies with or without USB and Ethernet. The [USB monitor](components/usb_monitor/include/bg_usb_monitor.h) is an ESP-IDF component with a portable C state machine, a Pico response helper and a JSON status encoder. The Walter and Pico applications, U12 polling driver, UART framing driver, persistent inventory and LTE/cloud transport still need implementation. These are the interfaces for that work.
@@ -80,12 +84,12 @@ The [panel component](components/panel/include/bg_panel.h) selects [status pages
 
 ## Gateway scheduling
 
-The [emergency Internet gateway](../docs/recovery.md#emergency-internet-gateway) is a design for the Walter application. The network drivers, forwarding policy and scheduler are still to be built.
+The [emergency Internet gateway](../docs/recovery.md#emergency-internet-gateway) is a design for the Walter application. The [bench prototype](bench/README.md#isolated-lte-gateway-test) implements PPP and IPv4 NAPT for on-subnet clients with persistent enablement independent of DHCP or static addressing. A15 drivers, operator authorization and priority scheduling remain open.
 
-- Keep LTE PPP as the uplink. Use the [W5500 in polling mode](../hardware/README.md#management-ethernet) on its own SPI bus. Bound frames and time per poll so a busy jack cannot starve AVR draining, Pico UART service, relay processing or watchdog checks.
+- Keep LTE PPP as the uplink. Use the [W5500 in polling mode](../hardware/README.md#management-ethernet) on its own SPI bus. Bound frames and time per poll so a busy jack cannot starve AVR draining, Pico UART service, management processing or watchdog checks.
 - Start with transit blocked in both directions. Apply the same gate to new and established flows. Limit NAT entries, packet buffers, queue depth and bytes per second in each direction. Drop excess traffic before it can consume console reserves. Deny activation if limits or reserves are missing.
 - Use separate queues. At each transmit opportunity, serve pending console work first. Admit at most one transit packet before checking again. Enforce this at the last shared queue before the modem. Keep driver buffering bounded so a FIFO below the scheduler cannot build a backlog of transit packets. Classify console traffic by local session ownership, never by markings from ETH.
-- Suspend transit in both directions and flush its queues on console backlog, low free memory or a missed service deadline. Continue servicing the console. Resume only within the same valid grant after queues drain and measured headroom recovers. If pressure persists, health measurements go stale or the grant ends, follow the [shutdown sequence](../docs/recovery.md#emergency-internet-gateway). Never reset Walter to recover gateway capacity.
+- Suspend transit in both directions and flush its queues on console backlog, low free memory or a missed service deadline. Continue servicing the console. Resume only if forwarding remains enabled after queues drain and measured headroom recovers. If pressure persists, health measurements go stale or forwarding is disabled, follow the [shutdown sequence](../docs/recovery.md#emergency-internet-gateway). Never reset Walter to recover gateway capacity.
 
 ## Run the host tests
 

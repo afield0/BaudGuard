@@ -10,3 +10,11 @@ build/
 *.kicad_prl
 *-backups/
 *.log
+**/.cloudflared/
+**/operator.json
+**/device.token
+**/tunnel.json
+**/tunnel.yml
+**/*.env
+
+**/monitor.sqlite*
