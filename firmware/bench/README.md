@@ -295,7 +295,7 @@ When the adapter supplies a readable USB serial string, the Pico adds
 the UTF-16LE serial payload. It is only for label lookup. Serial commands
 still require the current handle.
 The [bench results](../../docs/validation.md#standalone-bench-results--2026-12-31) include physical FTDI enumeration and Ethernet traffic.
-The host enables CDC ACM, FTDI, CP210x and CH34x through the SDK’s TinyUSB
+The host enables CDC ACM, FTDI, CP210x and CH34x through the pinned TinyUSB
 drivers. Specific VID/PID support depends on those drivers. One hub and four
 interfaces are configured. Concurrent throughput is unqualified. The bench
 console polls bounded buffers and is intended for interactive use.
@@ -495,26 +495,24 @@ sudo ip address del 192.168.250.2/30 dev "$IFACE"
 ## Rebuild and service
 
 Use ESP-IDF 5.5.5 for ESP32-S3, the Arm bare-metal GCC toolchain with
-newlib, CMake and Ninja. The tested Pico SDK is 2.2.0 with its pinned
-`lib/tinyusb` and `lib/lwip` submodules initialized. Set `PICO_SDK_PATH` to
-that checkout. Use a separate build directory for each MCU.
+newlib, CMake and Ninja. Set `PICO_SDK_PATH` to Pico SDK 2.2.0 with its
+`lib/lwip` submodule initialized. BaudGuard pins [TinyUSB 0.22.0](https://github.com/hathach/tinyusb/releases/tag/0.22.0)
+at `f13b33e5` in its own submodule for the Pico build and the native USB tests.
+From the BaudGuard repository root, run the following commands.
 
 ```sh
+git submodule update --init firmware/bench/third_party/tinyusb
+cd firmware/bench
 (cd walter && idf.py build)
 cmake -G Ninja -S pico -B pico/build
 cmake --build pico/build
-```
-
-To check a newer TinyUSB separately, export `PICO_TINYUSB_PATH` pointing
-to its checkout and use a fresh Pico build directory. The native USB test
-honors the same override. TinyUSB 0.22.0 (tag commit `f13b33e5`) passed
-the build and simulated four-port tests with Pico SDK 2.2.0.
-
-```sh
-cmake -G Ninja -S pico -B pico/build/usb022 -DPICO_TINYUSB_PATH="$PICO_TINYUSB_PATH"
-cmake --build pico/build/usb022
 sh tests/usb_sim.sh
 ```
+
+Check `python bridge.py -p "$PORT" status` for `tinyusb=0.22.0` after flashing.
+For comparisons, export `PICO_TINYUSB_PATH` with an absolute checkout path
+before configuring a fresh build directory and running the simulator.
+Unset the override and use the default build directory for the pinned release.
 
 Back up both boards before replacing an app. Store the backups privately.
 The Walter on this bench already had the ESP-IDF 16 MiB configuration,
@@ -535,7 +533,9 @@ python pico_swd.py -p "$PORT" install pico/build/bridge.bin --backup ../../walte
 
 Choose a fresh backup filename on each run. The backup operation reads the
 first 2 MiB of Pico flash. The loader test resets the Pico and runs from
-SRAM only. Install requires a matching backup of every sector to be changed.
+SRAM only. The loader disables the application watchdog while staging and
+programming because an SWD reset can leave it counting. The bridge arms
+it again on boot. Install requires a matching backup of every sector to be changed.
 It checks the target IDs, verifies the RAM loader and staged application,
 then erases and writes only the first sector-aligned image span (maximum
 256 KiB). It compares flash before and after reset. Do not interrupt power.
@@ -546,11 +546,11 @@ that range is writable by this loader. The original must have a valid
 flash-linked vector table and belong to this board.
 
 ```sh
-# Offline checks with pyserial, PICO_SDK_PATH and its TinyUSB submodule
+# Offline checks with pyserial and the project TinyUSB submodule
 sh tests/run.sh
 ```
 
-The native USB test compiles the bridge’s USB handlers and the SDK’s TinyUSB
+The native USB test compiles the bridge’s USB handlers and the project’s TinyUSB
 host stack with a simulated hardware controller. It enumerates a four-port
 hub with CDC ACM, CP210x, FTDI and CH340 interfaces. It checks per-port data,
 control transfers, a stalled request, hub removal and stale-handle rejection.

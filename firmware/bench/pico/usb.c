@@ -123,9 +123,9 @@ void usb_status(char *out, size_t size)
     unsigned mv = (samples * 9900u) / (16 * 4096); // nominal ADC reference and 3:1 divider
     uint32_t required = USB_MAIN_CTRL_HOST_NDEVICE_BITS | USB_MAIN_CTRL_CONTROLLER_EN_BITS;
     bool active = host && (usb_hw->main_ctrl & required) == required;
-    snprintf(out, size, "host=%d gp24=%d vsys_mv=%u attach=%d hub=%d devices=%u serial=%u mounts=%u removals=%u",
+    snprintf(out, size, "host=%d gp24=%d vsys_mv=%u attach=%d hub=%d devices=%u serial=%u mounts=%u removals=%u tinyusb=%d.%d.%d",
              active, gpio_get(24), mv, host && hcd_port_connect_status(0), host && tuh_mounted(HUB_ADDR),
-             devices, ports, mounts, removals);
+             devices, ports, mounts, removals, TUSB_VERSION_MAJOR, TUSB_VERSION_MINOR, TUSB_VERSION_REVISION);
 }
 
 static void list(char *out)

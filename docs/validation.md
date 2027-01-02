@@ -268,3 +268,18 @@ remains unverified. No new watchdog resets, UART timeouts or USB removals
 were observed. The watchdog count started at one after a deliberate SWD halt.
 These are cumulative byte totals across independent probes. Continuous transfer
 at this volume still requires a separate test.
+
+## TinyUSB 0.22.0 upgrade
+
+On 2 January 2027 the Pico 2 reported TinyUSB 0.22.0 after SWD flash
+verification and a reset. All four USB adapters retained their fingerprints.
+The hardware watchdog was enabled after boot. Hub ports 1, 2 and 4 echoed
+16, 63, 64, 65 and 256 bytes exactly. Port 3 returned no data on the first
+16-byte probe, consistent with the previous build.
+
+The CP2102 on port 2 then echoed a continuous 131,072-byte stream at
+115,200 baud in 11.376 seconds. The host compared every byte. Walter's
+UART error and timeout counters did not increase during the stream.
+The test restored 9,600 baud. The 63-byte CP210x USB transfer limit
+remained enabled, so the result does not establish whether an unmodified
+full-size transfer would work on this adapter.

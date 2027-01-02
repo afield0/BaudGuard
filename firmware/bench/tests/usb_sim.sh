@@ -2,7 +2,11 @@
 # Build the exact TinyUSB host, hub and serial drivers with a simulated bus.
 set -eu
 cd "$(dirname "$0")/.."
-src=${PICO_TINYUSB_PATH:-${PICO_SDK_PATH:?Set PICO_SDK_PATH}/lib/tinyusb}/src
+src=${PICO_TINYUSB_PATH:-third_party/tinyusb}/src
+if [ ! -f "$src/tusb_option.h" ]; then
+    echo "Run git submodule update --init firmware/bench/third_party/tinyusb from the repository root" >&2
+    exit 1
+fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/pico" "$tmp/hardware/structs"

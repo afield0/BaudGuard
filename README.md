@@ -16,7 +16,13 @@ The standalone prototype pairs a Walter ESP32-S3 and LTE-M modem with a WIZnet W
 
 Start with the [bench wiring and power options](firmware/bench/README.md), then [deploy the management service](management/README.md#deployment). Add a device in the dashboard and use Walter’s local USB `setup` command to provision its management host, key, APN and optional operator selection. Gateway forwarding is off by default.
 
-The [overnight loopback test](docs/validation.md#overnight-usb-loopback) recorded 915 successful rounds on each of two FTDI adapters and one CP2102. A fourth adapter returned no data. The Pico watchdog recovered a deliberate halt during a separate test.
+The Pico firmware pins [TinyUSB 0.22.0](https://github.com/hathach/tinyusb/releases/tag/0.22.0). After cloning or pulling, initialize its submodule from the repository root before [building the firmware](firmware/bench/README.md#rebuild-and-service).
+
+```sh
+git submodule update --init firmware/bench/third_party/tinyusb
+```
+
+The [overnight loopback test](docs/validation.md#overnight-usb-loopback) on the earlier TinyUSB 0.18.0 build recorded 915 successful rounds on each of two FTDI adapters and one CP2102. A fourth adapter returned no data. The Pico watchdog recovered a deliberate halt during a separate test.
 
 ## A15 carrier design
 

@@ -1,6 +1,7 @@
 // Runs entirely in SRAM on core 0 after a debug reset. No flash change until
 // the host verifies the staged image and writes the program command last.
 #include "hardware/flash.h"
+#include "hardware/watchdog.h"
 #include "hardware/sync.h"
 #include "pico/stdlib.h"
 
@@ -11,6 +12,9 @@
 int main(void)
 {
     save_and_disable_interrupts();
+    // SYSRESETREQ can leave the application watchdog running. SWD staging
+    // takes longer than its six-second deadline. The app re-arms it on boot.
+    watchdog_disable();
     flash_start_xip();
     STATUS[2] = 0;
     STATUS[3] = 0;
