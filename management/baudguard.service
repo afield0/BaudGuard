@@ -1,0 +1,22 @@
+[Unit]
+Description=BaudGuard management
+After=network.target
+[Service]
+DynamicUser=yes
+StateDirectory=baudguard
+StateDirectoryMode=0700
+WorkingDirectory=/opt/baudguard
+EnvironmentFile=/etc/baudguard/site.env
+LoadCredential=operator.json:/etc/baudguard/operator.json
+Environment=BG_CONFIG=%d/operator.json BG_DB=/var/lib/baudguard/monitor.sqlite
+ExecStart=/usr/bin/python3 -m uvicorn server:app --host 127.0.0.1 --port 8000 --no-access-log --no-proxy-headers --ws-max-size 4096 --ws websockets
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+UMask=0077
+[Install]
+WantedBy=multi-user.target

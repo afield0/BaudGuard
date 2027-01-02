@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BaudGuard · Management</title><link href="/ui/style.css" rel="stylesheet"><link href="/ui/xterm.css" rel="stylesheet">
+<script defer src="/ui/xterm.js"></script><script defer src="/ui/console.js"></script><script defer src="/ui/app.js"></script></head>
+<body>
+<header><nav><strong>BaudGuard</strong><span>Device management</span>
+<label>Theme <select id="theme"><option value="light">Light</option><option value="dark">Graphite</option><option value="paper">Paper</option><option value="auto">System</option></select></label>
+<button hidden id="logout">Sign out</button></nav></header>
+<main>
+<form hidden id="login">
+<h1>Sign in</h1>
+<label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+<label>Authenticator code<input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+<button class="primary">Sign in</button><p role="alert" id="error"></p>
+</form>
+<section hidden id="dash">
+<aside><h3>Devices</h3><div id="devices"></div><select id="picker" aria-label="Select device"></select>
+<button id="add">+ Add device</button></aside>
+<section id="panel"><div class="top"><div><small>DEVICE OVERVIEW</small><h1 id="name">No devices</h1><div id="seen"></div></div>
+<button class="primary" id="refresh">Refresh device</button></div>
+<p id="notice" role="status"></p>
+<p id="feedback" role="status"></p>
+<div id="content">
+<div class="tabs"><button id="overviewTab" aria-pressed="true">Overview</button><button id="networkTab" aria-pressed="false">Network</button><button id="consoleTab" aria-pressed="false">Console</button></div>
+<section id="overview"><div id="metrics">
+<article><small>LTE-M</small><h2 id="network">—</h2><span id="carrier"></span></article>
+<article><small>Signal power</small><h2 id="power">—</h2><span id="quality"></span></article>
+<article><small>Ethernet</small><h2 id="eth">—</h2><span id="dhcp"></span></article>
+<article><small>USB serial ports</small><h2 id="ports">—</h2><span id="errors"></span></article>
+</div>
+<article class="plot"><div class="row"><h3>Connected switch</h3><span id="filterState"></span></div>
+<p id="discoveryStatus"></p><div id="neighbors" class="details"></div>
+</article>
+<article class="plot"><div class="row"><h3>Traffic</h3>
+<select id="window" aria-label="Traffic history"><option value="10">Last 10 minutes</option><option value="60">Last hour</option><option value="360">Last 6 hours</option></select></div>
+<div class="trafficPair">
+<section><h3>LTE · Total</h3>
+<div class="rates"><div><small>↓ Download</small><h2 id="lteDown">—</h2><span id="lte_rx"></span></div>
+<div><small>↑ Upload</small><h2 id="lteUp">—</h2><span id="lte_tx"></span></div></div>
+<canvas id="lteTraffic" aria-label="LTE download and upload in kilobits per second"></canvas>
+<p id="lteSummary"></p></section>
+<section><h3>Gateway · Forwarded</h3>
+<div class="rates"><div><small>↓ Download</small><h2 id="down">—</h2><span id="rx"></span></div>
+<div><small>↑ Upload</small><h2 id="up">—</h2><span id="tx"></span></div></div>
+<canvas id="traffic" aria-label="Download and upload in kilobits per second"></canvas>
+<p id="gateway"></p></section></div></article>
+<article class="plot"><div class="row"><h3>LTE signal history</h3><small id="signalRange">Past hour · dBm</small></div>
+<canvas id="chart" aria-label="Signal power history in dBm"></canvas><p id="empty"></p></article>
+<div class="details"><article><h3>Cellular session</h3><dl id="cell"></dl></article>
+<article><h3>Controller status</h3><dl id="board"></dl></article></div>
+</section>
+<section id="serialPanel" hidden>
+<article>
+<div class="row"><h3>USB serial console</h3><button id="scanPorts">Refresh ports</button></div>
+<div class="serialSetup">
+<label>Adapter<select id="adapter"></select></label>
+<button id="renameAdapter" disabled>Rename</button>
+<label>Baud rate<select id="serialRate"></select></label>
+<button id="connectPort" class="primary" disabled>Connect</button>
+</div>
+<dialog id="adapterDialog" aria-labelledby="adapterTitle">
+<form id="adapterForm" autocomplete="off">
+<h2 id="adapterTitle">Rename adapter</h2>
+<p id="adapterInfo"></p>
+<label>Adapter name<input id="adapterName" maxlength="48" autofocus></label>
+<small>This name follows the adapter across ports and devices. Leave it blank to remove the name.</small>
+<p id="adapterError" role="alert"></p>
+<button id="saveAdapter" class="primary">Save name</button> <button type="button" class="cancel">Cancel</button>
+</form></dialog>
+<div class="row"><span id="serialStatus" role="status"></span><small id="serialBytes"></small></div>
+<div id="screen" aria-label="Serial terminal"><p>Connect to an adapter to begin.</p></div>
+<div class="row consoleTools">
+<div class="keyGroup" role="group" aria-label="Send a key">
+<button id="ctrlC" data-key="03" title="Interrupt · 03">Ctrl+C</button>
+<button data-key="1b" title="Escape · 1B">Esc</button>
+<button data-key="09" title="Tab · 09">Tab</button>
+<button data-key="1b5b44" aria-label="Left arrow">←</button>
+<button data-key="1b5b41" aria-label="Up arrow">↑</button>
+<button data-key="1b5b42" aria-label="Down arrow">↓</button>
+<button data-key="1b5b43" aria-label="Right arrow">→</button>
+<button id="sendEnter" data-key="enter">Enter</button>
+</div>
+<div class="keyGroup" role="group" aria-label="Local terminal actions">
+<button id="copySelection" title="Copy selected text · Ctrl+Shift+C">Copy</button>
+<button id="saveText" title="Download the visible terminal and scrollback as text">Save text</button>
+<button id="clearScreen" title="Clear this browser’s display and scrollback">Clear</button>
+</div>
+</div>
+<div class="row terminalOptions">
+<div class="keyGroup">
+<button id="moreKeys" aria-expanded="false" aria-controls="keyList">More keys</button>
+<button id="compose" aria-expanded="false" aria-controls="composer">Send line / hex</button>
+</div>
+<div class="keyGroup">
+<label>Backspace <select id="backspace"><option value="7f">DEL (7F)</option><option value="08">BS (08)</option></select></label>
+<label>Enter sends <select id="lineEnd"><option value="cr">CR</option><option value="crlf">CR + LF</option><option value="lf">LF</option></select></label>
+</div>
+</div>
+<div id="keyList" class="consoleDrawer" hidden>
+<div class="keyGroup"><small>Editing</small>
+<button data-key="01" title="Start of line">Ctrl+A</button>
+<button data-key="05" title="End of line">Ctrl+E</button>
+<button data-key="15" title="Erase to start of line">Ctrl+U</button>
+<button data-key="0b" title="Erase to end of line">Ctrl+K</button>
+<button data-key="17" title="Erase previous word">Ctrl+W</button>
+<button data-key="12" title="Reverse search">Ctrl+R</button>
+<button data-key="0c" title="Redraw screen">Ctrl+L</button>
+</div>
+<div class="keyGroup"><small>Control</small>
+<button data-key="04" title="End of input or log out">Ctrl+D</button>
+<button data-key="1a" title="Suspend or exit configuration mode">Ctrl+Z</button>
+<button data-key="1e" title="Interrupt on network equipment">Ctrl+Shift+6</button>
+<button data-key="1e78" title="Escape a nested session on supported equipment">Ctrl+Shift+6, x</button>
+<button data-key="13">XOFF</button><button data-key="11">XON</button>
+</div>
+<div class="keyGroup"><small>Navigation</small>
+<button data-key="1b5b48">Home</button><button data-key="1b5b46">End</button>
+<button data-key="1b5b357e">PgUp</button><button data-key="1b5b367e">PgDn</button>
+<button data-key="backspace">Backspace</button><button data-key="1b5b337e">Delete</button>
+</div>
+<p>Keys go to the attached equipment. Their effect depends on its console. Ctrl+D can end a session.</p>
+</div>
+<form id="composer" class="consoleDrawer" autocomplete="off" hidden>
+<div class="keyGroup">
+<select id="sendMode" aria-label="Send format"><option value="line">Line</option><option value="text">Text</option><option value="hex">Hex bytes</option></select>
+<input id="draft" aria-label="Data to send" maxlength="8192" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off">
+<button class="primary" id="sendDraft">Send</button>
+</div>
+<p id="sendHint"></p>
+</form>
+<div id="toolMessage" role="status"></div>
+<p>8 data bits, no parity, 1 stop bit. Browsers sharing this port see the same output and can all type. The first connection sets the baud rate. Leaving this tab disconnects your session. The server does not save output.</p>
+</article></section>
+<section id="config" hidden>
+<form id="edit">
+<article class="port">
+<div class="row"><h3>Ethernet port</h3><span id="linkState"></span></div>
+<div class="live"><strong id="state"></strong><span id="addresses"></span></div>
+<div class="fields"></div>
+<p id="filterReadback"></p><div id="saveBar"><button class="primary" id="save">Save settings</button>
+<button type="button" id="discard" hidden>Discard changes</button> <span id="outcome" role="status"></span></div>
+</article></form>
+<article class="cellular">
+<div class="row"><h3>LTE-M uplink</h3><button type="button" id="reconnect">Reconnect LTE</button></div>
+<p id="lteAddress"></p>
+</article>
+<button id="replaceKey">Replace management key</button> <button class="danger" id="remove">Remove device</button>
+</section></div></section></section></main>
+<template id="profile">
+<fieldset class="ethernet">
+<label>Address assignment<select name="mode"><option value="dhcp">DHCP (automatic)</option><option value="static">Static IPv4</option></select></label>
+<p class="automatic">BaudGuard requests an IP address and gateway from the connected network.</p>
+<div class="manual" hidden><label>BaudGuard IP address<input name="address" placeholder="192.168.1.20"></label>
+<label>Prefix length<input name="prefix" type="number" min="1" max="30" value="24"></label>
+<label>Upstream router (optional)<input name="router" placeholder="192.168.1.1"></label></div></fieldset>
+<fieldset class="sharing">
+<label><input type="checkbox" name="forward"> Enable LTE gateway</label>
+<p>Allow devices on this Ethernet subnet to use the SIM for Internet access. This stays enabled after restarts until you turn it off.</p>
+<div class="gatewayInfo" hidden><strong class="gatewayStatus"></strong><p class="routeHint"></p></div>
+</fieldset>
+<fieldset class="sharing">
+<label><input type="checkbox" name="discovery"> Listen for LLDP and CDP</label>
+<p>Show the connected switch and port on Overview, even without an IP address. Listening turns off hardware MAC filtering. Disabling it restores the filter.</p>
+</fieldset>
+</template>
+<dialog id="enrollment"><form id="create"><h2>Add device</h2>
+<label>Device ID<input name="device" required maxlength="32" pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{0,31}" placeholder="Branch-01"></label>
+<p>Ethernet settings apply on first contact.</p><div class="fields"></div><p id="createError" role="alert"></p>
+<button class="primary">Generate management key</button> <button type="button" class="cancel">Cancel</button></form>
+<section hidden id="pair"><h2 id="pairTitle"></h2>
+<p>Open Walter’s USB serial console at 115200, 8N1. Turn off local echo and logging. Type <code>setup</code> and press Enter.</p>
+<p>Enter the SIM’s APN and choose <code>auto</code> or a 5–6 digit operator code. Use these values at the next prompts.</p>
+<pre id="command"></pre>
+<p>Paste this private management key at the hidden prompt, then type <code>save</code>. The key is shown only here. Connect within 24 hours to activate it. Any previous active key stops working on activation.</p>
+<pre id="secret"></pre><p id="paired" role="status"></p>
+<button class="cancel">Close</button></section></dialog>
+<dialog id="deletion"><form id="drop"><h2>Remove device?</h2><p>This revokes access and permanently deletes settings and history. To reconnect, add the device again and run setup over USB.</p>
+<label>Type <strong id="confirmName"></strong> to confirm<input name="confirm" required autocomplete="off"></label>
+<p id="deleteError" role="alert"></p><button class="danger">Remove device</button> <button type="button" class="cancel">Cancel</button></form></dialog>
+</body></html>

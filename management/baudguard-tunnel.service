@@ -1,0 +1,19 @@
+[Unit]
+Description=BaudGuard Cloudflare Tunnel
+After=network-online.target baudguard.service
+Wants=network-online.target baudguard.service
+[Service]
+DynamicUser=yes
+LoadCredential=tunnel.json:/etc/baudguard/tunnel.json
+ExecStart=/usr/bin/cloudflared --no-autoupdate tunnel --config /opt/baudguard/tunnel.yml --credentials-file %d/tunnel.json run
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+UMask=0077
+[Install]
+WantedBy=multi-user.target

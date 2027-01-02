@@ -1,0 +1,13 @@
+__pycache__/
+*.sqlite*
+*.token
+*.json
+*.env
+*.yml
+*.yaml
+!tunnel.example.yml
+.cloudflared/
+local/
+.venv/
+*.db*
+*.pyc
